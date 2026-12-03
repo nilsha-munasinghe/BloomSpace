@@ -113,6 +113,8 @@ const flowers = [
   },
 ];
 
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
+
 const categories = [
   { name: 'All', icon: '✿' },
   { name: 'Indoor', icon: '🪴' },
@@ -128,6 +130,9 @@ export default function App() {
   const [selectedFlower, setSelectedFlower] = useState(null);
   const [identifyModalVisible, setIdentifyModalVisible] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [identifyLoading, setIdentifyLoading] = useState(false);
+  const [identificationResult, setIdentificationResult] = useState(null);
+  const [identificationError, setIdentificationError] = useState('');
   const [careGuideVisible, setCareGuideVisible] = useState(false);
   const [profileVisible, setProfileVisible] = useState(false);
   const [weatherCity, setWeatherCity] = useState('Kalutara');
@@ -274,10 +279,96 @@ export default function App() {
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
         setSelectedImage(result.assets[0].uri);
+        setIdentificationResult(null);
+        setIdentificationError('');
       }
     } catch (error) {
       Alert.alert('Something went wrong', 'We could not open your camera or photo library. Please try again.');
     }
+  };
+
+  const identifyFlower = async () => {
+    if (!selectedImage) {
+      setIdentificationError('Please take or choose a flower photo first.');
+      return;
+    }
+    if (!API_BASE_URL) {
+      setIdentificationError('The BloomSpace AI service is not connected yet. The backend URL must be added to the app environment.');
+      return;
+    }
+
+    setIdentifyLoading(true);
+    setIdentificationError('');
+    setIdentificationResult(null);
+
+    try {
+      const extension = selectedImage.split('.').pop().split('?')[0].toLowerCase();
+      const mimeType = extension === 'png' ? 'image/png' : 'image/jpeg';
+      const formData = new FormData();
+      formData.append('image', {
+        uri: selectedImage,
+        name: extension === 'png' ? 'flower-photo.png' : 'flower-photo.jpg',
+        type: mimeType,
+      });
+
+      const response = await fetch(API_BASE_URL.replace(/\\/$/, '') + '/api/identify', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Flower identification failed. Please try again.');
+      }
+      setIdentificationResult(data);
+    } catch (error) {
+      setIdentificationError(error.message || 'Could not identify this flower. Please try again.');
+    } finally {
+      setIdentifyLoading(false);
+    }
+  };
+
+  const renderIdentificationResult = () => {
+    if (identifyLoading) {
+      return (
+        <View style={styles.aiResultCard}>
+          <Text style={styles.aiResultTitle}>🌿  Looking at your flower...</Text>
+          <Text style={styles.aiResultText}>BloomSpace AI is comparing your photo with plant species.</Text>
+        </View>
+      );
+    }
+    if (identificationError) {
+      return (
+        <View style={styles.aiErrorCard}>
+          <Text style={styles.aiErrorText}>{identificationError}</Text>
+        </View>
+      );
+    }
+    if (!identificationResult) return null;
+
+    const topResults = (identificationResult.results || []).slice(0, 3);
+    return (
+      <View style={styles.aiResultCard}>
+        <Text style={styles.aiResultEyebrow}>AI IDENTIFICATION</Text>
+        <Text style={styles.aiResultTitle}>Possible flower match</Text>
+        {topResults.length ? topResults.map((item, index) => {
+          const species = item.species || {};
+          const commonName = (species.commonNames || [])[0] || 'Common name unavailable';
+          const scientificName = species.scientificNameWithoutAuthor || species.scientificName || identificationResult.bestMatch || 'Unknown species';
+          return (
+            <View key={scientificName + index} style={styles.aiSpeciesRow}>
+              <View style={styles.aiSpeciesCopy}>
+                <Text style={styles.aiSpeciesName}>{commonName}</Text>
+                <Text style={styles.aiSpeciesScientific}>{scientificName}</Text>
+              </View>
+              <Text style={styles.aiConfidence}>{Math.round((item.score || 0) * 100)}%</Text>
+            </View>
+          );
+        }) : (
+          <Text style={styles.aiResultText}>No likely species were returned. Try a clearer close-up photo.</Text>
+        )}
+        <Text style={styles.aiDisclaimer}>AI suggestions are estimates. Check the flower details before relying on a match.</Text>
+      </View>
+    );
   };
 
   const selectTab = (tab) => {
@@ -515,6 +606,14 @@ export default function App() {
               <TouchableOpacity style={styles.cameraMainButton} onPress={openIdentify}><Text style={styles.cameraMainButtonText}>＋  Choose a flower photo</Text></TouchableOpacity>
             </View>
             {selectedImage ? <View style={styles.uploadedPhotoCard}><Image source={{ uri: selectedImage }} style={styles.uploadedPhoto} /><View style={styles.uploadedPhotoFooter}><Text style={styles.uploadedPhotoTitle}>Your selected photo</Text><TouchableOpacity onPress={openIdentify}><Text style={styles.changePhotoText}>Change photo</Text></TouchableOpacity></View></View> : null}
+            {selectedImage ? (
+              <>
+                <TouchableOpacity style={styles.identifySubmitButton} onPress={identifyFlower} disabled={identifyLoading}>
+                  <Text style={styles.identifySubmitButtonText}>{identifyLoading ? 'Identifying...' : '✿  Identify this flower'}</Text>
+                </TouchableOpacity>
+                {renderIdentificationResult()}
+              </>
+            ) : null}
             <View style={styles.cameraSteps}>
               <Text style={styles.sectionTitle}>For the best result</Text>
               <View style={styles.cameraStep}><Text style={styles.cameraStepNumber}>01</Text><Text style={styles.cameraStepText}>Capture the flower clearly, preferably in natural light.</Text></View>
@@ -751,6 +850,14 @@ export default function App() {
               </View>
               <Text style={styles.choiceArrow}>›</Text>
             </TouchableOpacity>
+            {selectedImage ? (
+              <>
+                <TouchableOpacity style={styles.identifySubmitButton} onPress={identifyFlower} disabled={identifyLoading}>
+                  <Text style={styles.identifySubmitButtonText}>{identifyLoading ? 'Identifying...' : '✿  Identify this flower'}</Text>
+                </TouchableOpacity>
+                {renderIdentificationResult()}
+              </>
+            ) : null}
 
             {selectedImage ? (
               <View style={styles.comingSoonNote}>
@@ -1041,6 +1148,20 @@ const styles = StyleSheet.create({
   choiceTitle: { color: '#563B45', fontSize: 12, fontWeight: '800' },
   choiceSubtitle: { color: '#A18D91', fontSize: 10, marginTop: 4 },
   choiceArrow: { color: '#A96F83', fontSize: 25 },
+  identifySubmitButton: { backgroundColor: '#62775C', borderRadius: 13, paddingVertical: 14, alignItems: 'center', marginBottom: 13 },
+  identifySubmitButtonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
+  aiResultCard: { backgroundColor: '#FFFFFF', borderRadius: 17, borderWidth: 1, borderColor: '#E5EBDD', padding: 15, marginBottom: 16 },
+  aiResultEyebrow: { color: '#78906D', fontSize: 8, letterSpacing: 1.4, fontWeight: '800', marginBottom: 5 },
+  aiResultTitle: { color: '#536B4D', fontSize: 14, fontWeight: '800', marginBottom: 8 },
+  aiResultText: { color: '#71816B', fontSize: 10, lineHeight: 15 },
+  aiSpeciesRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#EEF1E9', paddingVertical: 10 },
+  aiSpeciesCopy: { flex: 1, paddingRight: 10 },
+  aiSpeciesName: { color: '#563B45', fontSize: 11, fontWeight: '800' },
+  aiSpeciesScientific: { color: '#A18D91', fontSize: 9, fontStyle: 'italic', marginTop: 3 },
+  aiConfidence: { color: '#62775C', fontSize: 12, fontWeight: '800' },
+  aiDisclaimer: { color: '#A18D91', fontSize: 8, lineHeight: 13, marginTop: 6 },
+  aiErrorCard: { backgroundColor: '#FBEDEF', borderRadius: 13, padding: 13, marginBottom: 15 },
+  aiErrorText: { color: '#A64F63', fontSize: 10, lineHeight: 15 },
   comingSoonNote: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E8EEE2', borderRadius: 13, padding: 12 },
   comingSoonIcon: { fontSize: 18, marginRight: 9 },
   comingSoonText: { flex: 1, color: '#62775C', fontSize: 10, lineHeight: 15 },
