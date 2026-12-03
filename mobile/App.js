@@ -1494,7 +1494,7 @@ export default function App() {
             {authError ? <View style={styles.authErrorBox}><Text style={styles.authErrorText}>{authError}</Text></View> : null}
             <TouchableOpacity style={[styles.authSubmitButton, authLoading && styles.authSubmitButtonDisabled]} onPress={submitAuthForm} disabled={authLoading}><Text style={styles.authSubmitText}>{authLoading ? 'Please wait...' : authMode === 'login' ? 'Log in to BloomSpace' : 'Create my account'}  →</Text></TouchableOpacity>
             <Text style={styles.authSwitchPrompt}>{authMode === 'login' ? 'New to BloomSpace?' : 'Already have an account?'} <Text style={styles.authSwitchLink} onPress={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setAuthError(''); }}>{authMode === 'login' ? 'Create an account' : 'Log in'}</Text></Text>
-            <Text style={styles.authFootnote}>Your account will be securely connected when the BloomSpace backend is ready.</Text>
+            <Text style={styles.authFootnote}>Connect the backend URL and PostgreSQL database to start using your BloomSpace account.</Text>
           </View>
         </View>
       </Modal>
