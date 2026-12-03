@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "BloomSpace",
+    "slug": "bloomspace",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#FFF0F5"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FFF0F5"
+      }
+    }
+  }
+}
