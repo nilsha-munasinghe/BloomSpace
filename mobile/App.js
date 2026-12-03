@@ -61,6 +61,54 @@ const flowers = [
     care: 'Remove faded flowers and keep the foliage until it naturally yellows.',
     image: 'https://images.unsplash.com/photo-1520763185298-1b434c9196c0?w=900',
   },
+  {
+    id: 'hibiscus',
+    name: 'Tropical Hibiscus',
+    subtitle: 'Vibrant • Full sun',
+    category: 'Tropical',
+    scientificName: 'Hibiscus rosa-sinensis',
+    description: 'Tropical hibiscus is a flowering shrub with large, colourful blooms that bring a bright look to warm-climate gardens.',
+    sunlight: 'At least 6 hours of direct sunlight',
+    watering: 'Water thoroughly when the surface of the soil starts to dry. Increase attention during hot, dry weather.',
+    care: 'Use well-draining soil and prune lightly to encourage a bushy shape.',
+    image: 'https://images.unsplash.com/photo-1597055181300-e3633a917d4f?w=900',
+  },
+  {
+    id: 'jasmine',
+    name: 'Jasmine',
+    subtitle: 'Fragrant • Bright light',
+    category: 'Tropical',
+    scientificName: 'Jasminum',
+    description: 'Jasmine is loved for its delicate flowers and sweet fragrance. Different jasmine species grow as shrubs or climbers.',
+    sunlight: 'Bright light; many varieties enjoy some direct sun',
+    watering: 'Water when the upper layer of soil begins to dry, adjusting for the season.',
+    care: 'Provide support for climbing varieties and trim after flowering when appropriate.',
+    image: 'https://images.unsplash.com/photo-1593691509543-c55fb32e5cee?w=900',
+  },
+  {
+    id: 'marigold',
+    name: 'Marigold',
+    subtitle: 'Easy to grow • Sunny spots',
+    category: 'Outdoor',
+    scientificName: 'Tagetes',
+    description: 'Marigolds are cheerful, easy-to-grow annual flowers that add warm shades of yellow and orange to garden beds and pots.',
+    sunlight: 'Full sun',
+    watering: 'Water at the base when the soil begins to dry; avoid constantly soggy soil.',
+    care: 'Remove spent blooms regularly to encourage more flowers.',
+    image: 'https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=900',
+  },
+  {
+    id: 'anthurium',
+    name: 'Anthurium',
+    subtitle: 'Tropical • Indirect light',
+    category: 'Indoor',
+    scientificName: 'Anthurium andraeanum',
+    description: 'Anthuriums are tropical houseplants known for glossy leaves and long-lasting, heart-shaped colourful spathes.',
+    sunlight: 'Bright, indirect light',
+    watering: 'Water when the top few centimetres of potting mix feel dry.',
+    care: 'Keep in a warm, humid spot and use a loose, well-draining potting mix.',
+    image: 'https://images.unsplash.com/photo-1597055181300-e3633a917d4f?w=900',
+  },
 ];
 
 const categories = [
@@ -79,7 +127,10 @@ export default function App() {
 
   const visibleFlowers = useMemo(() => {
     return flowers.filter((flower) => {
-      const matchesSearch = flower.name.toLowerCase().includes(search.toLowerCase());
+      const searchTerm = search.trim().toLowerCase();
+      const matchesSearch =
+        flower.name.toLowerCase().includes(searchTerm) ||
+        flower.scientificName.toLowerCase().includes(searchTerm);
       const matchesCategory =
         selectedCategory === 'All' || flower.category === selectedCategory;
       const matchesFavorites = activeTab !== 'Favorites' || favorites.includes(flower.id);
