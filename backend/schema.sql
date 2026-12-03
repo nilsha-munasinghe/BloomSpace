@@ -13,3 +13,10 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 CREATE INDEX IF NOT EXISTS users_created_at_idx ON users (created_at DESC);
+
+-- Used by the Cloudflare Worker API to limit repeated requests.
+CREATE TABLE IF NOT EXISTS api_rate_limits (
+  key_hash TEXT PRIMARY KEY,
+  window_started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  request_count INTEGER NOT NULL DEFAULT 1
+);
