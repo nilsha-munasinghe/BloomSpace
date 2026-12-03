@@ -151,6 +151,13 @@ export default function App() {
   const [identificationError, setIdentificationError] = useState('');
   const [careGuideVisible, setCareGuideVisible] = useState(false);
   const [profileVisible, setProfileVisible] = useState(false);
+  const [authVisible, setAuthVisible] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
+  const [authName, setAuthName] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authPasswordVisible, setAuthPasswordVisible] = useState(false);
+  const [authError, setAuthError] = useState('');
   const [careReminders, setCareReminders] = useState([]);
   const [remindersLoaded, setRemindersLoaded] = useState(false);
   const [reminderModalVisible, setReminderModalVisible] = useState(false);
@@ -186,6 +193,30 @@ export default function App() {
   };
 
   const openIdentify = () => setIdentifyModalVisible(true);
+
+  const openAuth = (mode = 'login') => {
+    setAuthMode(mode);
+    setAuthError('');
+    setAuthPasswordVisible(false);
+    setAuthVisible(true);
+  };
+
+  const submitAuthForm = () => {
+    const email = authEmail.trim();
+    if (authMode === 'signup' && !authName.trim()) {
+      setAuthError('Please enter your name.');
+      return;
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setAuthError('Please enter a valid email address.');
+      return;
+    }
+    if (authPassword.length < 8) {
+      setAuthError('Your password must contain at least 8 characters.');
+      return;
+    }
+    setAuthError('The account service is not connected yet. Your details have not been sent or saved.');
+  };
 
   const openReminderModal = (flower = null) => {
     setReminderFlowerId(flower ? flower.id : 'rose');
@@ -827,6 +858,11 @@ export default function App() {
               <Text style={styles.pageTitle}>My garden</Text>
               <Text style={styles.pageSubtitle}>Your BloomSpace profile and shortcuts</Text>
             </View>
+            <TouchableOpacity style={styles.authEntryCard} onPress={() => openAuth('login')}>
+              <View style={styles.authEntryIcon}><Text style={styles.authEntryEmoji}>👤</Text></View>
+              <View style={styles.authEntryCopy}><Text style={styles.authEntryTitle}>Sign in to BloomSpace</Text><Text style={styles.authEntrySubtitle}>Create an account to personalise your garden</Text></View>
+              <Text style={styles.choiceArrow}>›</Text>
+            </TouchableOpacity>
             <View style={styles.profileHeroCard}>
               <View style={styles.profileAvatarLarge}><Text style={styles.profileAvatarEmoji}>🌼</Text></View>
               <Text style={styles.profileHeroTitle}>Hello, flower lover!</Text>
@@ -1321,7 +1357,40 @@ export default function App() {
               </View>
               <Text style={styles.choiceArrow}>›</Text>
             </TouchableOpacity>
+            <TouchableOpacity style={styles.profileAction} onPress={() => { setProfileVisible(false); openAuth('login'); }}>
+              <Text style={styles.profileActionIcon}>👤</Text>
+              <View style={styles.profileActionCopy}><Text style={styles.profileActionTitle}>Sign in / Create account</Text><Text style={styles.profileActionSubtitle}>Personalise your BloomSpace experience</Text></View>
+              <Text style={styles.choiceArrow}>›</Text>
+            </TouchableOpacity>
             <Text style={styles.profileFooter}>GROW SOMETHING BEAUTIFUL TODAY ✿</Text>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={authVisible} animationType="slide" transparent onRequestClose={() => setAuthVisible(false)}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.authSheet}>
+            <View style={styles.detailHandle} />
+            <View style={styles.authTopRow}>
+              <View style={styles.authLogo}><Text style={styles.authLogoText}>✿</Text></View>
+              <TouchableOpacity style={styles.modalCloseButton} onPress={() => setAuthVisible(false)}><Text style={styles.modalCloseText}>✕</Text></TouchableOpacity>
+            </View>
+            <Text style={styles.authEyebrow}>WELCOME TO YOUR LITTLE GARDEN</Text>
+            <Text style={styles.authTitle}>{authMode === 'login' ? 'Welcome back' : 'Create your account'}</Text>
+            <Text style={styles.authSubtitle}>{authMode === 'login' ? 'Sign in and continue growing with BloomSpace.' : 'Join BloomSpace and keep your favourite blooms close.'}</Text>
+            <View style={styles.authModeSwitch}>
+              <TouchableOpacity style={[styles.authModeButton, authMode === 'login' && styles.authModeButtonActive]} onPress={() => { setAuthMode('login'); setAuthError(''); }}><Text style={[styles.authModeText, authMode === 'login' && styles.authModeTextActive]}>Log in</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.authModeButton, authMode === 'signup' && styles.authModeButtonActive]} onPress={() => { setAuthMode('signup'); setAuthError(''); }}><Text style={[styles.authModeText, authMode === 'signup' && styles.authModeTextActive]}>Sign up</Text></TouchableOpacity>
+            </View>
+            {authMode === 'signup' ? <><Text style={styles.authFieldLabel}>YOUR NAME</Text><TextInput value={authName} onChangeText={setAuthName} placeholder="Enter your name" placeholderTextColor="#B6A7A9" style={styles.authInput} autoCapitalize="words" /></> : null}
+            <Text style={styles.authFieldLabel}>EMAIL ADDRESS</Text>
+            <TextInput value={authEmail} onChangeText={setAuthEmail} placeholder="you@example.com" placeholderTextColor="#B6A7A9" style={styles.authInput} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
+            <Text style={styles.authFieldLabel}>PASSWORD</Text>
+            <View style={styles.authPasswordWrap}><TextInput value={authPassword} onChangeText={setAuthPassword} placeholder="At least 8 characters" placeholderTextColor="#B6A7A9" style={styles.authPasswordInput} secureTextEntry={!authPasswordVisible} autoCapitalize="none" /><TouchableOpacity onPress={() => setAuthPasswordVisible((value) => !value)}><Text style={styles.authShowPassword}>{authPasswordVisible ? 'HIDE' : 'SHOW'}</Text></TouchableOpacity></View>
+            {authError ? <View style={styles.authErrorBox}><Text style={styles.authErrorText}>{authError}</Text></View> : null}
+            <TouchableOpacity style={styles.authSubmitButton} onPress={submitAuthForm}><Text style={styles.authSubmitText}>{authMode === 'login' ? 'Log in to BloomSpace' : 'Create my account'}  →</Text></TouchableOpacity>
+            <Text style={styles.authSwitchPrompt}>{authMode === 'login' ? 'New to BloomSpace?' : 'Already have an account?'} <Text style={styles.authSwitchLink} onPress={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setAuthError(''); }}>{authMode === 'login' ? 'Create an account' : 'Log in'}</Text></Text>
+            <Text style={styles.authFootnote}>Your account will be securely connected when the BloomSpace backend is ready.</Text>
           </View>
         </View>
       </Modal>
@@ -1357,6 +1426,36 @@ export default function App() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#FFF9F5' },
+  authEntryCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F4E5E9', borderRadius: 17, padding: 14, marginBottom: 18 },
+  authEntryIcon: { width: 43, height: 43, borderRadius: 14, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', marginRight: 11 },
+  authEntryEmoji: { fontSize: 22 },
+  authEntryCopy: { flex: 1 },
+  authEntryTitle: { color: '#654451', fontSize: 11, fontWeight: '800' },
+  authEntrySubtitle: { color: '#927780', fontSize: 9, lineHeight: 14, marginTop: 4 },
+  authSheet: { backgroundColor: '#FFF9F5', borderTopLeftRadius: 27, borderTopRightRadius: 27, paddingHorizontal: 22, paddingTop: 12, paddingBottom: 30 },
+  authTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 17 },
+  authLogo: { width: 49, height: 49, borderRadius: 17, backgroundColor: '#F4E5E9', alignItems: 'center', justifyContent: 'center' },
+  authLogoText: { color: '#A96F83', fontSize: 29 },
+  authEyebrow: { color: '#A96F83', fontSize: 8, letterSpacing: 1.5, fontWeight: '800' },
+  authTitle: { color: '#563B45', fontSize: 25, fontWeight: '800', marginTop: 7 },
+  authSubtitle: { color: '#A18D91', fontSize: 10, lineHeight: 16, marginTop: 6, marginBottom: 17 },
+  authModeSwitch: { flexDirection: 'row', backgroundColor: '#F4EFEB', borderRadius: 12, padding: 4, marginBottom: 13 },
+  authModeButton: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 9 },
+  authModeButtonActive: { backgroundColor: '#FFFFFF' },
+  authModeText: { color: '#A18D91', fontSize: 10, fontWeight: '700' },
+  authModeTextActive: { color: '#A96F83' },
+  authFieldLabel: { color: '#A96F83', fontSize: 8, fontWeight: '800', letterSpacing: 1.1, marginTop: 12, marginBottom: 7 },
+  authInput: { height: 47, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F0E7E3', borderRadius: 12, paddingHorizontal: 13, color: '#563B45', fontSize: 11 },
+  authPasswordWrap: { height: 47, flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F0E7E3', borderRadius: 12, paddingHorizontal: 13 },
+  authPasswordInput: { flex: 1, color: '#563B45', fontSize: 11, height: '100%' },
+  authShowPassword: { color: '#A96F83', fontSize: 8, fontWeight: '800', letterSpacing: 0.8, padding: 6 },
+  authErrorBox: { backgroundColor: '#FBEDEF', borderRadius: 10, padding: 10, marginTop: 12 },
+  authErrorText: { color: '#A64F63', fontSize: 9, lineHeight: 14 },
+  authSubmitButton: { backgroundColor: '#A96F83', borderRadius: 13, alignItems: 'center', paddingVertical: 15, marginTop: 18 },
+  authSubmitText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
+  authSwitchPrompt: { color: '#A18D91', fontSize: 9, textAlign: 'center', marginTop: 16 },
+  authSwitchLink: { color: '#A96F83', fontWeight: '800' },
+  authFootnote: { color: '#B6A7A9', fontSize: 8, lineHeight: 13, textAlign: 'center', marginTop: 16 },
   scrollContent: { paddingHorizontal: 21, paddingTop: 54, paddingBottom: 28 },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 23 },
   eyebrow: { color: '#A77B88', fontSize: 9, letterSpacing: 2.2, fontWeight: '700' },
