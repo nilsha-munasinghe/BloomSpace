@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import * as ImagePicker from 'expo-image-picker';
 import {
   Alert,
   Image,
@@ -124,6 +125,8 @@ export default function App() {
   const [favorites, setFavorites] = useState([]);
   const [activeTab, setActiveTab] = useState('Home');
   const [selectedFlower, setSelectedFlower] = useState(null);
+  const [identifyModalVisible, setIdentifyModalVisible] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
 
   const visibleFlowers = useMemo(() => {
     return flowers.filter((flower) => {
@@ -144,6 +147,45 @@ export default function App() {
     );
   };
 
+  const openIdentify = () => setIdentifyModalVisible(true);
+
+  const chooseImage = async (source) => {
+    try {
+      let result;
+      if (source === 'camera') {
+        const permission = await ImagePicker.requestCameraPermissionsAsync();
+        if (!permission.granted) {
+          Alert.alert('Camera permission needed', 'Please allow camera access in your device settings to take a flower photo.');
+          return;
+        }
+        result = await ImagePicker.launchCameraAsync({
+          mediaTypes: ['images'],
+          allowsEditing: true,
+          aspect: [4, 3],
+          quality: 0.9,
+        });
+      } else {
+        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!permission.granted) {
+          Alert.alert('Photo permission needed', 'Please allow photo library access to choose a flower image.');
+          return;
+        }
+        result = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ['images'],
+          allowsEditing: true,
+          aspect: [4, 3],
+          quality: 0.9,
+        });
+      }
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        setSelectedImage(result.assets[0].uri);
+      }
+    } catch (error) {
+      Alert.alert('Something went wrong', 'We could not open your camera or photo library. Please try again.');
+    }
+  };
+
   const openFeature = (name) => {
     Alert.alert(name, 'This BloomSpace feature will be added in the next development step. 🌸');
   };
@@ -151,7 +193,7 @@ export default function App() {
   const selectTab = (tab) => {
     setActiveTab(tab);
     if (tab === 'Camera') {
-      openFeature('Flower identification');
+      openIdentify();
     } else if (tab === 'Explore' || tab === 'Profile') {
       openFeature(tab);
     }
@@ -310,7 +352,7 @@ export default function App() {
             </Text>
             <TouchableOpacity
               style={styles.identifyButton}
-              onPress={() => openFeature('Identify a flower')}
+              onPress={openIdentify}
             >
               <Text style={styles.identifyButtonText}>📷  Identify a flower</Text>
             </TouchableOpacity>
@@ -391,6 +433,74 @@ export default function App() {
                 </TouchableOpacity>
               </ScrollView>
             )}
+          </View>
+        </View>
+      </Modal>
+
+
+      <Modal
+        visible={identifyModalVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setIdentifyModalVisible(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.identifySheet}>
+            <View style={styles.detailHandle} />
+            <View style={styles.identifyModalHeader}>
+              <View style={styles.identifyModalTitleCopy}>
+                <Text style={styles.identifyModalTitle}>Identify a flower</Text>
+                <Text style={styles.identifyModalSubtitle}>Choose a photo to get started</Text>
+              </View>
+              <TouchableOpacity
+                style={styles.modalCloseButton}
+                onPress={() => setIdentifyModalVisible(false)}
+              >
+                <Text style={styles.modalCloseText}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            {selectedImage ? (
+              <View style={styles.previewWrap}>
+                <Image source={{ uri: selectedImage }} style={styles.selectedPreview} />
+                <TouchableOpacity
+                  style={styles.removePhotoButton}
+                  onPress={() => setSelectedImage(null)}
+                >
+                  <Text style={styles.removePhotoText}>Remove photo  ✕</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <View style={styles.uploadPlaceholder}>
+                <Text style={styles.uploadPlaceholderIcon}>🌺</Text>
+                <Text style={styles.uploadPlaceholderTitle}>Your flower photo goes here</Text>
+                <Text style={styles.uploadPlaceholderText}>Take a new photo or choose one from your gallery</Text>
+              </View>
+            )}
+
+            <TouchableOpacity style={styles.cameraChoiceButton} onPress={() => chooseImage('camera')}>
+              <Text style={styles.cameraChoiceIcon}>📷</Text>
+              <View style={styles.choiceTextWrap}>
+                <Text style={styles.choiceTitle}>Take a photo</Text>
+                <Text style={styles.choiceSubtitle}>Use your device camera</Text>
+              </View>
+              <Text style={styles.choiceArrow}>›</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.galleryChoiceButton} onPress={() => chooseImage('gallery')}>
+              <Text style={styles.cameraChoiceIcon}>🖼️</Text>
+              <View style={styles.choiceTextWrap}>
+                <Text style={styles.choiceTitle}>Choose from gallery</Text>
+                <Text style={styles.choiceSubtitle}>Upload an existing flower photo</Text>
+              </View>
+              <Text style={styles.choiceArrow}>›</Text>
+            </TouchableOpacity>
+
+            {selectedImage ? (
+              <View style={styles.comingSoonNote}>
+                <Text style={styles.comingSoonIcon}>✨</Text>
+                <Text style={styles.comingSoonText}>Photo selected! Automatic flower recognition will be connected in the next step.</Text>
+              </View>
+            ) : null}
           </View>
         </View>
       </Modal>
@@ -508,6 +618,31 @@ const styles = StyleSheet.create({
   careText: { color: '#806D70', fontSize: 12, lineHeight: 18 },
   closeDetailButton: { backgroundColor: '#A96F83', paddingVertical: 14, borderRadius: 13, alignItems: 'center', marginTop: 10, marginBottom: 8 },
   closeDetailText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
+  identifySheet: { backgroundColor: '#FFF9F5', borderTopLeftRadius: 27, borderTopRightRadius: 27, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30 },
+  identifyModalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
+  identifyModalTitleCopy: { flex: 1 },
+  identifyModalTitle: { color: '#563B45', fontSize: 22, fontWeight: '800' },
+  identifyModalSubtitle: { color: '#A18D91', fontSize: 11, marginTop: 5 },
+  modalCloseButton: { width: 35, height: 35, borderRadius: 12, backgroundColor: '#F4E5E9', alignItems: 'center', justifyContent: 'center' },
+  modalCloseText: { color: '#A96F83', fontSize: 15, fontWeight: '700' },
+  uploadPlaceholder: { height: 175, borderRadius: 18, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#DCC8CD', backgroundColor: '#F8EEF0', alignItems: 'center', justifyContent: 'center', padding: 18, marginBottom: 16 },
+  uploadPlaceholderIcon: { fontSize: 42, marginBottom: 9 },
+  uploadPlaceholderTitle: { color: '#654451', fontSize: 13, fontWeight: '800' },
+  uploadPlaceholderText: { color: '#A18D91', fontSize: 10, marginTop: 5, textAlign: 'center' },
+  previewWrap: { marginBottom: 16 },
+  selectedPreview: { width: '100%', height: 210, borderRadius: 18, backgroundColor: '#F2E8E4' },
+  removePhotoButton: { alignSelf: 'flex-end', marginTop: 8, paddingVertical: 5, paddingHorizontal: 9 },
+  removePhotoText: { color: '#A96F83', fontSize: 10, fontWeight: '700' },
+  cameraChoiceButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 15, borderWidth: 1, borderColor: '#F0E7E3', padding: 14, marginBottom: 9 },
+  galleryChoiceButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 15, borderWidth: 1, borderColor: '#F0E7E3', padding: 14, marginBottom: 12 },
+  cameraChoiceIcon: { fontSize: 23, marginRight: 13 },
+  choiceTextWrap: { flex: 1 },
+  choiceTitle: { color: '#563B45', fontSize: 12, fontWeight: '800' },
+  choiceSubtitle: { color: '#A18D91', fontSize: 10, marginTop: 4 },
+  choiceArrow: { color: '#A96F83', fontSize: 25 },
+  comingSoonNote: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E8EEE2', borderRadius: 13, padding: 12 },
+  comingSoonIcon: { fontSize: 18, marginRight: 9 },
+  comingSoonText: { flex: 1, color: '#62775C', fontSize: 10, lineHeight: 15 },
   bottomBar: { height: 68, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#F0E7E3', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingBottom: 4 },
   navItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   navIcon: { color: '#B6A7A9', fontSize: 22, height: 25 },
