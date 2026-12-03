@@ -129,6 +129,7 @@ export default function App() {
   const [identifyModalVisible, setIdentifyModalVisible] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const [careGuideVisible, setCareGuideVisible] = useState(false);
+  const [profileVisible, setProfileVisible] = useState(false);
   const [weatherCity, setWeatherCity] = useState('Kalutara');
   const [weather, setWeather] = useState(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
@@ -279,16 +280,18 @@ export default function App() {
     }
   };
 
-  const openFeature = (name) => {
-    Alert.alert(name, 'This BloomSpace feature will be added in the next development step. 🌸');
-  };
-
   const selectTab = (tab) => {
     setActiveTab(tab);
     if (tab === 'Camera') {
       openIdentify();
-    } else if (tab === 'Explore' || tab === 'Profile') {
-      openFeature(tab);
+    } else if (tab === 'Explore') {
+      setSearch('');
+      setSelectedCategory('All');
+    } else if (tab === 'Profile') {
+      setProfileVisible(true);
+    } else if (tab === 'Home') {
+      setSearch('');
+      setSelectedCategory('All');
     }
   };
 
@@ -309,7 +312,7 @@ export default function App() {
             accessibilityRole="button"
             accessibilityLabel="Open profile"
             style={styles.avatar}
-            onPress={() => openFeature('Your profile')}
+            onPress={() => setProfileVisible(true)}
           >
             <Text style={styles.avatarText}>🌼</Text>
           </TouchableOpacity>
@@ -697,6 +700,59 @@ export default function App() {
         </View>
       </Modal>
 
+
+      <Modal
+        visible={profileVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setProfileVisible(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.profileSheet}>
+            <View style={styles.detailHandle} />
+            <View style={styles.profileTopRow}>
+              <View style={styles.profileAvatarLarge}><Text style={styles.profileAvatarEmoji}>🌼</Text></View>
+              <View style={styles.profileHeadingCopy}>
+                <Text style={styles.profileWelcome}>WELCOME TO BLOOMSPACE</Text>
+                <Text style={styles.profileTitle}>Your garden space</Text>
+                <Text style={styles.profileSubtitle}>A little place to grow and discover</Text>
+              </View>
+              <TouchableOpacity style={styles.modalCloseButton} onPress={() => setProfileVisible(false)}>
+                <Text style={styles.modalCloseText}>✕</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.profileStatsRow}>
+              <View style={styles.profileStat}>
+                <Text style={styles.profileStatNumber}>{flowers.length}</Text>
+                <Text style={styles.profileStatLabel}>FLOWERS</Text>
+              </View>
+              <View style={styles.profileStatDivider} />
+              <View style={styles.profileStat}>
+                <Text style={styles.profileStatNumber}>{favorites.length}</Text>
+                <Text style={styles.profileStatLabel}>FAVOURITES</Text>
+              </View>
+            </View>
+            <TouchableOpacity style={styles.profileAction} onPress={() => { setProfileVisible(false); setActiveTab('Favorites'); }}>
+              <Text style={styles.profileActionIcon}>♡</Text>
+              <View style={styles.profileActionCopy}>
+                <Text style={styles.profileActionTitle}>My favourite flowers</Text>
+                <Text style={styles.profileActionSubtitle}>See the blooms you have saved</Text>
+              </View>
+              <Text style={styles.choiceArrow}>›</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.profileAction} onPress={() => { setProfileVisible(false); setCareGuideVisible(true); }}>
+              <Text style={styles.profileActionIcon}>🌿</Text>
+              <View style={styles.profileActionCopy}>
+                <Text style={styles.profileActionTitle}>Plant care guide</Text>
+                <Text style={styles.profileActionSubtitle}>Helpful tips for your garden</Text>
+              </View>
+              <Text style={styles.choiceArrow}>›</Text>
+            </TouchableOpacity>
+            <Text style={styles.profileFooter}>GROW SOMETHING BEAUTIFUL TODAY ✿</Text>
+          </View>
+        </View>
+      </Modal>
+
       <View style={styles.bottomBar}>
         {[
           { name: 'Home', icon: '⌂' },
@@ -874,6 +930,25 @@ const styles = StyleSheet.create({
   comingSoonNote: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E8EEE2', borderRadius: 13, padding: 12 },
   comingSoonIcon: { fontSize: 18, marginRight: 9 },
   comingSoonText: { flex: 1, color: '#62775C', fontSize: 10, lineHeight: 15 },
+  profileSheet: { backgroundColor: '#FFF9F5', borderTopLeftRadius: 27, borderTopRightRadius: 27, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30 },
+  profileTopRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 22 },
+  profileAvatarLarge: { width: 58, height: 58, borderRadius: 20, backgroundColor: '#F4E5E9', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  profileAvatarEmoji: { fontSize: 30 },
+  profileHeadingCopy: { flex: 1 },
+  profileWelcome: { color: '#A96F83', fontSize: 8, letterSpacing: 1.1, fontWeight: '800' },
+  profileTitle: { color: '#563B45', fontSize: 17, fontWeight: '800', marginTop: 4 },
+  profileSubtitle: { color: '#A18D91', fontSize: 9, marginTop: 3 },
+  profileStatsRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#EDF2E8', borderRadius: 16, paddingVertical: 17, marginBottom: 15 },
+  profileStat: { flex: 1, alignItems: 'center' },
+  profileStatNumber: { color: '#536B4D', fontSize: 24, fontWeight: '800' },
+  profileStatLabel: { color: '#71816B', fontSize: 8, letterSpacing: 1, fontWeight: '800', marginTop: 4 },
+  profileStatDivider: { width: 1, height: 34, backgroundColor: '#D6E0CF' },
+  profileAction: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F0E7E3', borderRadius: 15, padding: 14, marginBottom: 9 },
+  profileActionIcon: { color: '#A96F83', fontSize: 23, marginRight: 13, width: 27, textAlign: 'center' },
+  profileActionCopy: { flex: 1 },
+  profileActionTitle: { color: '#563B45', fontSize: 11, fontWeight: '800' },
+  profileActionSubtitle: { color: '#A18D91', fontSize: 9, marginTop: 4 },
+  profileFooter: { color: '#B69CA2', textAlign: 'center', fontSize: 8, letterSpacing: 1.3, marginTop: 13 },
   bottomBar: { height: 68, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#F0E7E3', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingBottom: 4 },
   navItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   navIcon: { color: '#B6A7A9', fontSize: 22, height: 25 },
