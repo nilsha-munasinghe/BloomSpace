@@ -319,7 +319,7 @@ export default function App() {
       createdAt: new Date().toISOString(),
     };
     setIdentificationHistory((current) => [entry, ...current].slice(0, 20));
-  }, [identificationResult]);
+  }, [identificationResult, selectedImage, historyLoaded]);
 
   const chooseImage = async (source) => {
     try {
