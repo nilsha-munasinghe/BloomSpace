@@ -61,6 +61,26 @@ async function withDatabase(env, callback) {
   }
 }
 
+async function isRateLimited(db, request, action, limit) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const result = await db.query(
+    `INSERT INTO api_rate_limits (key_hash, window_started_at, request_count)
+     VALUES (encode(digest($1, 'sha256'), 'hex'), NOW(), 1)
+     ON CONFLICT (key_hash) DO UPDATE SET
+       window_started_at = CASE
+         WHEN api_rate_limits.window_started_at <= NOW() - INTERVAL '15 minutes' THEN NOW()
+         ELSE api_rate_limits.window_started_at
+       END,
+       request_count = CASE
+         WHEN api_rate_limits.window_started_at <= NOW() - INTERVAL '15 minutes' THEN 1
+         ELSE api_rate_limits.request_count + 1
+       END
+     RETURNING request_count`,
+    [`${action}:${ip}`],
+  );
+  return Number(result.rows[0].request_count) > limit;
+}
+
 function publicUser(row) {
   return {
     id: String(row.id),
@@ -132,6 +152,9 @@ async function handleRegister(request, env) {
   }
 
   return withDatabase(env, async (db) => {
+    if (await isRateLimited(db, request, "register", 10)) {
+      return { data: { message: "Too many sign-up attempts. Please wait and try again." }, status: 429 };
+    }
     try {
       const result = await db.query(
         "INSERT INTO users (full_name, email, password_hash) VALUES ($1, $2, crypt($3, gen_salt('bf', 12))) RETURNING id, full_name, email, created_at",
@@ -169,6 +192,9 @@ async function handleLogin(request, env) {
   }
 
   return withDatabase(env, async (db) => {
+    if (await isRateLimited(db, request, "login", 10)) {
+      return { data: { message: "Too many sign-in attempts. Please wait and try again." }, status: 429 };
+    }
     const result = await db.query(
       "SELECT id, full_name, email, created_at FROM users WHERE email = $1 AND password_hash = crypt($2, password_hash) LIMIT 1",
       [email, password],
@@ -216,6 +242,11 @@ async function handleIdentify(request, env) {
       },
       status: 503,
     };
+  }
+
+  const blocked = await withDatabase(env, (db) => isRateLimited(db, request, "identify", 20));
+  if (blocked) {
+    return { data: { message: "Too many identification requests. Please try again later." }, status: 429 };
   }
 
   const incoming = await request.formData();
@@ -313,6 +344,9 @@ export default {
 
       return respond(request, env, { message: "BloomSpace API route not found." }, 404);
     } catch (error) {
+      if (error instanceof SyntaxError) {
+        return respond(request, env, { message: "Please send valid JSON." }, 400);
+      }
       if (error.message === "REQUEST_TOO_LARGE") {
         return respond(request, env, { message: "The request is too large." }, 413);
       }
