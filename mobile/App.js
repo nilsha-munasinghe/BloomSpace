@@ -128,6 +128,10 @@ export default function App() {
   const [identifyModalVisible, setIdentifyModalVisible] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const [careGuideVisible, setCareGuideVisible] = useState(false);
+  const [weatherCity, setWeatherCity] = useState('Kalutara');
+  const [weather, setWeather] = useState(null);
+  const [weatherLoading, setWeatherLoading] = useState(false);
+  const [weatherError, setWeatherError] = useState('');
 
   const visibleFlowers = useMemo(() => {
     return flowers.filter((flower) => {
@@ -149,6 +153,89 @@ export default function App() {
   };
 
   const openIdentify = () => setIdentifyModalVisible(true);
+
+  const getWeatherAdvice = (current) => {
+    const code = current.weather_code;
+    const temperature = current.temperature_2m;
+    const rain = current.precipitation;
+    if (rain > 0 || [51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(code)) {
+      return {
+        title: 'Rainy weather care',
+        message: 'Check the soil before watering today. Move delicate potted flowers under shelter and make sure pots can drain well.',
+        icon: '🌧️',
+      };
+    }
+    if (temperature >= 32) {
+      return {
+        title: 'A warm day for your blooms',
+        message: 'Check pots more often for dry soil. Water near the base in the cooler morning or evening, and protect sensitive plants from harsh afternoon sun.',
+        icon: '☀️',
+      };
+    }
+    if ([0, 1].includes(code)) {
+      return {
+        title: 'A bright day in the garden',
+        message: 'Good light can help sun-loving flowers. Check each plant’s sunlight needs and avoid watering unless the soil feels dry.',
+        icon: '🌤️',
+      };
+    }
+    return {
+      title: 'Gentle care for today',
+      message: 'Check soil moisture and leaf condition. Water only when needed and keep plants in the light conditions they prefer.',
+      icon: '🌿',
+    };
+  };
+
+  const loadWeather = async () => {
+    const city = weatherCity.trim();
+    if (!city) {
+      setWeatherError('Please enter a city or town name.');
+      return;
+    }
+    setWeatherLoading(true);
+    setWeatherError('');
+    try {
+      const geoResponse = await fetch(
+        'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(city) + '&count=1&language=en&format=json'
+      );
+      if (!geoResponse.ok) throw new Error('Location search failed');
+      const geoData = await geoResponse.json();
+      if (!geoData.results || geoData.results.length === 0) {
+        setWeather(null);
+        setWeatherError('We could not find that place. Check the spelling and try again.');
+        return;
+      }
+      const place = geoData.results[0];
+      const weatherResponse = await fetch(
+        'https://api.open-meteo.com/v1/forecast?latitude=' + place.latitude + '&longitude=' + place.longitude + '&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&timezone=auto'
+      );
+      if (!weatherResponse.ok) throw new Error('Weather service unavailable');
+      const weatherData = await weatherResponse.json();
+      setWeather({
+        city: place.name + (place.admin1 ? ', ' + place.admin1 : ''),
+        country: place.country || '',
+        current: weatherData.current,
+        units: weatherData.current_units,
+      });
+    } catch (error) {
+      setWeatherError('Weather could not be loaded right now. Please check your internet connection and try again.');
+    } finally {
+      setWeatherLoading(false);
+    }
+  };
+
+  const getWeatherDescription = (code) => {
+    if (code === 0) return 'Clear sky';
+    if ([1, 2].includes(code)) return 'Mainly clear / partly cloudy';
+    if (code === 3) return 'Overcast';
+    if ([45, 48].includes(code)) return 'Foggy';
+    if ([51, 53, 55, 56, 57].includes(code)) return 'Drizzle';
+    if ([61, 63, 65, 66, 67].includes(code)) return 'Rain';
+    if ([71, 73, 75, 77].includes(code)) return 'Snow';
+    if ([80, 81, 82].includes(code)) return 'Rain showers';
+    if ([95, 96, 99].includes(code)) return 'Thunderstorm';
+    return 'Current conditions';
+  };
 
   const chooseImage = async (source) => {
     try {
@@ -260,6 +347,57 @@ export default function App() {
           <Text style={styles.weatherFlower}>🌷</Text>
           <View style={styles.weatherDecorOne} />
           <View style={styles.weatherDecorTwo} />
+        </View>
+
+        <View style={styles.liveWeatherCard}>
+          <View style={styles.weatherCardHeading}>
+            <View>
+              <Text style={styles.liveWeatherEyebrow}>LIVE WEATHER</Text>
+              <Text style={styles.liveWeatherTitle}>Care for your garden today</Text>
+            </View>
+            <Text style={styles.liveWeatherIcon}>🌦️</Text>
+          </View>
+          <View style={styles.weatherSearchRow}>
+            <TextInput
+              value={weatherCity}
+              onChangeText={setWeatherCity}
+              placeholder="Enter city or town"
+              placeholderTextColor="#A99A9D"
+              style={styles.weatherCityInput}
+              returnKeyType="search"
+              onSubmitEditing={loadWeather}
+            />
+            <TouchableOpacity style={styles.weatherSearchButton} onPress={loadWeather} disabled={weatherLoading}>
+              <Text style={styles.weatherSearchButtonText}>{weatherLoading ? '...' : 'Check'}</Text>
+            </TouchableOpacity>
+          </View>
+          {weatherError ? <Text style={styles.weatherError}>{weatherError}</Text> : null}
+          {weather ? (
+            <View>
+              <View style={styles.weatherResultRow}>
+                <View style={styles.weatherTemperatureBlock}>
+                  <Text style={styles.weatherTemperature}>{Math.round(weather.current.temperature_2m)}°</Text>
+                  <Text style={styles.weatherCondition}>{getWeatherDescription(weather.current.weather_code)}</Text>
+                  <Text style={styles.weatherLocation}>{weather.city}{weather.country ? ', ' + weather.country : ''}</Text>
+                </View>
+                <View style={styles.weatherMetrics}>
+                  <Text style={styles.weatherMetric}>💧  {Math.round(weather.current.relative_humidity_2m)}% humidity</Text>
+                  <Text style={styles.weatherMetric}>🌧️  {weather.current.precipitation} mm rain</Text>
+                  <Text style={styles.weatherMetric}>💨  {Math.round(weather.current.wind_speed_10m)} km/h wind</Text>
+                </View>
+              </View>
+              <View style={styles.weatherAdviceBox}>
+                <Text style={styles.weatherAdviceIcon}>{getWeatherAdvice(weather.current).icon}</Text>
+                <View style={styles.weatherAdviceCopy}>
+                  <Text style={styles.weatherAdviceTitle}>{getWeatherAdvice(weather.current).title}</Text>
+                  <Text style={styles.weatherAdviceText}>{getWeatherAdvice(weather.current).message}</Text>
+                </View>
+              </View>
+              <Text style={styles.weatherSourceNote}>Current conditions · Open-Meteo</Text>
+            </View>
+          ) : (
+            <Text style={styles.weatherEmptyText}>Check the current weather in your area to get a simple plant-care suggestion.</Text>
+          )}
         </View>
 
         <View style={styles.sectionHeading}>
@@ -612,6 +750,30 @@ const styles = StyleSheet.create({
   weatherFlower: { fontSize: 72, alignSelf: 'center', marginLeft: -7, zIndex: 1 },
   weatherDecorOne: { position: 'absolute', width: 145, height: 145, borderRadius: 73, backgroundColor: '#DCE7D5', right: -45, top: -55 },
   weatherDecorTwo: { position: 'absolute', width: 100, height: 100, borderRadius: 50, backgroundColor: '#F1F3E9', right: 20, bottom: -63 },
+  liveWeatherCard: { backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1, borderColor: '#EDE7E1', padding: 16, marginBottom: 27 },
+  weatherCardHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13 },
+  liveWeatherEyebrow: { color: '#78906D', fontSize: 8, letterSpacing: 1.5, fontWeight: '800' },
+  liveWeatherTitle: { color: '#563B45', fontSize: 15, fontWeight: '800', marginTop: 4 },
+  liveWeatherIcon: { fontSize: 28 },
+  weatherSearchRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
+  weatherCityInput: { flex: 1, height: 42, borderRadius: 11, backgroundColor: '#F8F5F0', paddingHorizontal: 12, color: '#563B45', fontSize: 11, borderWidth: 1, borderColor: '#EEE7DF' },
+  weatherSearchButton: { height: 42, backgroundColor: '#62775C', paddingHorizontal: 16, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
+  weatherSearchButtonText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
+  weatherError: { color: '#B85E68', fontSize: 10, lineHeight: 15, marginBottom: 8 },
+  weatherEmptyText: { color: '#A18D91', fontSize: 10, lineHeight: 16 },
+  weatherResultRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8 },
+  weatherTemperatureBlock: { flex: 1 },
+  weatherTemperature: { color: '#536B4D', fontSize: 37, fontWeight: '800' },
+  weatherCondition: { color: '#654451', fontSize: 11, fontWeight: '700', marginTop: -2 },
+  weatherLocation: { color: '#A18D91', fontSize: 9, marginTop: 4 },
+  weatherMetrics: { flex: 1, paddingLeft: 8 },
+  weatherMetric: { color: '#806D70', fontSize: 10, marginVertical: 4 },
+  weatherAdviceBox: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: '#EDF2E8', borderRadius: 13, padding: 12, marginTop: 8 },
+  weatherAdviceIcon: { fontSize: 21, marginRight: 9 },
+  weatherAdviceCopy: { flex: 1 },
+  weatherAdviceTitle: { color: '#536B4D', fontSize: 11, fontWeight: '800', marginBottom: 4 },
+  weatherAdviceText: { color: '#71816B', fontSize: 10, lineHeight: 15 },
+  weatherSourceNote: { color: '#B1A3A2', fontSize: 8, textAlign: 'right', marginTop: 8 },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   sectionTitle: { color: '#563B45', fontSize: 19, fontWeight: '800', letterSpacing: -0.4 },
   sectionCaption: { color: '#A18D91', fontSize: 11, marginTop: 4 },
