@@ -844,12 +844,17 @@ export default function App() {
             {selectedFlower && (
               <ScrollView showsVerticalScrollIndicator={false}>
                 <Image source={{ uri: selectedFlower.image }} style={styles.detailImage} />
+                <View style={styles.detailCategoryPill}>
+                  <Text style={styles.detailCategoryText}>{selectedFlower.category.toUpperCase()} FLOWER</Text>
+                </View>
                 <View style={styles.detailTitleRow}>
                   <View style={styles.detailTitleCopy}>
                     <Text style={styles.detailName}>{selectedFlower.name}</Text>
                     <Text style={styles.detailScientific}>{selectedFlower.scientificName}</Text>
                   </View>
                   <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={favorites.includes(selectedFlower.id) ? 'Remove from favorites' : 'Add to favorites'}
                     style={styles.detailHeart}
                     onPress={() => toggleFavorite(selectedFlower.id)}
                   >
@@ -859,6 +864,23 @@ export default function App() {
                   </TouchableOpacity>
                 </View>
                 <Text style={styles.detailDescription}>{selectedFlower.description}</Text>
+                <View style={styles.detailQuickFacts}>
+                  <View style={styles.detailFactCard}>
+                    <Text style={styles.detailFactIcon}>☀️</Text>
+                    <Text style={styles.detailFactLabel}>LIGHT</Text>
+                    <Text style={styles.detailFactValue}>{selectedFlower.sunlight.toLowerCase().includes('indirect') ? 'Indirect' : 'Sunlight'}</Text>
+                  </View>
+                  <View style={styles.detailFactCard}>
+                    <Text style={styles.detailFactIcon}>💧</Text>
+                    <Text style={styles.detailFactLabel}>WATER</Text>
+                    <Text style={styles.detailFactValue}>As needed</Text>
+                  </View>
+                  <View style={styles.detailFactCard}>
+                    <Text style={styles.detailFactIcon}>🌿</Text>
+                    <Text style={styles.detailFactLabel}>TYPE</Text>
+                    <Text style={styles.detailFactValue}>{selectedFlower.category}</Text>
+                  </View>
+                </View>
                 <Text style={styles.detailSectionTitle}>Care guide</Text>
                 <View style={styles.careRow}>
                   <Text style={styles.careIcon}>☀️</Text>
@@ -879,6 +901,13 @@ export default function App() {
                   <View style={styles.careCopy}>
                     <Text style={styles.careLabel}>CARE TIP</Text>
                     <Text style={styles.careText}>{selectedFlower.care}</Text>
+                  </View>
+                </View>
+                <View style={styles.detailNoteCard}>
+                  <Text style={styles.detailNoteIcon}>🪴</Text>
+                  <View style={styles.detailNoteCopy}>
+                    <Text style={styles.detailNoteTitle}>A little reminder</Text>
+                    <Text style={styles.detailNoteText}>Care needs can change with the pot size, soil, season and local weather. Check the soil before watering.</Text>
                   </View>
                 </View>
                 <TouchableOpacity
@@ -1204,6 +1233,13 @@ const styles = StyleSheet.create({
   detailSheet: { maxHeight: '91%', backgroundColor: '#FFF9F5', borderTopLeftRadius: 27, borderTopRightRadius: 27, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
   detailHandle: { width: 42, height: 4, borderRadius: 3, backgroundColor: '#DCCBCB', alignSelf: 'center', marginBottom: 15 },
   detailImage: { width: '100%', height: 210, borderRadius: 18, backgroundColor: '#F2E8E4' },
+  detailCategoryPill: { alignSelf: 'flex-start', backgroundColor: '#E8EEE2', borderRadius: 9, paddingHorizontal: 10, paddingVertical: 6, marginTop: 13 },
+  detailCategoryText: { color: '#62775C', fontSize: 8, fontWeight: '800', letterSpacing: 1.1 },
+  detailQuickFacts: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 18, marginBottom: 3 },
+  detailFactCard: { width: '31.5%', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F0E7E3', borderRadius: 14, paddingVertical: 12, paddingHorizontal: 8, alignItems: 'center' },
+  detailFactIcon: { fontSize: 20, marginBottom: 6 },
+  detailFactLabel: { color: '#A18D91', fontSize: 7, fontWeight: '800', letterSpacing: 1 },
+  detailFactValue: { color: '#563B45', fontSize: 9, fontWeight: '800', marginTop: 5, textAlign: 'center' },
   detailTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 17 },
   detailTitleCopy: { flex: 1 },
   detailName: { color: '#563B45', fontSize: 22, fontWeight: '800' },
@@ -1219,6 +1255,11 @@ const styles = StyleSheet.create({
   careText: { color: '#806D70', fontSize: 12, lineHeight: 18 },
   closeDetailButton: { backgroundColor: '#A96F83', paddingVertical: 14, borderRadius: 13, alignItems: 'center', marginTop: 10, marginBottom: 8 },
   closeDetailText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
+  detailNoteCard: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: '#F7F0E5', borderRadius: 15, padding: 14, marginTop: 7, marginBottom: 13 },
+  detailNoteIcon: { fontSize: 22, marginRight: 11 },
+  detailNoteCopy: { flex: 1 },
+  detailNoteTitle: { color: '#66553E', fontSize: 10, fontWeight: '800', marginBottom: 4 },
+  detailNoteText: { color: '#96866F', fontSize: 9, lineHeight: 14 },
   careGuideSheet: { backgroundColor: '#FFF9F5', borderTopLeftRadius: 27, borderTopRightRadius: 27, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30 },
   guideTipCard: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: '#FFFFFF', borderRadius: 15, borderWidth: 1, borderColor: '#F0E7E3', padding: 14, marginBottom: 10 },
   guideTipIcon: { fontSize: 23, marginRight: 12, marginTop: 1 },
