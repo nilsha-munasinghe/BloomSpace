@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
+import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   Alert,
   Image,
   ImageBackground,
   Modal,
+  Platform,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -14,6 +16,16 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
 
 const flowers = [
   {
@@ -139,6 +151,13 @@ export default function App() {
   const [identificationError, setIdentificationError] = useState('');
   const [careGuideVisible, setCareGuideVisible] = useState(false);
   const [profileVisible, setProfileVisible] = useState(false);
+  const [careReminders, setCareReminders] = useState([]);
+  const [remindersLoaded, setRemindersLoaded] = useState(false);
+  const [reminderModalVisible, setReminderModalVisible] = useState(false);
+  const [reminderFlowerId, setReminderFlowerId] = useState('rose');
+  const [reminderTask, setReminderTask] = useState('Watering');
+  const [reminderFrequency, setReminderFrequency] = useState('Daily');
+  const [reminderTime, setReminderTime] = useState('08:00');
   const [weatherCity, setWeatherCity] = useState('Kalutara');
   const [weather, setWeather] = useState(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
@@ -167,6 +186,95 @@ export default function App() {
   };
 
   const openIdentify = () => setIdentifyModalVisible(true);
+
+  const openReminderModal = (flower = null) => {
+    setReminderFlowerId(flower ? flower.id : 'rose');
+    setReminderTask('Watering');
+    setReminderFrequency('Daily');
+    setReminderTime('08:00');
+    setReminderModalVisible(true);
+  };
+
+  const addCareReminder = async () => {
+    const flower = flowers.find((item) => item.id === reminderFlowerId);
+    if (!flower) return;
+
+    try {
+      let notificationId = null;
+      if (Platform.OS !== 'web') {
+        if (Platform.OS === 'android') {
+          await Notifications.setNotificationChannelAsync('plant-care', {
+            name: 'Plant care reminders',
+            importance: Notifications.AndroidImportance.DEFAULT,
+          });
+        }
+        const currentPermission = await Notifications.getPermissionsAsync();
+        let permissionStatus = currentPermission.status;
+        if (permissionStatus !== 'granted') {
+          const requested = await Notifications.requestPermissionsAsync();
+          permissionStatus = requested.status;
+        }
+        if (permissionStatus !== 'granted') {
+          Alert.alert('Notifications are turned off', 'Allow notifications for BloomSpace in your device settings to receive care reminders.');
+          return;
+        }
+
+        const [hour, minute] = reminderTime.split(':').map(Number);
+        const trigger = reminderFrequency === 'Weekly'
+          ? {
+              type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+              weekday: new Date().getDay() + 1,
+              hour,
+              minute,
+            }
+          : {
+              type: Notifications.SchedulableTriggerInputTypes.DAILY,
+              hour,
+              minute,
+            };
+        notificationId = await Notifications.scheduleNotificationAsync({
+          content: {
+            title: 'BloomSpace plant care 🌿',
+            body: reminderTask + ' reminder for ' + flower.name + '. Check what your flower needs today.',
+            data: { flowerId: flower.id, task: reminderTask },
+          },
+          trigger,
+        });
+      }
+
+      const reminder = {
+        id: String(Date.now()),
+        flowerId: flower.id,
+        flowerName: flower.name,
+        task: reminderTask,
+        frequency: reminderFrequency,
+        time: reminderTime,
+        notificationId,
+        createdAt: new Date().toISOString(),
+      };
+      setCareReminders((current) => [reminder, ...current]);
+      setReminderModalVisible(false);
+      Alert.alert(
+        'Reminder saved 🌸',
+        Platform.OS === 'web'
+          ? 'Your reminder is saved in this app. Device notifications are available in the mobile app.'
+          : 'BloomSpace will remind you ' + reminderFrequency.toLowerCase() + ' at ' + (reminderTime === '08:00' ? '8:00 AM' : '5:00 PM') + '.'
+      );
+    } catch (error) {
+      Alert.alert('Could not set reminder', 'Please try again. Check that BloomSpace notifications are enabled.');
+    }
+  };
+
+  const removeCareReminder = async (reminder) => {
+    try {
+      if (reminder.notificationId && Platform.OS !== 'web') {
+        await Notifications.cancelScheduledNotificationAsync(reminder.notificationId);
+      }
+      setCareReminders((current) => current.filter((item) => item.id !== reminder.id));
+    } catch (error) {
+      Alert.alert('Could not remove reminder', 'Please try again.');
+    }
+  };
 
   const getWeatherAdvice = (current) => {
     const code = current.weather_code;
@@ -255,9 +363,10 @@ export default function App() {
     let isMounted = true;
     const loadSavedFavorites = async () => {
       try {
-        const [storedFavorites, storedHistory] = await Promise.all([
+        const [storedFavorites, storedHistory, storedReminders] = await Promise.all([
           AsyncStorage.getItem('bloomspace:favorites:v1'),
           AsyncStorage.getItem('bloomspace:identification-history:v1'),
+          AsyncStorage.getItem('bloomspace:care-reminders:v1'),
         ]);
         if (isMounted && storedFavorites) {
           const parsedFavorites = JSON.parse(storedFavorites);
@@ -274,12 +383,21 @@ export default function App() {
             setIdentificationHistory(parsedHistory.slice(0, 20));
           }
         }
+        if (isMounted && storedReminders) {
+          const parsedReminders = JSON.parse(storedReminders);
+          if (Array.isArray(parsedReminders)) {
+            setCareReminders(parsedReminders.filter((item) =>
+              item && item.id && flowers.some((flower) => flower.id === item.flowerId)
+            ));
+          }
+        }
       } catch (error) {
         console.warn('Could not load saved BloomSpace favorites:', error);
       } finally {
         if (isMounted) {
           setFavoritesLoaded(true);
           setHistoryLoaded(true);
+          setRemindersLoaded(true);
         }
       }
     };
@@ -303,6 +421,12 @@ export default function App() {
     AsyncStorage.setItem('bloomspace:identification-history:v1', JSON.stringify(identificationHistory))
       .catch((error) => console.warn('Could not save BloomSpace identification history:', error));
   }, [identificationHistory, historyLoaded]);
+
+  useEffect(() => {
+    if (!remindersLoaded) return;
+    AsyncStorage.setItem('bloomspace:care-reminders:v1', JSON.stringify(careReminders))
+      .catch((error) => console.warn('Could not save BloomSpace care reminders:', error));
+  }, [careReminders, remindersLoaded]);
 
   useEffect(() => {
     if (!identificationResult || !selectedImage || !historyLoaded) return;
@@ -739,6 +863,32 @@ export default function App() {
                 </TouchableOpacity>
               ) : null}
             </View>
+            <View style={styles.remindersCard}>
+              <View style={styles.remindersHeader}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.sectionTitle}>Care reminders</Text>
+                  <Text style={styles.historySubtitle}>Gentle reminders for your flowers</Text>
+                </View>
+                <TouchableOpacity style={styles.reminderAddSmall} onPress={() => openReminderModal()}>
+                  <Text style={styles.reminderAddSmallText}>＋ Add</Text>
+                </TouchableOpacity>
+              </View>
+              {careReminders.length ? careReminders.slice(0, 4).map((reminder) => (
+                <View key={reminder.id} style={styles.reminderListRow}>
+                  <View style={styles.reminderListIcon}><Text style={styles.reminderListEmoji}>{reminder.task === 'Watering' ? '💧' : reminder.task === 'Fertilising' ? '🌱' : '✂️'}</Text></View>
+                  <View style={styles.reminderListCopy}>
+                    <Text style={styles.reminderListTitle}>{reminder.task} · {reminder.flowerName}</Text>
+                    <Text style={styles.reminderListSubtitle}>{reminder.frequency} · {reminder.time === '08:00' ? '8:00 AM' : '5:00 PM'}</Text>
+                  </View>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete reminder" onPress={() => removeCareReminder(reminder)} style={styles.reminderDeleteButton}>
+                    <Text style={styles.reminderDeleteText}>×</Text>
+                  </TouchableOpacity>
+                </View>
+              )) : (
+                <Text style={styles.reminderEmptyText}>No reminders yet. Add one to build a little care routine for your flowers.</Text>
+              )}
+              {careReminders.length > 4 ? <Text style={styles.reminderMoreText}>+ {careReminders.length - 4} more reminders saved</Text> : null}
+            </View>
             <Text style={styles.sectionTitle}>Your garden tools</Text>
             <TouchableOpacity style={styles.profileAction} onPress={() => setActiveTab('Favorites')}><Text style={styles.profileActionIcon}>♡</Text><View style={styles.profileActionCopy}><Text style={styles.profileActionTitle}>My favourite flowers</Text><Text style={styles.profileActionSubtitle}>View your saved blooms</Text></View><Text style={styles.choiceArrow}>›</Text></TouchableOpacity>
             <TouchableOpacity style={styles.profileAction} onPress={openIdentify}><Text style={styles.profileActionIcon}>📷</Text><View style={styles.profileActionCopy}><Text style={styles.profileActionTitle}>Identify a flower</Text><Text style={styles.profileActionSubtitle}>Upload a flower photo</Text></View><Text style={styles.choiceArrow}>›</Text></TouchableOpacity>
@@ -911,6 +1061,12 @@ export default function App() {
                   </View>
                 </View>
                 <TouchableOpacity
+                  style={styles.reminderPrimaryButton}
+                  onPress={() => openReminderModal(selectedFlower)}
+                >
+                  <Text style={styles.reminderPrimaryButtonText}>＋  Set care reminder</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
                   style={styles.closeDetailButton}
                   onPress={() => setSelectedFlower(null)}
                 >
@@ -994,6 +1150,65 @@ export default function App() {
                 <Text style={styles.comingSoonText}>Photo selected! Tap “Identify this flower” to get AI suggestions after the backend is configured.</Text>
               </View>
             ) : null}
+          </View>
+        </View>
+      </Modal>
+
+
+      <Modal
+        visible={reminderModalVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setReminderModalVisible(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.reminderSheet}>
+            <View style={styles.detailHandle} />
+            <View style={styles.identifyModalHeader}>
+              <View style={styles.identifyModalTitleCopy}>
+                <Text style={styles.identifyModalTitle}>Care reminders</Text>
+                <Text style={styles.identifyModalSubtitle}>A little routine for a happy garden 🌿</Text>
+              </View>
+              <TouchableOpacity style={styles.modalCloseButton} onPress={() => setReminderModalVisible(false)}>
+                <Text style={styles.modalCloseText}>✕</Text>
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.reminderFieldLabel}>CHOOSE A FLOWER</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.reminderChoiceList}>
+              {flowers.map((flower) => (
+                <TouchableOpacity key={flower.id} onPress={() => setReminderFlowerId(flower.id)} style={[styles.reminderChoiceChip, reminderFlowerId === flower.id && styles.reminderChoiceChipSelected]}>
+                  <Text style={[styles.reminderChoiceText, reminderFlowerId === flower.id && styles.reminderChoiceTextSelected]}>{flower.name}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+            <Text style={styles.reminderFieldLabel}>WHAT SHOULD BLOOMSPACE REMIND YOU?</Text>
+            <View style={styles.reminderOptionRow}>
+              {['Watering', 'Fertilising', 'Pruning'].map((task) => (
+                <TouchableOpacity key={task} onPress={() => setReminderTask(task)} style={[styles.reminderOption, reminderTask === task && styles.reminderOptionSelected]}>
+                  <Text style={[styles.reminderOptionText, reminderTask === task && styles.reminderOptionTextSelected]}>{task}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <Text style={styles.reminderFieldLabel}>REPEAT</Text>
+            <View style={styles.reminderOptionRow}>
+              {['Daily', 'Weekly'].map((frequency) => (
+                <TouchableOpacity key={frequency} onPress={() => setReminderFrequency(frequency)} style={[styles.reminderOption, reminderFrequency === frequency && styles.reminderOptionSelected]}>
+                  <Text style={[styles.reminderOptionText, reminderFrequency === frequency && styles.reminderOptionTextSelected]}>{frequency}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <Text style={styles.reminderFieldLabel}>REMINDER TIME</Text>
+            <View style={styles.reminderOptionRow}>
+              {[{ label: '8:00 AM', value: '08:00' }, { label: '5:00 PM', value: '17:00' }].map((time) => (
+                <TouchableOpacity key={time.value} onPress={() => setReminderTime(time.value)} style={[styles.reminderOption, reminderTime === time.value && styles.reminderOptionSelected]}>
+                  <Text style={[styles.reminderOptionText, reminderTime === time.value && styles.reminderOptionTextSelected]}>{time.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <Text style={styles.reminderHelpText}>You can remove a reminder any time from My garden. Watering needs can change with rain and soil moisture, so always check your plant first.</Text>
+            <TouchableOpacity style={styles.reminderPrimaryButton} onPress={addCareReminder}>
+              <Text style={styles.reminderPrimaryButtonText}>Save my reminder  ✿</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>
@@ -1087,6 +1302,14 @@ export default function App() {
               <View style={styles.profileActionCopy}>
                 <Text style={styles.profileActionTitle}>My favourite flowers</Text>
                 <Text style={styles.profileActionSubtitle}>See the blooms you have saved</Text>
+              </View>
+              <Text style={styles.choiceArrow}>›</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.profileAction} onPress={() => { setProfileVisible(false); openReminderModal(); }}>
+              <Text style={styles.profileActionIcon}>⏰</Text>
+              <View style={styles.profileActionCopy}>
+                <Text style={styles.profileActionTitle}>Care reminders</Text>
+                <Text style={styles.profileActionSubtitle}>Set a watering or care schedule</Text>
               </View>
               <Text style={styles.choiceArrow}>›</Text>
             </TouchableOpacity>
@@ -1255,12 +1478,27 @@ const styles = StyleSheet.create({
   careText: { color: '#806D70', fontSize: 12, lineHeight: 18 },
   closeDetailButton: { backgroundColor: '#A96F83', paddingVertical: 14, borderRadius: 13, alignItems: 'center', marginTop: 10, marginBottom: 8 },
   closeDetailText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
+  reminderPrimaryButton: { backgroundColor: '#A96F83', borderRadius: 13, paddingVertical: 14, alignItems: 'center', marginTop: 15, marginBottom: 8 },
+  reminderPrimaryButtonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
   detailNoteCard: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: '#F7F0E5', borderRadius: 15, padding: 14, marginTop: 7, marginBottom: 13 },
   detailNoteIcon: { fontSize: 22, marginRight: 11 },
   detailNoteCopy: { flex: 1 },
   detailNoteTitle: { color: '#66553E', fontSize: 10, fontWeight: '800', marginBottom: 4 },
   detailNoteText: { color: '#96866F', fontSize: 9, lineHeight: 14 },
   careGuideSheet: { backgroundColor: '#FFF9F5', borderTopLeftRadius: 27, borderTopRightRadius: 27, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30 },
+  reminderSheet: { maxHeight: '91%', backgroundColor: '#FFF9F5', borderTopLeftRadius: 27, borderTopRightRadius: 27, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30 },
+  reminderFieldLabel: { color: '#A96F83', fontSize: 8, fontWeight: '800', letterSpacing: 1.1, marginTop: 15, marginBottom: 9 },
+  reminderChoiceList: { gap: 8, paddingBottom: 3 },
+  reminderChoiceChip: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F0E7E3', borderRadius: 11, paddingHorizontal: 12, paddingVertical: 10, marginRight: 2 },
+  reminderChoiceChipSelected: { backgroundColor: '#E8EEE2', borderColor: '#A9B99F' },
+  reminderChoiceText: { color: '#806D70', fontSize: 9, fontWeight: '700' },
+  reminderChoiceTextSelected: { color: '#536B4D' },
+  reminderOptionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  reminderOption: { minWidth: 88, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F0E7E3', borderRadius: 11, paddingHorizontal: 13, paddingVertical: 11, alignItems: 'center' },
+  reminderOptionSelected: { backgroundColor: '#F4E5E9', borderColor: '#D8AAB8' },
+  reminderOptionText: { color: '#806D70', fontSize: 10, fontWeight: '700' },
+  reminderOptionTextSelected: { color: '#A96F83' },
+  reminderHelpText: { color: '#A18D91', fontSize: 9, lineHeight: 14, marginTop: 16 },
   guideTipCard: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: '#FFFFFF', borderRadius: 15, borderWidth: 1, borderColor: '#F0E7E3', padding: 14, marginBottom: 10 },
   guideTipIcon: { fontSize: 23, marginRight: 12, marginTop: 1 },
   guideTipCopy: { flex: 1 },
@@ -1304,6 +1542,20 @@ const styles = StyleSheet.create({
   aiErrorCard: { backgroundColor: '#FBEDEF', borderRadius: 13, padding: 13, marginBottom: 15 },
   aiErrorText: { color: '#A64F63', fontSize: 10, lineHeight: 15 },
   historyCard: { backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#F0E7E3', padding: 15, marginBottom: 22 },
+  remindersCard: { backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#F0E7E3', padding: 15, marginBottom: 22 },
+  remindersHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
+  reminderAddSmall: { backgroundColor: '#F4E5E9', borderRadius: 10, paddingHorizontal: 11, paddingVertical: 8 },
+  reminderAddSmallText: { color: '#A96F83', fontSize: 9, fontWeight: '800' },
+  reminderListRow: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#F4EFEB', paddingVertical: 10 },
+  reminderListIcon: { width: 39, height: 39, borderRadius: 12, backgroundColor: '#F7F0E5', alignItems: 'center', justifyContent: 'center' },
+  reminderListEmoji: { fontSize: 18 },
+  reminderListCopy: { flex: 1, marginLeft: 10 },
+  reminderListTitle: { color: '#563B45', fontSize: 10, fontWeight: '800' },
+  reminderListSubtitle: { color: '#A18D91', fontSize: 9, marginTop: 4 },
+  reminderDeleteButton: { width: 30, height: 30, borderRadius: 10, backgroundColor: '#FBEDEF', alignItems: 'center', justifyContent: 'center' },
+  reminderDeleteText: { color: '#B85E68', fontSize: 20, lineHeight: 23 },
+  reminderEmptyText: { color: '#A18D91', fontSize: 10, lineHeight: 15, paddingVertical: 8 },
+  reminderMoreText: { color: '#A96F83', fontSize: 9, fontWeight: '700', marginTop: 7, textAlign: 'right' },
   historyHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
   historySubtitle: { color: '#A18D91', fontSize: 9, marginTop: 3 },
   historyCount: { color: '#A96F83', backgroundColor: '#F4E5E9', borderRadius: 9, overflow: 'hidden', paddingHorizontal: 9, paddingVertical: 5, fontSize: 9, fontWeight: '800' },
