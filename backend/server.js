@@ -5,6 +5,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const multer = require('multer');
 const { rateLimit } = require('express-rate-limit');
+const authRoutes = require('./routes/auth');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 4000;
@@ -26,6 +27,8 @@ app.use(cors({
   },
 }));
 app.use(express.json({ limit: '100kb' }));
+
+app.use('/api/auth', authRoutes);
 
 const identifyLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
