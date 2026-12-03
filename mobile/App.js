@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import {
   Alert,
   Image,
+  ImageBackground,
   Modal,
   ScrollView,
   StatusBar,
@@ -237,6 +238,10 @@ export default function App() {
     return 'Current conditions';
   };
 
+  useEffect(() => {
+    loadWeather();
+  }, []);
+
   const chooseImage = async (source) => {
     try {
       let result;
@@ -327,27 +332,23 @@ export default function App() {
           )}
         </View>
 
-        <View style={styles.weatherCard}>
-          <View style={styles.weatherContent}>
-            <View style={styles.weatherPill}>
-              <Text style={styles.weatherPillText}>GARDEN NOTE</Text>
+        <ImageBackground
+          source={{ uri: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1200' }}
+          style={styles.heroCard}
+          imageStyle={styles.heroImage}
+        >
+          <View style={styles.heroShade}>
+            <View style={styles.heroPill}>
+              <Text style={styles.heroPillText}>WELCOME TO YOUR GARDEN</Text>
             </View>
-            <Text style={styles.weatherTitle}>A little sunshine,</Text>
-            <Text style={styles.weatherTitle}>a lot of blooming.</Text>
-            <Text style={styles.weatherBody}>
-              Check the soil before watering and give your plants the light they love.
-            </Text>
-            <TouchableOpacity
-              style={styles.weatherButton}
-              onPress={() => setCareGuideVisible(true)}
-            >
-              <Text style={styles.weatherButtonText}>Plant care guide  →</Text>
+            <Text style={styles.heroTitle}>Let your world</Text>
+            <Text style={styles.heroTitle}>bloom beautifully.</Text>
+            <Text style={styles.heroBody}>Discover flowers, learn their stories and grow with care.</Text>
+            <TouchableOpacity style={styles.heroButton} onPress={() => setCareGuideVisible(true)}>
+              <Text style={styles.heroButtonText}>Explore plant care  →</Text>
             </TouchableOpacity>
           </View>
-          <Text style={styles.weatherFlower}>🌷</Text>
-          <View style={styles.weatherDecorOne} />
-          <View style={styles.weatherDecorTwo} />
-        </View>
+        </ImageBackground>
 
         <View style={styles.liveWeatherCard}>
           <View style={styles.weatherCardHeading}>
@@ -739,7 +740,15 @@ const styles = StyleSheet.create({
   searchIcon: { fontSize: 25, color: '#A77B88', marginRight: 8 },
   searchInput: { flex: 1, color: '#563B45', fontSize: 12 },
   clearSearch: { color: '#A77B88', fontSize: 16, padding: 5 },
-  weatherCard: { minHeight: 188, borderRadius: 23, backgroundColor: '#E8EEE2', padding: 19, overflow: 'hidden', flexDirection: 'row', marginBottom: 29 },
+  heroCard: { minHeight: 225, borderRadius: 23, overflow: 'hidden', marginBottom: 25, backgroundColor: '#A5B39A' },
+  heroImage: { borderRadius: 23 },
+  heroShade: { flex: 1, minHeight: 225, backgroundColor: 'rgba(35, 48, 34, 0.38)', padding: 20, justifyContent: 'center' },
+  heroPill: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 13 },
+  heroPillText: { color: '#FFFFFF', fontSize: 8, letterSpacing: 1.3, fontWeight: '800' },
+  heroTitle: { color: '#FFFFFF', fontSize: 25, fontWeight: '800', lineHeight: 30, letterSpacing: -0.5 },
+  heroBody: { color: '#F7F5EF', fontSize: 11, lineHeight: 17, marginTop: 8, maxWidth: 245 },
+  heroButton: { alignSelf: 'flex-start', backgroundColor: '#FFFFFF', borderRadius: 11, paddingHorizontal: 14, paddingVertical: 10, marginTop: 14 },
+  heroButtonText: { color: '#5B7654', fontSize: 10, fontWeight: '800' },
   weatherContent: { flex: 1, zIndex: 2, paddingRight: 2 },
   weatherPill: { alignSelf: 'flex-start', backgroundColor: '#D5E1CF', paddingHorizontal: 9, paddingVertical: 5, borderRadius: 20, marginBottom: 12 },
   weatherPillText: { color: '#62775C', fontSize: 8, letterSpacing: 1.2, fontWeight: '800' },
