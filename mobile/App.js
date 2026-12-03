@@ -287,8 +287,6 @@ export default function App() {
     } else if (tab === 'Explore') {
       setSearch('');
       setSelectedCategory('All');
-    } else if (tab === 'Profile') {
-      setProfileVisible(true);
     } else if (tab === 'Home') {
       setSearch('');
       setSelectedCategory('All');
@@ -302,6 +300,8 @@ export default function App() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
+        {activeTab === 'Home' ? (
+          <>
         <View style={styles.topRow}>
           <View>
             <Text style={styles.eyebrow}>YOUR LITTLE GARDEN</Text>
@@ -312,7 +312,7 @@ export default function App() {
             accessibilityRole="button"
             accessibilityLabel="Open profile"
             style={styles.avatar}
-            onPress={() => setProfileVisible(true)}
+            onPress={() => setActiveTab('Profile')}
           >
             <Text style={styles.avatarText}>🌼</Text>
           </TouchableOpacity>
@@ -434,7 +434,121 @@ export default function App() {
               </TouchableOpacity>
             );
           })}
-        </ScrollView>
+  
+          </>
+        ) : activeTab === 'Explore' ? (
+          <>
+            <View style={styles.screenIntro}>
+              <Text style={styles.eyebrow}>DISCOVER SOMETHING LOVELY</Text>
+              <Text style={styles.pageTitle}>Explore flowers</Text>
+              <Text style={styles.pageSubtitle}>Find the perfect bloom for your space</Text>
+            </View>
+            <View style={styles.searchBar}>
+              <Text style={styles.searchIcon}>⌕</Text>
+              <TextInput value={search} onChangeText={setSearch} placeholder="Search flower name..." placeholderTextColor="#A99A9D" style={styles.searchInput} returnKeyType="search" />
+              {search.length > 0 ? <TouchableOpacity onPress={() => setSearch('')}><Text style={styles.clearSearch}>✕</Text></TouchableOpacity> : null}
+            </View>
+            <View style={styles.sectionHeading}>
+              <View><Text style={styles.sectionTitle}>Browse by category</Text><Text style={styles.sectionCaption}>Choose your garden style</Text></View>
+              <Text style={styles.sectionSparkle}>✳</Text>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryList}>
+              {categories.map((category) => {
+                const selected = selectedCategory === category.name;
+                return <TouchableOpacity key={category.name} onPress={() => setSelectedCategory(category.name)} style={[styles.categoryChip, selected && styles.categoryChipSelected]}>
+                  <Text style={[styles.categoryIcon, selected && styles.categoryTextSelected]}>{category.icon}</Text>
+                  <Text style={[styles.categoryText, selected && styles.categoryTextSelected]}>{category.name}</Text>
+                </TouchableOpacity>;
+              })}
+            </ScrollView>
+            <View style={styles.catalogueHeading}>
+              <Text style={styles.sectionTitle}>Flower collection</Text>
+              <Text style={styles.catalogueCount}>{visibleFlowers.length} blooms</Text>
+            </View>
+            {visibleFlowers.length === 0 ? (
+              <View style={styles.emptyState}><Text style={styles.emptyEmoji}>🌱</Text><Text style={styles.emptyTitle}>No flowers found</Text><Text style={styles.emptyText}>Try another name or category.</Text></View>
+            ) : (
+              <View style={styles.flowerGrid}>
+                {visibleFlowers.map((flower) => {
+                  const isFavorite = favorites.includes(flower.id);
+                  return <TouchableOpacity key={flower.id} activeOpacity={0.9} style={styles.flowerCard} onPress={() => setSelectedFlower(flower)}>
+                    <View style={styles.flowerPhotoWrap}><Image source={{ uri: flower.image }} style={styles.flowerPhoto} />
+                      <TouchableOpacity style={styles.heartButton} onPress={() => toggleFavorite(flower.id)}><Text style={[styles.heart, isFavorite && styles.heartActive]}>{isFavorite ? '♥' : '♡'}</Text></TouchableOpacity>
+                    </View>
+                    <Text style={styles.flowerName}>{flower.name}</Text><Text style={styles.flowerSubtitle}>{flower.subtitle}</Text>
+                  </TouchableOpacity>;
+                })}
+              </View>
+            )}
+            <View style={styles.exploreNote}><Text style={styles.exploreNoteIcon}>🌿</Text><View style={{ flex: 1 }}><Text style={styles.exploreNoteTitle}>A garden for every mood</Text><Text style={styles.exploreNoteText}>Tap any flower to learn its scientific name and care needs.</Text></View></View>
+          </>
+        ) : activeTab === 'Favorites' ? (
+          <>
+            <View style={styles.screenIntro}>
+              <Text style={styles.eyebrow}>YOUR PERSONAL COLLECTION</Text>
+              <Text style={styles.pageTitle}>Favourite blooms</Text>
+              <Text style={styles.pageSubtitle}>All the flowers you have saved in one place</Text>
+            </View>
+            <View style={styles.favoriteSummary}><Text style={styles.favoriteSummaryIcon}>♡</Text><View style={{ flex: 1 }}><Text style={styles.favoriteSummaryTitle}>{favorites.length} saved flowers</Text><Text style={styles.favoriteSummaryText}>Your little collection of favourites</Text></View><Text style={styles.favoriteSummaryFlower}>🌷</Text></View>
+            {visibleFlowers.length === 0 ? (
+              <View style={styles.favoriteEmpty}><Text style={styles.favoriteEmptyIcon}>💗</Text><Text style={styles.emptyTitle}>Your garden is waiting</Text><Text style={styles.emptyText}>Tap the heart on a flower to save it here.</Text><TouchableOpacity style={styles.primaryAction} onPress={() => setActiveTab('Explore')}><Text style={styles.primaryActionText}>Explore flowers  →</Text></TouchableOpacity></View>
+            ) : (
+              <View style={styles.flowerGrid}>
+                {visibleFlowers.map((flower) => <TouchableOpacity key={flower.id} activeOpacity={0.9} style={styles.flowerCard} onPress={() => setSelectedFlower(flower)}>
+                  <View style={styles.flowerPhotoWrap}><Image source={{ uri: flower.image }} style={styles.flowerPhoto} /><TouchableOpacity style={styles.heartButton} onPress={() => toggleFavorite(flower.id)}><Text style={[styles.heart, styles.heartActive]}>♥</Text></TouchableOpacity></View>
+                  <Text style={styles.flowerName}>{flower.name}</Text><Text style={styles.flowerSubtitle}>{flower.subtitle}</Text>
+                </TouchableOpacity>)}
+              </View>
+            )}
+          </>
+        ) : activeTab === 'Camera' ? (
+          <>
+            <View style={styles.screenIntro}>
+              <Text style={styles.eyebrow}>FLOWER IDENTIFICATION</Text>
+              <Text style={styles.pageTitle}>Meet a new bloom</Text>
+              <Text style={styles.pageSubtitle}>Take a photo or choose one from your gallery</Text>
+            </View>
+            <View style={styles.cameraHero}>
+              <Text style={styles.cameraHeroFlower}>🌺</Text>
+              <Text style={styles.cameraHeroTitle}>What flower is this?</Text>
+              <Text style={styles.cameraHeroText}>Upload a clear photo of a flower. BloomSpace will help you explore its name and care information.</Text>
+              <TouchableOpacity style={styles.cameraMainButton} onPress={openIdentify}><Text style={styles.cameraMainButtonText}>＋  Choose a flower photo</Text></TouchableOpacity>
+            </View>
+            {selectedImage ? <View style={styles.uploadedPhotoCard}><Image source={{ uri: selectedImage }} style={styles.uploadedPhoto} /><View style={styles.uploadedPhotoFooter}><Text style={styles.uploadedPhotoTitle}>Your selected photo</Text><TouchableOpacity onPress={openIdentify}><Text style={styles.changePhotoText}>Change photo</Text></TouchableOpacity></View></View> : null}
+            <View style={styles.cameraSteps}>
+              <Text style={styles.sectionTitle}>For the best result</Text>
+              <View style={styles.cameraStep}><Text style={styles.cameraStepNumber}>01</Text><Text style={styles.cameraStepText}>Capture the flower clearly, preferably in natural light.</Text></View>
+              <View style={styles.cameraStep}><Text style={styles.cameraStepNumber}>02</Text><Text style={styles.cameraStepText}>Keep the flower in focus and avoid covering the petals.</Text></View>
+              <View style={styles.cameraStep}><Text style={styles.cameraStepNumber}>03</Text><Text style={styles.cameraStepText}>Use one flower in the photo when possible.</Text></View>
+            </View>
+            <View style={styles.identificationNotice}><Text style={styles.identificationNoticeIcon}>✨</Text><Text style={styles.identificationNoticeText}>Photo upload is ready. AI flower recognition will be connected as a separate feature.</Text></View>
+          </>
+        ) : (
+          <>
+            <View style={styles.screenIntro}>
+              <Text style={styles.eyebrow}>A SPACE THAT GROWS WITH YOU</Text>
+              <Text style={styles.pageTitle}>My garden</Text>
+              <Text style={styles.pageSubtitle}>Your BloomSpace profile and shortcuts</Text>
+            </View>
+            <View style={styles.profileHeroCard}>
+              <View style={styles.profileAvatarLarge}><Text style={styles.profileAvatarEmoji}>🌼</Text></View>
+              <Text style={styles.profileHeroTitle}>Hello, flower lover!</Text>
+              <Text style={styles.profileHeroSubtitle}>Welcome to your little BloomSpace</Text>
+              <View style={styles.profileStatsRow}>
+                <View style={styles.profileStat}><Text style={styles.profileStatNumber}>{flowers.length}</Text><Text style={styles.profileStatLabel}>FLOWERS</Text></View>
+                <View style={styles.profileStatDivider} />
+                <View style={styles.profileStat}><Text style={styles.profileStatNumber}>{favorites.length}</Text><Text style={styles.profileStatLabel}>FAVOURITES</Text></View>
+              </View>
+            </View>
+            <Text style={styles.sectionTitle}>Your garden tools</Text>
+            <TouchableOpacity style={styles.profileAction} onPress={() => setActiveTab('Favorites')}><Text style={styles.profileActionIcon}>♡</Text><View style={styles.profileActionCopy}><Text style={styles.profileActionTitle}>My favourite flowers</Text><Text style={styles.profileActionSubtitle}>View your saved blooms</Text></View><Text style={styles.choiceArrow}>›</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.profileAction} onPress={openIdentify}><Text style={styles.profileActionIcon}>📷</Text><View style={styles.profileActionCopy}><Text style={styles.profileActionTitle}>Identify a flower</Text><Text style={styles.profileActionSubtitle}>Upload a flower photo</Text></View><Text style={styles.choiceArrow}>›</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.profileAction} onPress={() => setCareGuideVisible(true)}><Text style={styles.profileActionIcon}>🌿</Text><View style={styles.profileActionCopy}><Text style={styles.profileActionTitle}>Plant care guide</Text><Text style={styles.profileActionSubtitle}>Helpful tips for your plants</Text></View><Text style={styles.choiceArrow}>›</Text></TouchableOpacity>
+            <View style={styles.settingsCard}><Text style={styles.settingsTitle}>App preferences</Text><View style={styles.settingsRow}><Text style={styles.settingsIcon}>☀️</Text><View style={{ flex: 1 }}><Text style={styles.profileActionTitle}>Appearance</Text><Text style={styles.profileActionSubtitle}>Light theme</Text></View><Text style={styles.settingsValue}>DEFAULT</Text></View><View style={styles.settingsRow}><Text style={styles.settingsIcon}>🌐</Text><View style={{ flex: 1 }}><Text style={styles.profileActionTitle}>Language</Text><Text style={styles.profileActionSubtitle}>English</Text></View><Text style={styles.settingsValue}>EN</Text></View></View>
+            <Text style={styles.profileFooter}>BLOOMSPACE  •  GROW SOMETHING BEAUTIFUL ✿</Text>
+          </>
+        )}
+      </ScrollView>
 
         <View style={styles.sectionHeading}>
           <View>
@@ -949,6 +1063,50 @@ const styles = StyleSheet.create({
   profileActionTitle: { color: '#563B45', fontSize: 11, fontWeight: '800' },
   profileActionSubtitle: { color: '#A18D91', fontSize: 9, marginTop: 4 },
   profileFooter: { color: '#B69CA2', textAlign: 'center', fontSize: 8, letterSpacing: 1.3, marginTop: 13 },
+  screenIntro: { marginBottom: 22, paddingTop: 3 },
+  pageTitle: { color: '#563B45', fontSize: 27, fontWeight: '800', letterSpacing: -0.8, marginTop: 7 },
+  pageSubtitle: { color: '#A18D91', fontSize: 11, marginTop: 5, lineHeight: 17 },
+  catalogueHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
+  catalogueCount: { color: '#A96F83', fontSize: 10, fontWeight: '700', backgroundColor: '#F4E5E9', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10 },
+  exploreNote: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E8EEE2', borderRadius: 16, padding: 14, marginBottom: 20 },
+  exploreNoteIcon: { fontSize: 25, marginRight: 11 },
+  exploreNoteTitle: { color: '#536B4D', fontSize: 11, fontWeight: '800' },
+  exploreNoteText: { color: '#71816B', fontSize: 9, lineHeight: 14, marginTop: 4 },
+  favoriteSummary: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F4E5E9', borderRadius: 18, padding: 16, marginBottom: 20 },
+  favoriteSummaryIcon: { color: '#A96F83', fontSize: 31, marginRight: 12 },
+  favoriteSummaryTitle: { color: '#654451', fontSize: 13, fontWeight: '800' },
+  favoriteSummaryText: { color: '#927780', fontSize: 9, marginTop: 4 },
+  favoriteSummaryFlower: { fontSize: 34 },
+  favoriteEmpty: { alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 20, padding: 28, marginTop: 10, borderWidth: 1, borderColor: '#F0E7E3' },
+  favoriteEmptyIcon: { fontSize: 43, marginBottom: 10 },
+  primaryAction: { backgroundColor: '#A96F83', borderRadius: 11, paddingHorizontal: 17, paddingVertical: 11, marginTop: 17 },
+  primaryActionText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
+  cameraHero: { backgroundColor: '#F4E5E9', borderRadius: 22, alignItems: 'center', padding: 22, marginBottom: 18 },
+  cameraHeroFlower: { fontSize: 66, marginBottom: 9 },
+  cameraHeroTitle: { color: '#654451', fontSize: 19, fontWeight: '800' },
+  cameraHeroText: { color: '#927780', fontSize: 10, lineHeight: 16, textAlign: 'center', marginTop: 7, maxWidth: 270 },
+  cameraMainButton: { backgroundColor: '#A96F83', borderRadius: 12, paddingHorizontal: 19, paddingVertical: 13, marginTop: 17 },
+  cameraMainButtonText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
+  uploadedPhotoCard: { backgroundColor: '#FFFFFF', borderRadius: 17, padding: 9, borderWidth: 1, borderColor: '#F0E7E3', marginBottom: 20 },
+  uploadedPhoto: { width: '100%', height: 190, borderRadius: 12 },
+  uploadedPhotoFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 5, paddingTop: 11, paddingBottom: 4 },
+  uploadedPhotoTitle: { color: '#563B45', fontSize: 11, fontWeight: '800' },
+  changePhotoText: { color: '#A96F83', fontSize: 10, fontWeight: '700' },
+  cameraSteps: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 16, marginBottom: 15, borderWidth: 1, borderColor: '#F0E7E3' },
+  cameraStep: { flexDirection: 'row', alignItems: 'center', marginTop: 14 },
+  cameraStepNumber: { color: '#A96F83', fontSize: 10, fontWeight: '800', backgroundColor: '#F4E5E9', borderRadius: 9, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 6, marginRight: 10 },
+  cameraStepText: { color: '#806D70', fontSize: 10, lineHeight: 15, flex: 1 },
+  identificationNotice: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E8EEE2', borderRadius: 14, padding: 13, marginBottom: 20 },
+  identificationNoticeIcon: { fontSize: 20, marginRight: 9 },
+  identificationNoticeText: { flex: 1, color: '#62775C', fontSize: 10, lineHeight: 15 },
+  profileHeroCard: { backgroundColor: '#E8EEE2', borderRadius: 22, alignItems: 'center', padding: 20, marginBottom: 24 },
+  profileHeroTitle: { color: '#465A43', fontSize: 18, fontWeight: '800', marginTop: 10 },
+  profileHeroSubtitle: { color: '#71816B', fontSize: 10, marginTop: 4 },
+  settingsCard: { backgroundColor: '#FFFFFF', borderRadius: 17, borderWidth: 1, borderColor: '#F0E7E3', padding: 15, marginTop: 10, marginBottom: 20 },
+  settingsTitle: { color: '#563B45', fontSize: 12, fontWeight: '800', marginBottom: 8 },
+  settingsRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#F4EFEB' },
+  settingsIcon: { fontSize: 20, marginRight: 12, width: 25, textAlign: 'center' },
+  settingsValue: { color: '#A96F83', fontSize: 8, fontWeight: '800', letterSpacing: 1 },
   bottomBar: { height: 68, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#F0E7E3', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingBottom: 4 },
   navItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   navIcon: { color: '#B6A7A9', fontSize: 22, height: 25 },
