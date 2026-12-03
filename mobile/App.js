@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Alert,
   Image,
+  Modal,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -17,6 +18,11 @@ const flowers = [
     name: 'Garden Rose',
     subtitle: 'Romantic • Full sun',
     category: 'Outdoor',
+    scientificName: 'Rosa',
+    description: 'Roses are popular ornamental flowers known for their layered petals and fragrance. They are available in many colours and varieties.',
+    sunlight: 'At least 6 hours of direct sunlight',
+    watering: 'Water deeply when the top soil begins to feel dry. Avoid keeping the roots waterlogged.',
+    care: 'Prune faded flowers and provide good air circulation to help keep the plant healthy.',
     image: 'https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=900',
   },
   {
@@ -24,6 +30,11 @@ const flowers = [
     name: 'Phalaenopsis Orchid',
     subtitle: 'Elegant • Indirect light',
     category: 'Indoor',
+    scientificName: 'Phalaenopsis',
+    description: 'Phalaenopsis orchids are graceful flowering plants often grown indoors. Their blooms can last for several weeks with suitable care.',
+    sunlight: 'Bright, indirect light',
+    watering: 'Water when the potting medium is nearly dry. Let excess water drain away.',
+    care: 'Use a well-draining orchid mix and avoid leaving water in the crown of the leaves.',
     image: 'https://images.unsplash.com/photo-1566907225472-514a3c9e7c9b?w=900',
   },
   {
@@ -31,6 +42,11 @@ const flowers = [
     name: 'Sunflower',
     subtitle: 'Cheerful • Full sun',
     category: 'Outdoor',
+    scientificName: 'Helianthus annuus',
+    description: 'Sunflowers are cheerful annual plants that produce large flower heads and are loved by pollinators.',
+    sunlight: 'Full sun, around 6–8 hours daily',
+    watering: 'Water regularly while young and during dry periods. Water the soil rather than the leaves.',
+    care: 'Grow in fertile, well-draining soil and support tall varieties when needed.',
     image: 'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=900',
   },
   {
@@ -38,6 +54,11 @@ const flowers = [
     name: 'Pink Lily',
     subtitle: 'Graceful • Bright light',
     category: 'Indoor',
+    scientificName: 'Lilium',
+    description: 'Lilies are elegant flowering plants with striking blooms. Many varieties grow well in bright locations with good drainage.',
+    sunlight: 'Bright light; requirements vary by variety',
+    watering: 'Keep soil lightly moist during active growth, without allowing it to become waterlogged.',
+    care: 'Remove faded flowers and keep the foliage until it naturally yellows.',
     image: 'https://images.unsplash.com/photo-1520763185298-1b434c9196c0?w=900',
   },
 ];
@@ -54,6 +75,7 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [favorites, setFavorites] = useState([]);
   const [activeTab, setActiveTab] = useState('Home');
+  const [selectedFlower, setSelectedFlower] = useState(null);
 
   const visibleFlowers = useMemo(() => {
     return flowers.filter((flower) => {
@@ -205,7 +227,7 @@ export default function App() {
                   key={flower.id}
                   activeOpacity={0.9}
                   style={styles.flowerCard}
-                  onPress={() => openFeature(flower.name)}
+                  onPress={() => setSelectedFlower(flower)}
                 >
                   <View style={styles.flowerPhotoWrap}>
                     <Image source={{ uri: flower.image }} style={styles.flowerPhoto} />
@@ -260,6 +282,67 @@ export default function App() {
 
         <Text style={styles.footer}>GROW SOMETHING BEAUTIFUL TODAY  ✿</Text>
       </ScrollView>
+
+      <Modal
+        visible={selectedFlower !== null}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setSelectedFlower(null)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.detailSheet}>
+            <View style={styles.detailHandle} />
+            {selectedFlower && (
+              <ScrollView showsVerticalScrollIndicator={false}>
+                <Image source={{ uri: selectedFlower.image }} style={styles.detailImage} />
+                <View style={styles.detailTitleRow}>
+                  <View style={styles.detailTitleCopy}>
+                    <Text style={styles.detailName}>{selectedFlower.name}</Text>
+                    <Text style={styles.detailScientific}>{selectedFlower.scientificName}</Text>
+                  </View>
+                  <TouchableOpacity
+                    style={styles.detailHeart}
+                    onPress={() => toggleFavorite(selectedFlower.id)}
+                  >
+                    <Text style={styles.detailHeartText}>
+                      {favorites.includes(selectedFlower.id) ? '♥' : '♡'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+                <Text style={styles.detailDescription}>{selectedFlower.description}</Text>
+                <Text style={styles.detailSectionTitle}>Care guide</Text>
+                <View style={styles.careRow}>
+                  <Text style={styles.careIcon}>☀️</Text>
+                  <View style={styles.careCopy}>
+                    <Text style={styles.careLabel}>SUNLIGHT</Text>
+                    <Text style={styles.careText}>{selectedFlower.sunlight}</Text>
+                  </View>
+                </View>
+                <View style={styles.careRow}>
+                  <Text style={styles.careIcon}>💧</Text>
+                  <View style={styles.careCopy}>
+                    <Text style={styles.careLabel}>WATERING</Text>
+                    <Text style={styles.careText}>{selectedFlower.watering}</Text>
+                  </View>
+                </View>
+                <View style={styles.careRow}>
+                  <Text style={styles.careIcon}>🌱</Text>
+                  <View style={styles.careCopy}>
+                    <Text style={styles.careLabel}>CARE TIP</Text>
+                    <Text style={styles.careText}>{selectedFlower.care}</Text>
+                  </View>
+                </View>
+                <TouchableOpacity
+                  style={styles.closeDetailButton}
+                  onPress={() => setSelectedFlower(null)}
+                >
+                  <Text style={styles.closeDetailText}>Back to BloomSpace</Text>
+                </TouchableOpacity>
+              </ScrollView>
+            )}
+          </View>
+        </View>
+      </Modal>
 
       <View style={styles.bottomBar}>
         {[
@@ -355,6 +438,25 @@ const styles = StyleSheet.create({
   tipTitle: { color: '#66553E', fontSize: 13, fontWeight: '800', marginTop: 4 },
   tipBody: { color: '#96866F', fontSize: 10, lineHeight: 15, marginTop: 4 },
   footer: { color: '#B69CA2', textAlign: 'center', fontSize: 8, letterSpacing: 1.6, marginBottom: 4 },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(48, 34, 39, 0.35)', justifyContent: 'flex-end' },
+  detailSheet: { maxHeight: '91%', backgroundColor: '#FFF9F5', borderTopLeftRadius: 27, borderTopRightRadius: 27, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 },
+  detailHandle: { width: 42, height: 4, borderRadius: 3, backgroundColor: '#DCCBCB', alignSelf: 'center', marginBottom: 15 },
+  detailImage: { width: '100%', height: 210, borderRadius: 18, backgroundColor: '#F2E8E4' },
+  detailTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 17 },
+  detailTitleCopy: { flex: 1 },
+  detailName: { color: '#563B45', fontSize: 22, fontWeight: '800' },
+  detailScientific: { color: '#A18D91', fontSize: 12, fontStyle: 'italic', marginTop: 4 },
+  detailHeart: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#F4E5E9', alignItems: 'center', justifyContent: 'center' },
+  detailHeartText: { color: '#C65D79', fontSize: 25 },
+  detailDescription: { color: '#806D70', fontSize: 13, lineHeight: 21, marginTop: 15 },
+  detailSectionTitle: { color: '#563B45', fontSize: 18, fontWeight: '800', marginTop: 23, marginBottom: 12 },
+  careRow: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: '#FFFFFF', borderRadius: 15, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: '#F0E7E3' },
+  careIcon: { fontSize: 23, marginRight: 12 },
+  careCopy: { flex: 1 },
+  careLabel: { color: '#A96F83', fontSize: 9, fontWeight: '800', letterSpacing: 1.2, marginBottom: 5 },
+  careText: { color: '#806D70', fontSize: 12, lineHeight: 18 },
+  closeDetailButton: { backgroundColor: '#A96F83', paddingVertical: 14, borderRadius: 13, alignItems: 'center', marginTop: 10, marginBottom: 8 },
+  closeDetailText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
   bottomBar: { height: 68, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#F0E7E3', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingBottom: 4 },
   navItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   navIcon: { color: '#B6A7A9', fontSize: 22, height: 25 },
