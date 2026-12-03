@@ -1,6 +1,8 @@
 -- BloomSpace initial PostgreSQL schema
 -- Run this file once against your PostgreSQL database.
 
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 CREATE TABLE IF NOT EXISTS users (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   full_name VARCHAR(100) NOT NULL,
