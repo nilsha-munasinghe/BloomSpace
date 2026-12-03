@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
 import {
   Alert,
   Image,
@@ -158,6 +159,8 @@ export default function App() {
   const [authPassword, setAuthPassword] = useState('');
   const [authPasswordVisible, setAuthPasswordVisible] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authUser, setAuthUser] = useState(null);
   const [careReminders, setCareReminders] = useState([]);
   const [remindersLoaded, setRemindersLoaded] = useState(false);
   const [reminderModalVisible, setReminderModalVisible] = useState(false);
@@ -201,10 +204,29 @@ export default function App() {
     setAuthVisible(true);
   };
 
-  const submitAuthForm = () => {
-    const email = authEmail.trim();
-    if (authMode === 'signup' && !authName.trim()) {
-      setAuthError('Please enter your name.');
+  const saveAuthToken = async (token) => {
+    if (Platform.OS === 'web') return AsyncStorage.setItem('bloomspace:auth-token:v1', token);
+    return SecureStore.setItemAsync('bloomspace.auth-token.v1', token);
+  };
+
+  const readAuthToken = async () => {
+    if (Platform.OS === 'web') return AsyncStorage.getItem('bloomspace:auth-token:v1');
+    return SecureStore.getItemAsync('bloomspace.auth-token.v1');
+  };
+
+  const clearAuthToken = async () => {
+    if (Platform.OS === 'web') return AsyncStorage.removeItem('bloomspace:auth-token:v1');
+    return SecureStore.deleteItemAsync('bloomspace.auth-token.v1');
+  };
+
+  const submitAuthForm = async () => {
+    const email = authEmail.trim().toLowerCase();
+    if (!API_BASE_URL) {
+      setAuthError('Backend URL is missing. Add EXPO_PUBLIC_API_URL to mobile/.env before signing in.');
+      return;
+    }
+    if (authMode === 'signup' && authName.trim().length < 2) {
+      setAuthError('Please enter your name (at least 2 characters).');
       return;
     }
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -215,10 +237,53 @@ export default function App() {
       setAuthError('Your password must contain at least 8 characters.');
       return;
     }
-    setAuthError('The account service is not connected yet. Your details have not been sent or saved.');
+
+    setAuthLoading(true);
+    setAuthError('');
+    try {
+      const endpoint = authMode === 'signup' ? '/api/auth/register' : '/api/auth/login';
+      const payload = authMode === 'signup'
+        ? { fullName: authName.trim(), email, password: authPassword }
+        : { email, password: authPassword };
+      const response = await fetch(API_BASE_URL.replace(/\/$/, '') + endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setAuthError(result.message || 'Could not sign in. Please try again.');
+        return;
+      }
+      if (!result.token || !result.user) {
+        setAuthError('The server response was incomplete. Please try again.');
+        return;
+      }
+      await saveAuthToken(result.token);
+      setAuthUser(result.user);
+      setAuthPassword('');
+      setAuthError('');
+      setAuthVisible(false);
+      Alert.alert(authMode === 'signup' ? 'Welcome to BloomSpace 🌸' : 'Welcome back 🌷', authMode === 'signup' ? 'Your account has been created.' : 'You are now signed in.');
+    } catch (_error) {
+      setAuthError('Could not connect to BloomSpace. Check your backend URL and internet connection.');
+    } finally {
+      setAuthLoading(false);
+    }
   };
 
-  const openReminderModal = (flower = null) => {
+  const signOut = async () => {
+    try {
+      await clearAuthToken();
+      setAuthUser(null);
+      setAuthPassword('');
+      Alert.alert('Signed out', 'You have safely signed out of BloomSpace.');
+    } catch (_error) {
+      Alert.alert('Could not sign out', 'Please try again.');
+    }
+  };
+
+  const openReminderModal =  const openReminderModal = (flower = null) => {
     setReminderFlowerId(flower ? flower.id : 'rose');
     setReminderTask('Watering');
     setReminderFrequency('Daily');
@@ -389,6 +454,29 @@ export default function App() {
     if ([95, 96, 99].includes(code)) return 'Thunderstorm';
     return 'Current conditions';
   };
+
+  useEffect(() => {
+    let isMounted = true;
+    const restoreSession = async () => {
+      try {
+        const token = await readAuthToken();
+        if (!token || !API_BASE_URL) return;
+        const response = await fetch(API_BASE_URL.replace(/\/$/, '') + '/api/auth/me', {
+          headers: { Authorization: 'Bearer ' + token },
+        });
+        if (!response.ok) {
+          await clearAuthToken();
+          return;
+        }
+        const result = await response.json();
+        if (isMounted && result.user) setAuthUser(result.user);
+      } catch (_error) {
+        // Preserve the token during temporary network outages.
+      }
+    };
+    restoreSession();
+    return () => { isMounted = false; };
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -858,15 +946,23 @@ export default function App() {
               <Text style={styles.pageTitle}>My garden</Text>
               <Text style={styles.pageSubtitle}>Your BloomSpace profile and shortcuts</Text>
             </View>
-            <TouchableOpacity style={styles.authEntryCard} onPress={() => openAuth('login')}>
-              <View style={styles.authEntryIcon}><Text style={styles.authEntryEmoji}>👤</Text></View>
-              <View style={styles.authEntryCopy}><Text style={styles.authEntryTitle}>Sign in to BloomSpace</Text><Text style={styles.authEntrySubtitle}>Create an account to personalise your garden</Text></View>
-              <Text style={styles.choiceArrow}>›</Text>
-            </TouchableOpacity>
+            {authUser ? (
+              <View style={styles.authSignedInCard}>
+                <View style={styles.authEntryIcon}><Text style={styles.authEntryEmoji}>🌸</Text></View>
+                <View style={styles.authEntryCopy}><Text style={styles.authEntryTitle}>{authUser.fullName}</Text><Text style={styles.authEntrySubtitle}>{authUser.email}</Text></View>
+                <Text style={styles.authSignedInBadge}>SIGNED IN</Text>
+              </View>
+            ) : (
+              <TouchableOpacity style={styles.authEntryCard} onPress={() => openAuth('login')}>
+                <View style={styles.authEntryIcon}><Text style={styles.authEntryEmoji}>👤</Text></View>
+                <View style={styles.authEntryCopy}><Text style={styles.authEntryTitle}>Sign in to BloomSpace</Text><Text style={styles.authEntrySubtitle}>Create an account to personalise your garden</Text></View>
+                <Text style={styles.choiceArrow}>›</Text>
+              </TouchableOpacity>
+            )}
             <View style={styles.profileHeroCard}>
               <View style={styles.profileAvatarLarge}><Text style={styles.profileAvatarEmoji}>🌼</Text></View>
-              <Text style={styles.profileHeroTitle}>Hello, flower lover!</Text>
-              <Text style={styles.profileHeroSubtitle}>Welcome to your little BloomSpace</Text>
+              <Text style={styles.profileHeroTitle}>{authUser ? 'Hello, ' + authUser.fullName.split(' ')[0] + '!' : 'Hello, flower lover!'}</Text>
+              <Text style={styles.profileHeroSubtitle}>{authUser ? 'Your BloomSpace garden is growing beautifully' : 'Welcome to your little BloomSpace'}</Text>
               <View style={styles.profileStatsRow}>
                 <View style={styles.profileStat}><Text style={styles.profileStatNumber}>{flowers.length}</Text><Text style={styles.profileStatLabel}>FLOWERS</Text></View>
                 <View style={styles.profileStatDivider} />
@@ -1357,11 +1453,19 @@ export default function App() {
               </View>
               <Text style={styles.choiceArrow}>›</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.profileAction} onPress={() => { setProfileVisible(false); openAuth('login'); }}>
-              <Text style={styles.profileActionIcon}>👤</Text>
-              <View style={styles.profileActionCopy}><Text style={styles.profileActionTitle}>Sign in / Create account</Text><Text style={styles.profileActionSubtitle}>Personalise your BloomSpace experience</Text></View>
-              <Text style={styles.choiceArrow}>›</Text>
-            </TouchableOpacity>
+            {authUser ? (
+              <TouchableOpacity style={styles.profileAction} onPress={signOut}>
+                <Text style={styles.profileActionIcon}>↪</Text>
+                <View style={styles.profileActionCopy}><Text style={styles.profileActionTitle}>Sign out</Text><Text style={styles.profileActionSubtitle}>Sign out of your BloomSpace account</Text></View>
+                <Text style={styles.choiceArrow}>›</Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity style={styles.profileAction} onPress={() => { setProfileVisible(false); openAuth('login'); }}>
+                <Text style={styles.profileActionIcon}>👤</Text>
+                <View style={styles.profileActionCopy}><Text style={styles.profileActionTitle}>Sign in / Create account</Text><Text style={styles.profileActionSubtitle}>Personalise your BloomSpace experience</Text></View>
+                <Text style={styles.choiceArrow}>›</Text>
+              </TouchableOpacity>
+            )}
             <Text style={styles.profileFooter}>GROW SOMETHING BEAUTIFUL TODAY ✿</Text>
           </View>
         </View>
@@ -1388,7 +1492,7 @@ export default function App() {
             <Text style={styles.authFieldLabel}>PASSWORD</Text>
             <View style={styles.authPasswordWrap}><TextInput value={authPassword} onChangeText={setAuthPassword} placeholder="At least 8 characters" placeholderTextColor="#B6A7A9" style={styles.authPasswordInput} secureTextEntry={!authPasswordVisible} autoCapitalize="none" /><TouchableOpacity onPress={() => setAuthPasswordVisible((value) => !value)}><Text style={styles.authShowPassword}>{authPasswordVisible ? 'HIDE' : 'SHOW'}</Text></TouchableOpacity></View>
             {authError ? <View style={styles.authErrorBox}><Text style={styles.authErrorText}>{authError}</Text></View> : null}
-            <TouchableOpacity style={styles.authSubmitButton} onPress={submitAuthForm}><Text style={styles.authSubmitText}>{authMode === 'login' ? 'Log in to BloomSpace' : 'Create my account'}  →</Text></TouchableOpacity>
+            <TouchableOpacity style={[styles.authSubmitButton, authLoading && styles.authSubmitButtonDisabled]} onPress={submitAuthForm} disabled={authLoading}><Text style={styles.authSubmitText}>{authLoading ? 'Please wait...' : authMode === 'login' ? 'Log in to BloomSpace' : 'Create my account'}  →</Text></TouchableOpacity>
             <Text style={styles.authSwitchPrompt}>{authMode === 'login' ? 'New to BloomSpace?' : 'Already have an account?'} <Text style={styles.authSwitchLink} onPress={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setAuthError(''); }}>{authMode === 'login' ? 'Create an account' : 'Log in'}</Text></Text>
             <Text style={styles.authFootnote}>Your account will be securely connected when the BloomSpace backend is ready.</Text>
           </View>
@@ -1426,6 +1530,8 @@ export default function App() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#FFF9F5' },
+  authSignedInCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E8EEE2', borderRadius: 17, padding: 14, marginBottom: 18 },
+  authSignedInBadge: { color: '#536B4D', fontSize: 7, fontWeight: '800', letterSpacing: 0.7 },
   authEntryCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F4E5E9', borderRadius: 17, padding: 14, marginBottom: 18 },
   authEntryIcon: { width: 43, height: 43, borderRadius: 14, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', marginRight: 11 },
   authEntryEmoji: { fontSize: 22 },
@@ -1452,6 +1558,7 @@ const styles = StyleSheet.create({
   authErrorBox: { backgroundColor: '#FBEDEF', borderRadius: 10, padding: 10, marginTop: 12 },
   authErrorText: { color: '#A64F63', fontSize: 9, lineHeight: 14 },
   authSubmitButton: { backgroundColor: '#A96F83', borderRadius: 13, alignItems: 'center', paddingVertical: 15, marginTop: 18 },
+  authSubmitButtonDisabled: { opacity: 0.6 },
   authSubmitText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
   authSwitchPrompt: { color: '#A18D91', fontSize: 9, textAlign: 'center', marginTop: 16 },
   authSwitchLink: { color: '#A96F83', fontWeight: '800' },
