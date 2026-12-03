@@ -66,6 +66,24 @@ The `backend/Dockerfile` can be used by a Docker-compatible hosting provider.
 
 Use the private/internal PostgreSQL connection URL when the hosting provider offers one. Never put database credentials or API secrets in the mobile app or GitHub.
 
+## Cloud deployment with Render + Neon
+
+This project includes a root-level `render.yaml` Blueprint for deploying the Dockerized API to Render. It expects PostgreSQL to be hosted separately on Neon, so the database does not depend on Render's time-limited free Postgres offering.
+
+1. Create a PostgreSQL project in Neon: https://neon.tech/
+2. In the Neon SQL Editor, open and run the contents of `backend/schema.sql` once.
+3. In Neon, select **Connect**, enable connection pooling, and copy the PostgreSQL connection string. Keep the full URL, including its SSL query parameters, private.
+4. Open Render: https://render.com/ and choose **New → Blueprint**.
+5. Connect the GitHub repository `nilsha-munasinghe/BloomSpace` and select the `main` branch. Render reads the root `render.yaml`.
+6. During Blueprint setup, provide the Neon connection string for `DATABASE_URL`. Render generates a `JWT_SECRET` automatically.
+7. Create the service and wait for the first deployment to finish.
+8. Open the service URL and check `/api/health` and `/api/ready`. The ready endpoint should return `{"status":"ready","database":"connected"}`.
+9. Copy the public Render service URL into `mobile/.env` as `EXPO_PUBLIC_API_URL`, then restart Expo.
+
+The Blueprint uses Render's Free web-service plan for initial testing. Free web services can sleep after inactivity and may take time to wake. They are intended for testing/hobby use, not production. Neon connection strings require SSL; keep the SSL options included in the URL. If you later move to a paid hosting plan or another database provider, review the current provider pricing and connection settings first.
+
+For AI flower identification, add `PLANTNET_API_KEY` manually in the Render service's Environment settings after deployment. Do not put this key in `render.yaml`, GitHub, or the mobile app. If the Pl@ntNet key is not configured, login and database features can still work; only AI identification remains unavailable.
+
 ## Authentication API
 
 All routes are prefixed with `/api/auth`.
