@@ -128,6 +128,8 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [favorites, setFavorites] = useState([]);
   const [favoritesLoaded, setFavoritesLoaded] = useState(false);
+  const [identificationHistory, setIdentificationHistory] = useState([]);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
   const [activeTab, setActiveTab] = useState('Home');
   const [selectedFlower, setSelectedFlower] = useState(null);
   const [identifyModalVisible, setIdentifyModalVisible] = useState(false);
@@ -253,7 +255,10 @@ export default function App() {
     let isMounted = true;
     const loadSavedFavorites = async () => {
       try {
-        const storedFavorites = await AsyncStorage.getItem('bloomspace:favorites:v1');
+        const [storedFavorites, storedHistory] = await Promise.all([
+          AsyncStorage.getItem('bloomspace:favorites:v1'),
+          AsyncStorage.getItem('bloomspace:identification-history:v1'),
+        ]);
         if (isMounted && storedFavorites) {
           const parsedFavorites = JSON.parse(storedFavorites);
           if (Array.isArray(parsedFavorites)) {
@@ -263,10 +268,19 @@ export default function App() {
             setFavorites(validFavorites);
           }
         }
+        if (isMounted && storedHistory) {
+          const parsedHistory = JSON.parse(storedHistory);
+          if (Array.isArray(parsedHistory)) {
+            setIdentificationHistory(parsedHistory.slice(0, 20));
+          }
+        }
       } catch (error) {
         console.warn('Could not load saved BloomSpace favorites:', error);
       } finally {
-        if (isMounted) setFavoritesLoaded(true);
+        if (isMounted) {
+          setFavoritesLoaded(true);
+          setHistoryLoaded(true);
+        }
       }
     };
 
@@ -283,6 +297,29 @@ export default function App() {
     AsyncStorage.setItem('bloomspace:favorites:v1', JSON.stringify(favorites))
       .catch((error) => console.warn('Could not save BloomSpace favorites:', error));
   }, [favorites, favoritesLoaded]);
+
+  useEffect(() => {
+    if (!historyLoaded) return;
+    AsyncStorage.setItem('bloomspace:identification-history:v1', JSON.stringify(identificationHistory))
+      .catch((error) => console.warn('Could not save BloomSpace identification history:', error));
+  }, [identificationHistory, historyLoaded]);
+
+  useEffect(() => {
+    if (!identificationResult || !selectedImage || !historyLoaded) return;
+    const firstMatch = (identificationResult.results || [])[0];
+    const species = firstMatch?.species || {};
+    const commonName = (species.commonNames || [])[0] || 'Unknown flower';
+    const scientificName = species.scientificNameWithoutAuthor || species.scientificName || identificationResult.bestMatch || 'Unknown species';
+    const entry = {
+      id: String(Date.now()),
+      image: selectedImage,
+      commonName,
+      scientificName,
+      score: firstMatch?.score || 0,
+      createdAt: new Date().toISOString(),
+    };
+    setIdentificationHistory((current) => [entry, ...current].slice(0, 20));
+  }, [identificationResult]);
 
   const chooseImage = async (source) => {
     try {
@@ -675,6 +712,32 @@ export default function App() {
                 <View style={styles.profileStatDivider} />
                 <View style={styles.profileStat}><Text style={styles.profileStatNumber}>{favorites.length}</Text><Text style={styles.profileStatLabel}>FAVOURITES</Text></View>
               </View>
+            </View>
+            <View style={styles.historyCard}>
+              <View style={styles.historyHeader}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.sectionTitle}>Recent discoveries</Text>
+                  <Text style={styles.historySubtitle}>Your latest AI flower identifications</Text>
+                </View>
+                <Text style={styles.historyCount}>{identificationHistory.length}/20</Text>
+              </View>
+              {identificationHistory.length ? identificationHistory.slice(0, 3).map((entry) => (
+                <View key={entry.id} style={styles.historyRow}>
+                  <Image source={{ uri: entry.image }} style={styles.historyThumb} />
+                  <View style={styles.historyCopy}>
+                    <Text style={styles.historyName}>{entry.commonName}</Text>
+                    <Text style={styles.historyScientific}>{entry.scientificName}</Text>
+                    <Text style={styles.historyConfidence}>{Math.round((entry.score || 0) * 100)}% match</Text>
+                  </View>
+                </View>
+              )) : (
+                <Text style={styles.historyEmpty}>Your identified flowers will appear here after your first successful AI scan.</Text>
+              )}
+              {identificationHistory.length ? (
+                <TouchableOpacity style={styles.clearHistoryButton} onPress={() => Alert.alert('Clear history?', 'This will remove your saved flower identification history from this device.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Clear', style: 'destructive', onPress: () => setIdentificationHistory([]) }])}>
+                  <Text style={styles.clearHistoryText}>Clear history</Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
             <Text style={styles.sectionTitle}>Your garden tools</Text>
             <TouchableOpacity style={styles.profileAction} onPress={() => setActiveTab('Favorites')}><Text style={styles.profileActionIcon}>♡</Text><View style={styles.profileActionCopy}><Text style={styles.profileActionTitle}>My favourite flowers</Text><Text style={styles.profileActionSubtitle}>View your saved blooms</Text></View><Text style={styles.choiceArrow}>›</Text></TouchableOpacity>
@@ -1199,6 +1262,19 @@ const styles = StyleSheet.create({
   aiDisclaimer: { color: '#A18D91', fontSize: 8, lineHeight: 13, marginTop: 6 },
   aiErrorCard: { backgroundColor: '#FBEDEF', borderRadius: 13, padding: 13, marginBottom: 15 },
   aiErrorText: { color: '#A64F63', fontSize: 10, lineHeight: 15 },
+  historyCard: { backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#F0E7E3', padding: 15, marginBottom: 22 },
+  historyHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
+  historySubtitle: { color: '#A18D91', fontSize: 9, marginTop: 3 },
+  historyCount: { color: '#A96F83', backgroundColor: '#F4E5E9', borderRadius: 9, overflow: 'hidden', paddingHorizontal: 9, paddingVertical: 5, fontSize: 9, fontWeight: '800' },
+  historyRow: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#F4EFEB', paddingVertical: 9 },
+  historyThumb: { width: 48, height: 48, borderRadius: 11, backgroundColor: '#F4E5E9' },
+  historyCopy: { flex: 1, marginLeft: 11 },
+  historyName: { color: '#563B45', fontSize: 11, fontWeight: '800' },
+  historyScientific: { color: '#A18D91', fontSize: 9, fontStyle: 'italic', marginTop: 3 },
+  historyConfidence: { color: '#62775C', fontSize: 8, fontWeight: '800', marginTop: 4 },
+  historyEmpty: { color: '#A18D91', fontSize: 10, lineHeight: 15, paddingVertical: 8 },
+  clearHistoryButton: { alignSelf: 'flex-end', paddingVertical: 7, paddingHorizontal: 4 },
+  clearHistoryText: { color: '#A96F83', fontSize: 9, fontWeight: '800' },
   comingSoonNote: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E8EEE2', borderRadius: 13, padding: 12 },
   comingSoonIcon: { fontSize: 18, marginRight: 9 },
   comingSoonText: { flex: 1, color: '#62775C', fontSize: 10, lineHeight: 15 },
