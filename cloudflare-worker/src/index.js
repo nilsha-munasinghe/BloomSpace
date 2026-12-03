@@ -262,7 +262,7 @@ async function handleIdentify(request, env) {
   }
 
   const form = new FormData();
-  form.append("images", new Blob([await image.arrayBuffer()], { type: image.type }), image.name || "flower-photo.jpg");
+  form.append("images", image, image.name || "flower-photo.jpg");
   form.append("organs", "flower");
 
   const apiUrl = new URL("https://my-api.plantnet.org/v2/identify/all");
