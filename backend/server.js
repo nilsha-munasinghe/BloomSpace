@@ -54,6 +54,15 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'BloomSpace API' });
 });
 
+app.get('/api/ready', async (_req, res) => {
+  try {
+    await require('./db').query('SELECT 1');
+    return res.json({ status: 'ready', database: 'connected' });
+  } catch (_error) {
+    return res.status(503).json({ status: 'not_ready', database: 'unavailable' });
+  }
+});
+
 app.post('/api/identify', identifyLimiter, upload.single('image'), async (req, res) => {
   if (!PLANTNET_API_KEY) {
     return res.status(503).json({
