@@ -22,7 +22,8 @@
           "cameraPermission": "BloomSpace needs camera access so you can take a flower photo.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-notifications"
     ]
   }
 }
