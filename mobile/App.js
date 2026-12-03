@@ -311,7 +311,8 @@ export default function App() {
         type: mimeType,
       });
 
-      const response = await fetch(API_BASE_URL.replace(/\\/$/, '') + '/api/identify', {
+      const baseUrl = API_BASE_URL.endsWith('/') ? API_BASE_URL.slice(0, -1) : API_BASE_URL;
+      const response = await fetch(baseUrl + '/api/identify', {
         method: 'POST',
         body: formData,
       });
@@ -620,7 +621,7 @@ export default function App() {
               <View style={styles.cameraStep}><Text style={styles.cameraStepNumber}>02</Text><Text style={styles.cameraStepText}>Keep the flower in focus and avoid covering the petals.</Text></View>
               <View style={styles.cameraStep}><Text style={styles.cameraStepNumber}>03</Text><Text style={styles.cameraStepText}>Use one flower in the photo when possible.</Text></View>
             </View>
-            <View style={styles.identificationNotice}><Text style={styles.identificationNoticeIcon}>✨</Text><Text style={styles.identificationNoticeText}>Photo upload is ready. AI flower recognition will be connected as a separate feature.</Text></View>
+            <View style={styles.identificationNotice}><Text style={styles.identificationNoticeIcon}>✨</Text><Text style={styles.identificationNoticeText}>AI identification is ready to use once the backend URL and private Pl@ntNet API key are configured.</Text></View>
           </>
         ) : (
           <>
@@ -862,7 +863,7 @@ export default function App() {
             {selectedImage ? (
               <View style={styles.comingSoonNote}>
                 <Text style={styles.comingSoonIcon}>✨</Text>
-                <Text style={styles.comingSoonText}>Photo selected! Automatic flower recognition will be connected in the next step.</Text>
+                <Text style={styles.comingSoonText}>Photo selected! Tap “Identify this flower” to get AI suggestions after the backend is configured.</Text>
               </View>
             ) : null}
           </View>
