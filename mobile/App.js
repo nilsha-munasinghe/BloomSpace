@@ -127,6 +127,7 @@ export default function App() {
   const [selectedFlower, setSelectedFlower] = useState(null);
   const [identifyModalVisible, setIdentifyModalVisible] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [careGuideVisible, setCareGuideVisible] = useState(false);
 
   const visibleFlowers = useMemo(() => {
     return flowers.filter((flower) => {
@@ -251,7 +252,7 @@ export default function App() {
             </Text>
             <TouchableOpacity
               style={styles.weatherButton}
-              onPress={() => openFeature('Plant care guide')}
+              onPress={() => setCareGuideVisible(true)}
             >
               <Text style={styles.weatherButtonText}>Plant care guide  →</Text>
             </TouchableOpacity>
@@ -505,6 +506,58 @@ export default function App() {
         </View>
       </Modal>
 
+
+      <Modal
+        visible={careGuideVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setCareGuideVisible(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.careGuideSheet}>
+            <View style={styles.detailHandle} />
+            <View style={styles.identifyModalHeader}>
+              <View style={styles.identifyModalTitleCopy}>
+                <Text style={styles.identifyModalTitle}>A little plant care</Text>
+                <Text style={styles.identifyModalSubtitle}>Small habits for a happier garden 🌿</Text>
+              </View>
+              <TouchableOpacity style={styles.modalCloseButton} onPress={() => setCareGuideVisible(false)}>
+                <Text style={styles.modalCloseText}>✕</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.guideTipCard}>
+              <Text style={styles.guideTipIcon}>💧</Text>
+              <View style={styles.guideTipCopy}>
+                <Text style={styles.guideTipTitle}>Water with care</Text>
+                <Text style={styles.guideTipText}>Check the top layer of soil before watering. Different plants need different watering routines.</Text>
+              </View>
+            </View>
+            <View style={styles.guideTipCard}>
+              <Text style={styles.guideTipIcon}>☀️</Text>
+              <View style={styles.guideTipCopy}>
+                <Text style={styles.guideTipTitle}>Find the right light</Text>
+                <Text style={styles.guideTipText}>Place sun-loving flowers in bright spots. Keep plants that prefer indirect light away from harsh midday sun.</Text>
+              </View>
+            </View>
+            <View style={styles.guideTipCard}>
+              <Text style={styles.guideTipIcon}>🪴</Text>
+              <View style={styles.guideTipCopy}>
+                <Text style={styles.guideTipTitle}>Choose good drainage</Text>
+                <Text style={styles.guideTipText}>Use pots with drainage holes and a suitable potting mix to help prevent waterlogged roots.</Text>
+              </View>
+            </View>
+            <View style={styles.guideTipCard}>
+              <Text style={styles.guideTipIcon}>✂️</Text>
+              <View style={styles.guideTipCopy}>
+                <Text style={styles.guideTipTitle}>Keep plants tidy</Text>
+                <Text style={styles.guideTipText}>Remove faded flowers and damaged leaves with clean tools, and check regularly for pests.</Text>
+              </View>
+            </View>
+            <Text style={styles.guideDisclaimer}>Care needs can vary by flower variety, pot, soil and local conditions.</Text>
+          </View>
+        </View>
+      </Modal>
+
       <View style={styles.bottomBar}>
         {[
           { name: 'Home', icon: '⌂' },
@@ -618,6 +671,13 @@ const styles = StyleSheet.create({
   careText: { color: '#806D70', fontSize: 12, lineHeight: 18 },
   closeDetailButton: { backgroundColor: '#A96F83', paddingVertical: 14, borderRadius: 13, alignItems: 'center', marginTop: 10, marginBottom: 8 },
   closeDetailText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
+  careGuideSheet: { backgroundColor: '#FFF9F5', borderTopLeftRadius: 27, borderTopRightRadius: 27, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30 },
+  guideTipCard: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: '#FFFFFF', borderRadius: 15, borderWidth: 1, borderColor: '#F0E7E3', padding: 14, marginBottom: 10 },
+  guideTipIcon: { fontSize: 23, marginRight: 12, marginTop: 1 },
+  guideTipCopy: { flex: 1 },
+  guideTipTitle: { color: '#563B45', fontSize: 12, fontWeight: '800', marginBottom: 5 },
+  guideTipText: { color: '#806D70', fontSize: 11, lineHeight: 17 },
+  guideDisclaimer: { color: '#A18D91', fontSize: 9, lineHeight: 14, marginTop: 5, textAlign: 'center' },
   identifySheet: { backgroundColor: '#FFF9F5', borderTopLeftRadius: 27, borderTopRightRadius: 27, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30 },
   identifyModalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   identifyModalTitleCopy: { flex: 1 },
