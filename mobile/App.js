@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   Alert,
   Image,
@@ -126,6 +127,7 @@ export default function App() {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [favorites, setFavorites] = useState([]);
+  const [favoritesLoaded, setFavoritesLoaded] = useState(false);
   const [activeTab, setActiveTab] = useState('Home');
   const [selectedFlower, setSelectedFlower] = useState(null);
   const [identifyModalVisible, setIdentifyModalVisible] = useState(false);
@@ -154,9 +156,12 @@ export default function App() {
   }, [search, selectedCategory, activeTab, favorites]);
 
   const toggleFavorite = (id) => {
-    setFavorites((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
-    );
+    setFavorites((current) => {
+      const updated = current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id];
+      return updated;
+    });
   };
 
   const openIdentify = () => setIdentifyModalVisible(true);
@@ -245,8 +250,39 @@ export default function App() {
   };
 
   useEffect(() => {
+    let isMounted = true;
+    const loadSavedFavorites = async () => {
+      try {
+        const storedFavorites = await AsyncStorage.getItem('bloomspace:favorites:v1');
+        if (isMounted && storedFavorites) {
+          const parsedFavorites = JSON.parse(storedFavorites);
+          if (Array.isArray(parsedFavorites)) {
+            const validFavorites = parsedFavorites.filter((id) =>
+              flowers.some((flower) => flower.id === id)
+            );
+            setFavorites(validFavorites);
+          }
+        }
+      } catch (error) {
+        console.warn('Could not load saved BloomSpace favorites:', error);
+      } finally {
+        if (isMounted) setFavoritesLoaded(true);
+      }
+    };
+
+    loadSavedFavorites();
     loadWeather();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
+
+  useEffect(() => {
+    if (!favoritesLoaded) return;
+    AsyncStorage.setItem('bloomspace:favorites:v1', JSON.stringify(favorites))
+      .catch((error) => console.warn('Could not save BloomSpace favorites:', error));
+  }, [favorites, favoritesLoaded]);
 
   const chooseImage = async (source) => {
     try {
