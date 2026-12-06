@@ -216,7 +216,7 @@ export default function App() {
       setAuthError('Please enter your name (at least 2 characters).');
       return;
     }
-    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setAuthError('Please enter a valid email address.');
       return;
     }
