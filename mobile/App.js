@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
+import { authClient } from './src/lib/auth-client';
 import {
   Alert,
   Image,
@@ -204,32 +205,18 @@ export default function App() {
     setAuthVisible(true);
   };
 
-  const saveAuthToken = async (token) => {
-    if (Platform.OS === 'web') return AsyncStorage.setItem('bloomspace:auth-token:v1', token);
-    return SecureStore.setItemAsync('bloomspace.auth-token.v1', token);
-  };
-
-  const readAuthToken = async () => {
-    if (Platform.OS === 'web') return AsyncStorage.getItem('bloomspace:auth-token:v1');
-    return SecureStore.getItemAsync('bloomspace.auth-token.v1');
-  };
-
-  const clearAuthToken = async () => {
-    if (Platform.OS === 'web') return AsyncStorage.removeItem('bloomspace:auth-token:v1');
-    return SecureStore.deleteItemAsync('bloomspace.auth-token.v1');
-  };
-
+  // Neon Auth stores the mobile session securely through the Expo client plugin.
   const submitAuthForm = async () => {
     const email = authEmail.trim().toLowerCase();
-    if (!API_BASE_URL) {
-      setAuthError('Backend URL is missing. Add EXPO_PUBLIC_API_URL to mobile/.env before signing in.');
+    if (!process.env.EXPO_PUBLIC_NEON_AUTH_URL) {
+      setAuthError('Neon Auth URL is missing. Add EXPO_PUBLIC_NEON_AUTH_URL to mobile/.env.');
       return;
     }
     if (authMode === 'signup' && authName.trim().length < 2) {
       setAuthError('Please enter your name (at least 2 characters).');
       return;
     }
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
       setAuthError('Please enter a valid email address.');
       return;
     }
@@ -237,36 +224,34 @@ export default function App() {
       setAuthError('Your password must contain at least 8 characters.');
       return;
     }
-
     setAuthLoading(true);
     setAuthError('');
     try {
-      const endpoint = authMode === 'signup' ? '/api/auth/register' : '/api/auth/login';
-      const payload = authMode === 'signup'
-        ? { fullName: authName.trim(), email, password: authPassword }
-        : { email, password: authPassword };
-      const response = await fetch(API_BASE_URL.replace(/\/$/, '') + endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+      const result = authMode === 'signup'
+        ? await authClient.signUp.email({ name: authName.trim(), email, password: authPassword })
+        : await authClient.signIn.email({ email, password: authPassword });
+      if (result.error) {
+        setAuthError(result.error.message || 'Authentication failed. Please try again.');
+        return;
+      }
+      if (!result.data?.user) {
+        setAuthError('Neon Auth did not return a user profile. Please try again.');
+        return;
+      }
+      setAuthUser({
+        id: result.data.user.id,
+        fullName: result.data.user.name || authName.trim() || email,
+        email: result.data.user.email || email,
       });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setAuthError(result.message || 'Could not sign in. Please try again.');
-        return;
-      }
-      if (!result.token || !result.user) {
-        setAuthError('The server response was incomplete. Please try again.');
-        return;
-      }
-      await saveAuthToken(result.token);
-      setAuthUser(result.user);
       setAuthPassword('');
       setAuthError('');
       setAuthVisible(false);
-      Alert.alert(authMode === 'signup' ? 'Welcome to BloomSpace 🌸' : 'Welcome back 🌷', authMode === 'signup' ? 'Your account has been created.' : 'You are now signed in.');
+      Alert.alert(
+        authMode === 'signup' ? 'Welcome to BloomSpace 🌸' : 'Welcome back 🌷',
+        authMode === 'signup' ? 'Your account has been created.' : 'You are now signed in.'
+      );
     } catch (_error) {
-      setAuthError('Could not connect to BloomSpace. Check your backend URL and internet connection.');
+      setAuthError('Could not connect to Neon Auth. Check your internet connection and try again.');
     } finally {
       setAuthLoading(false);
     }
@@ -274,7 +259,11 @@ export default function App() {
 
   const signOut = async () => {
     try {
-      await clearAuthToken();
+      const result = await authClient.signOut();
+      if (result.error) {
+        Alert.alert('Could not sign out', result.error.message || 'Please try again.');
+        return;
+      }
       setAuthUser(null);
       setAuthPassword('');
       Alert.alert('Signed out', 'You have safely signed out of BloomSpace.');
@@ -283,7 +272,7 @@ export default function App() {
     }
   };
 
-  const openReminderModal =  const openReminderModal = (flower = null) => {
+  const openReminderModal = (flower = null) => {
     setReminderFlowerId(flower ? flower.id : 'rose');
     setReminderTask('Watering');
     setReminderFrequency('Daily');
@@ -459,17 +448,14 @@ export default function App() {
     let isMounted = true;
     const restoreSession = async () => {
       try {
-        const token = await readAuthToken();
-        if (!token || !API_BASE_URL) return;
-        const response = await fetch(API_BASE_URL.replace(/\/$/, '') + '/api/auth/me', {
-          headers: { Authorization: 'Bearer ' + token },
-        });
-        if (!response.ok) {
-          await clearAuthToken();
-          return;
+        const result = await authClient.getSession();
+        if (isMounted && result.data?.user) {
+          setAuthUser({
+            id: result.data.user.id,
+            fullName: result.data.user.name || result.data.user.email,
+            email: result.data.user.email,
+          });
         }
-        const result = await response.json();
-        if (isMounted && result.user) setAuthUser(result.user);
       } catch (_error) {
         // Preserve the token during temporary network outages.
       }
@@ -1494,7 +1480,7 @@ export default function App() {
             {authError ? <View style={styles.authErrorBox}><Text style={styles.authErrorText}>{authError}</Text></View> : null}
             <TouchableOpacity style={[styles.authSubmitButton, authLoading && styles.authSubmitButtonDisabled]} onPress={submitAuthForm} disabled={authLoading}><Text style={styles.authSubmitText}>{authLoading ? 'Please wait...' : authMode === 'login' ? 'Log in to BloomSpace' : 'Create my account'}  →</Text></TouchableOpacity>
             <Text style={styles.authSwitchPrompt}>{authMode === 'login' ? 'New to BloomSpace?' : 'Already have an account?'} <Text style={styles.authSwitchLink} onPress={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setAuthError(''); }}>{authMode === 'login' ? 'Create an account' : 'Log in'}</Text></Text>
-            <Text style={styles.authFootnote}>Connect the backend URL and PostgreSQL database to start using your BloomSpace account.</Text>
+            <Text style={styles.authFootnote}>Secure account access powered by Neon Auth.</Text>
           </View>
         </View>
       </Modal>
