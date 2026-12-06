@@ -35,6 +35,7 @@ The mobile app currently uses Expo SDK 57 and JavaScript.
 - Camera and gallery photo selection.
 - Pl@ntNet identification API integration (requires a private API key and a deployed backend).
 - Live weather and weather-based plant care guidance.
+- Neon Managed Auth email/password registration, login, persistent sessions, and logout.
 - Local favourites and recent identification history saved on the device.
 
 ## Backend Setup
@@ -43,4 +44,6 @@ See [backend/README.md](backend/README.md) for local setup and Pl@ntNet API conf
 
 ## Mobile Environment
 
-Copy `mobile/.env.example` to `mobile/.env` and set `EXPO_PUBLIC_API_URL` to your backend URL. Never put private API keys in the Expo app.
+Copy `mobile/.env.example` to `mobile/.env`. Keep `EXPO_PUBLIC_NEON_AUTH_URL` set to the Neon Auth URL shown in the example, and set `EXPO_PUBLIC_API_URL` to your deployed BloomSpace Worker URL for flower identification. The Neon Auth URL is public configuration; never put database connection strings, server keys, JWT secrets, or Pl@ntNet API keys in the mobile app.
+
+After pulling the latest `main` branch, run `npm install` inside `mobile/` to install the Better Auth Expo client packages. Then restart Expo with `npx expo start --clear`.
