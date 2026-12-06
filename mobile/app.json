@@ -24,6 +24,7 @@
         }
       ],
       "expo-notifications"
-    ]
+    ],
+    "scheme": "bloomspace"
   }
 }
