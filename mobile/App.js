@@ -829,6 +829,88 @@ export default function App() {
             );
           })}
         </ScrollView>
+        <View style={styles.sectionHeading}>
+          <View>
+            <Text style={styles.sectionTitle}>
+              'Flowers to fall for'
+            </Text>
+            <Text style={styles.sectionCaption}>Handpicked floral inspiration</Text>
+          </View>
+          <TouchableOpacity onPress={() => setSelectedCategory('All')}>
+            <Text style={styles.seeAll}>View all ↗</Text>
+          </TouchableOpacity>
+        </View>
+
+        {visibleFlowers.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyEmoji}>🌱</Text>
+            <Text style={styles.emptyTitle}>No blooms found</Text>
+            <Text style={styles.emptyText}>Try another search or category.</Text>
+          </View>
+        ) : (
+          <View style={styles.flowerGrid}>
+            {visibleFlowers.map((flower) => {
+              const isFavorite = favorites.includes(flower.id);
+              return (
+                <TouchableOpacity
+                  key={flower.id}
+                  activeOpacity={0.9}
+                  style={styles.flowerCard}
+                  onPress={() => setSelectedFlower(flower)}
+                >
+                  <View style={styles.flowerPhotoWrap}>
+                    <Image source={{ uri: flower.image }} style={styles.flowerPhoto} />
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityLabel={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
+                      style={styles.heartButton}
+                      onPress={() => toggleFavorite(flower.id)}
+                    >
+                      <Text style={[styles.heart, isFavorite && styles.heartActive]}>
+                        {isFavorite ? '♥' : '♡'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                  <Text style={styles.flowerName}>{flower.name}</Text>
+                  <Text style={styles.flowerSubtitle}>{flower.subtitle}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        )}
+
+        <View style={styles.identifyCard}>
+          <View style={styles.identifyCopy}>
+            <Text style={styles.identifyEyebrow}>CURIOUS ABOUT A BLOOM?</Text>
+            <Text style={styles.identifyTitle}>Let’s get to know it.</Text>
+            <Text style={styles.identifyBody}>
+              Take or upload a flower photo and discover its story.
+            </Text>
+            <TouchableOpacity
+              style={styles.identifyButton}
+              onPress={openIdentify}
+            >
+              <Text style={styles.identifyButtonText}>📷  Identify a flower</Text>
+            </TouchableOpacity>
+          </View>
+          <Text style={styles.identifyArt}>🌸</Text>
+        </View>
+
+        <View style={styles.tipCard}>
+          <View style={styles.tipIconCircle}>
+            <Text style={styles.tipIcon}>🌿</Text>
+          </View>
+          <View style={styles.tipCopy}>
+            <Text style={styles.tipEyebrow}>A GENTLE REMINDER</Text>
+            <Text style={styles.tipTitle}>Every plant is different</Text>
+            <Text style={styles.tipBody}>
+              Before watering, touch the top soil. If it is still damp, wait a little longer.
+            </Text>
+          </View>
+        </View>
+
+        <Text style={styles.footer}>GROW SOMETHING BEAUTIFUL TODAY  ✿</Text>
+
           </>
         ) : activeTab === 'Explore' ? (
           <>
@@ -1017,88 +1099,7 @@ export default function App() {
         )}
       </ScrollView>
 
-        <View style={styles.sectionHeading}>
-          <View>
-            <Text style={styles.sectionTitle}>
-              {activeTab === 'Favorites' ? 'Your favourites' : 'Flowers to fall for'}
-            </Text>
-            <Text style={styles.sectionCaption}>Handpicked floral inspiration</Text>
-          </View>
-          <TouchableOpacity onPress={() => setSelectedCategory('All')}>
-            <Text style={styles.seeAll}>View all ↗</Text>
-          </TouchableOpacity>
-        </View>
 
-        {visibleFlowers.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>🌱</Text>
-            <Text style={styles.emptyTitle}>No blooms found</Text>
-            <Text style={styles.emptyText}>Try another search or category.</Text>
-          </View>
-        ) : (
-          <View style={styles.flowerGrid}>
-            {visibleFlowers.map((flower) => {
-              const isFavorite = favorites.includes(flower.id);
-              return (
-                <TouchableOpacity
-                  key={flower.id}
-                  activeOpacity={0.9}
-                  style={styles.flowerCard}
-                  onPress={() => setSelectedFlower(flower)}
-                >
-                  <View style={styles.flowerPhotoWrap}>
-                    <Image source={{ uri: flower.image }} style={styles.flowerPhoto} />
-                    <TouchableOpacity
-                      accessibilityRole="button"
-                      accessibilityLabel={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
-                      style={styles.heartButton}
-                      onPress={() => toggleFavorite(flower.id)}
-                    >
-                      <Text style={[styles.heart, isFavorite && styles.heartActive]}>
-                        {isFavorite ? '♥' : '♡'}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                  <Text style={styles.flowerName}>{flower.name}</Text>
-                  <Text style={styles.flowerSubtitle}>{flower.subtitle}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        )}
-
-        <View style={styles.identifyCard}>
-          <View style={styles.identifyCopy}>
-            <Text style={styles.identifyEyebrow}>CURIOUS ABOUT A BLOOM?</Text>
-            <Text style={styles.identifyTitle}>Let’s get to know it.</Text>
-            <Text style={styles.identifyBody}>
-              Take or upload a flower photo and discover its story.
-            </Text>
-            <TouchableOpacity
-              style={styles.identifyButton}
-              onPress={openIdentify}
-            >
-              <Text style={styles.identifyButtonText}>📷  Identify a flower</Text>
-            </TouchableOpacity>
-          </View>
-          <Text style={styles.identifyArt}>🌸</Text>
-        </View>
-
-        <View style={styles.tipCard}>
-          <View style={styles.tipIconCircle}>
-            <Text style={styles.tipIcon}>🌿</Text>
-          </View>
-          <View style={styles.tipCopy}>
-            <Text style={styles.tipEyebrow}>A GENTLE REMINDER</Text>
-            <Text style={styles.tipTitle}>Every plant is different</Text>
-            <Text style={styles.tipBody}>
-              Before watering, touch the top soil. If it is still damp, wait a little longer.
-            </Text>
-          </View>
-        </View>
-
-        <Text style={styles.footer}>GROW SOMETHING BEAUTIFUL TODAY  ✿</Text>
-      </ScrollView>
 
       <Modal
         visible={selectedFlower !== null}
