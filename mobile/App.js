@@ -696,221 +696,135 @@ export default function App() {
       >
         {activeTab === 'Home' ? (
           <>
-        <View style={styles.topRow}>
-          <View>
-            <Text style={styles.eyebrow}>YOUR LITTLE GARDEN</Text>
-            <Text style={styles.brand}>BloomSpace<Text style={styles.brandDot}>.</Text></Text>
-            <Text style={styles.tagline}>Find beauty in every bloom</Text>
-          </View>
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Open profile"
-            style={styles.avatar}
-            onPress={() => setActiveTab('Profile')}
-          >
-            <Text style={styles.avatarText}>🌼</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.searchBar}>
-          <Text style={styles.searchIcon}>⌕</Text>
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Search your favourite flowers"
-            placeholderTextColor="#A99A9D"
-            style={styles.searchInput}
-            returnKeyType="search"
-          />
-          {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch('')}>
-              <Text style={styles.clearSearch}>✕</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-
-        <ImageBackground
-          source={{ uri: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1200' }}
-          style={styles.heroCard}
-          imageStyle={styles.heroImage}
-        >
-          <View style={styles.heroShade}>
-            <View style={styles.heroPill}>
-              <Text style={styles.heroPillText}>WELCOME TO YOUR GARDEN</Text>
-            </View>
-            <Text style={styles.heroTitle}>Let your world</Text>
-            <Text style={styles.heroTitle}>bloom beautifully.</Text>
-            <Text style={styles.heroBody}>Discover flowers, learn their stories and grow with care.</Text>
-            <TouchableOpacity style={styles.heroButton} onPress={() => setCareGuideVisible(true)}>
-              <Text style={styles.heroButtonText}>Explore plant care  →</Text>
-            </TouchableOpacity>
-          </View>
-        </ImageBackground>
-
-        <View style={styles.liveWeatherCard}>
-          <View style={styles.weatherCardHeading}>
-            <View>
-              <Text style={styles.liveWeatherEyebrow}>LIVE WEATHER</Text>
-              <Text style={styles.liveWeatherTitle}>Care for your garden today</Text>
-            </View>
-            <Text style={styles.liveWeatherIcon}>🌦️</Text>
-          </View>
-          <View style={styles.weatherSearchRow}>
-            <TextInput
-              value={weatherCity}
-              onChangeText={setWeatherCity}
-              placeholder="Enter city or town"
-              placeholderTextColor="#A99A9D"
-              style={styles.weatherCityInput}
-              returnKeyType="search"
-              onSubmitEditing={loadWeather}
-            />
-            <TouchableOpacity style={styles.weatherSearchButton} onPress={loadWeather} disabled={weatherLoading}>
-              <Text style={styles.weatherSearchButtonText}>{weatherLoading ? '...' : 'Check'}</Text>
-            </TouchableOpacity>
-          </View>
-          {weatherError ? <Text style={styles.weatherError}>{weatherError}</Text> : null}
-          {weather ? (
-            <View>
-              <View style={styles.weatherResultRow}>
-                <View style={styles.weatherTemperatureBlock}>
-                  <Text style={styles.weatherTemperature}>{Math.round(weather.current.temperature_2m)}°</Text>
-                  <Text style={styles.weatherCondition}>{getWeatherDescription(weather.current.weather_code)}</Text>
-                  <Text style={styles.weatherLocation}>{weather.city}{weather.country ? ', ' + weather.country : ''}</Text>
-                </View>
-                <View style={styles.weatherMetrics}>
-                  <Text style={styles.weatherMetric}>💧  {Math.round(weather.current.relative_humidity_2m)}% humidity</Text>
-                  <Text style={styles.weatherMetric}>🌧️  {weather.current.precipitation} mm rain</Text>
-                  <Text style={styles.weatherMetric}>💨  {Math.round(weather.current.wind_speed_10m)} km/h wind</Text>
+            <View style={styles.figmaHomeHeader}>
+              <View style={styles.figmaBrandRow}>
+                <View style={styles.figmaBrandMark}><Text style={styles.figmaBrandLetter}>B</Text></View>
+                <View>
+                  <Text style={styles.figmaBrandName}>BloomSpace</Text>
+                  <Text style={styles.figmaBrandCaption}>BOTANICAL ATELIER</Text>
                 </View>
               </View>
-              <View style={styles.weatherAdviceBox}>
-                <Text style={styles.weatherAdviceIcon}>{getWeatherAdvice(weather.current).icon}</Text>
-                <View style={styles.weatherAdviceCopy}>
-                  <Text style={styles.weatherAdviceTitle}>{getWeatherAdvice(weather.current).title}</Text>
-                  <Text style={styles.weatherAdviceText}>{getWeatherAdvice(weather.current).message}</Text>
-                </View>
-              </View>
-              <Text style={styles.weatherSourceNote}>Current conditions · Open-Meteo</Text>
-            </View>
-          ) : (
-            <Text style={styles.weatherEmptyText}>Check the current weather in your area to get a simple plant-care suggestion.</Text>
-          )}
-        </View>
-
-        <View style={styles.sectionHeading}>
-          <View>
-            <Text style={styles.sectionTitle}>Explore by nature</Text>
-            <Text style={styles.sectionCaption}>A world of flowers awaits</Text>
-          </View>
-          <Text style={styles.sectionSparkle}>✳</Text>
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categoryList}
-        >
-          {categories.map((category) => {
-            const selected = selectedCategory === category.name;
-            return (
-              <TouchableOpacity
-                key={category.name}
-                onPress={() => setSelectedCategory(category.name)}
-                style={[styles.categoryChip, selected && styles.categoryChipSelected]}
-              >
-                <Text style={[styles.categoryIcon, selected && styles.categoryTextSelected]}>
-                  {category.icon}
-                </Text>
-                <Text style={[styles.categoryText, selected && styles.categoryTextSelected]}>
-                  {category.name}
-                </Text>
+              <TouchableOpacity style={styles.figmaRoundButton} onPress={() => setActiveTab('Profile')}>
+                <Text style={styles.figmaBell}>♧</Text>
+                <View style={styles.figmaNotificationDot}/>
               </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-        <View style={styles.sectionHeading}>
-          <View>
-            <Text style={styles.sectionTitle}>
-              Flowers to fall for
-            </Text>
-            <Text style={styles.sectionCaption}>Handpicked floral inspiration</Text>
-          </View>
-          <TouchableOpacity onPress={() => setSelectedCategory('All')}>
-            <Text style={styles.seeAll}>View all ↗</Text>
-          </TouchableOpacity>
-        </View>
+            </View>
 
-        {visibleFlowers.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>🌱</Text>
-            <Text style={styles.emptyTitle}>No blooms found</Text>
-            <Text style={styles.emptyText}>Try another search or category.</Text>
-          </View>
-        ) : (
-          <View style={styles.flowerGrid}>
-            {visibleFlowers.map((flower) => {
-              const isFavorite = favorites.includes(flower.id);
-              return (
-                <TouchableOpacity
-                  key={flower.id}
-                  activeOpacity={0.9}
-                  style={styles.flowerCard}
-                  onPress={() => setSelectedFlower(flower)}
-                >
-                  <View style={styles.flowerPhotoWrap}>
-                    <Image source={{ uri: flower.image }} style={styles.flowerPhoto} />
-                    <TouchableOpacity
-                      accessibilityRole="button"
-                      accessibilityLabel={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
-                      style={styles.heartButton}
-                      onPress={() => toggleFavorite(flower.id)}
-                    >
-                      <Text style={[styles.heart, isFavorite && styles.heartActive]}>
-                        {isFavorite ? '♥' : '♡'}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                  <Text style={styles.flowerName}>{flower.name}</Text>
-                  <Text style={styles.flowerSubtitle}>{flower.subtitle}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        )}
+            <View style={styles.figmaWelcome}>
+              <Text style={styles.figmaGreeting}>A LITTLE BEAUTY FOR EVERY DAY</Text>
+              <Text style={styles.figmaWelcomeTitle}>Flowers that make</Text>
+              <Text style={styles.figmaWelcomeAccent}>every moment bloom.</Text>
+            </View>
 
-        <View style={styles.identifyCard}>
-          <View style={styles.identifyCopy}>
-            <Text style={styles.identifyEyebrow}>CURIOUS ABOUT A BLOOM?</Text>
-            <Text style={styles.identifyTitle}>Let’s get to know it.</Text>
-            <Text style={styles.identifyBody}>
-              Take or upload a flower photo and discover its story.
-            </Text>
-            <TouchableOpacity
-              style={styles.identifyButton}
-              onPress={openIdentify}
+            <View style={styles.figmaSearch}>
+              <Text style={styles.figmaSearchIcon}>⌕</Text>
+              <TextInput
+                value={search}
+                onChangeText={setSearch}
+                placeholder="Search flowers, plants & gifts"
+                placeholderTextColor="#87938B"
+                style={styles.figmaSearchInput}
+                returnKeyType="search"
+              />
+              {search.length > 0 ? (
+                <TouchableOpacity onPress={() => setSearch('')}><Text style={styles.figmaClear}>×</Text></TouchableOpacity>
+              ) : null}
+            </View>
+
+            <ImageBackground
+              source={{ uri: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1000&q=85' }}
+              style={styles.figmaHero}
+              imageStyle={styles.figmaHeroImage}
             >
-              <Text style={styles.identifyButtonText}>📷  Identify a flower</Text>
-            </TouchableOpacity>
-          </View>
-          <Text style={styles.identifyArt}>🌸</Text>
-        </View>
+              <View style={styles.figmaHeroShade}>
+                <Text style={styles.figmaHeroEyebrow}>THE BLOOMSPACE EDIT</Text>
+                <Text style={styles.figmaHeroTitle}>Soft moments,</Text>
+                <Text style={styles.figmaHeroTitle}>beautifully arranged.</Text>
+                <Text style={styles.figmaHeroText}>Discover beautiful flowers and learn how to help them flourish.</Text>
+                <TouchableOpacity style={styles.figmaHeroButton} onPress={() => setActiveTab('Explore')}>
+                  <Text style={styles.figmaHeroButtonText}>Explore the collection  ›</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.figmaHeroDots}><View/><View style={styles.figmaHeroDotActive}/><View/></View>
+            </ImageBackground>
 
-        <View style={styles.tipCard}>
-          <View style={styles.tipIconCircle}>
-            <Text style={styles.tipIcon}>🌿</Text>
-          </View>
-          <View style={styles.tipCopy}>
-            <Text style={styles.tipEyebrow}>A GENTLE REMINDER</Text>
-            <Text style={styles.tipTitle}>Every plant is different</Text>
-            <Text style={styles.tipBody}>
-              Before watering, touch the top soil. If it is still damp, wait a little longer.
-            </Text>
-          </View>
-        </View>
+            <View style={styles.figmaSectionHeading}>
+              <Text style={styles.figmaSectionTitle}>Shop by occasion</Text>
+              <TouchableOpacity onPress={() => setActiveTab('Explore')}><Text style={styles.figmaSeeAll}>See all  ›</Text></TouchableOpacity>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.figmaCategoryRow}>
+              {[
+                ['Birthday', 'A little joy', '✦', '#F6D9DF'],
+                ['Romance', 'Say it softly', '♡', '#F0CDC6'],
+                ['Wedding', 'Forever florals', '◌', '#DDE7D8'],
+                ['Indoor plants', 'Living beauty', '⌁', '#D3E0D0'],
+              ].map(([name, subtitle, symbol, color]) => (
+                <TouchableOpacity key={name} style={[styles.figmaCategoryCard, { backgroundColor: color }]} onPress={() => setActiveTab('Explore')}>
+                  <Text style={styles.figmaCategorySymbol}>{symbol}</Text>
+                  <Text style={styles.figmaCategoryName}>{name}</Text>
+                  <Text style={styles.figmaCategorySubtitle}>{subtitle}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
 
-        <Text style={styles.footer}>GROW SOMETHING BEAUTIFUL TODAY  ✿</Text>
+            <View style={styles.figmaCareCard}>
+              <View style={styles.figmaWeatherIcon}><Text style={styles.figmaWeatherEmoji}>☀</Text></View>
+              <View style={styles.figmaCareCopy}>
+                <Text style={styles.figmaCareEyebrow}>FLOWER CARE · TODAY</Text>
+                <Text style={styles.figmaCareTitle}>{weather ? Math.round(weather.current.temperature_2m) + '° · ' + getWeatherDescription(weather.current.weather_code) : 'A little care goes a long way'}</Text>
+                <Text style={styles.figmaCareText}>{weather ? getWeatherAdvice(weather.current).message : 'Check your local weather for simple tips to keep your flowers happy.'}</Text>
+                <View style={styles.figmaWeatherSearch}>
+                  <TextInput value={weatherCity} onChangeText={setWeatherCity} placeholder="Enter city or town" placeholderTextColor="#87938B" style={styles.figmaWeatherInput} onSubmitEditing={loadWeather}/>
+                  <TouchableOpacity onPress={loadWeather} disabled={weatherLoading} style={styles.figmaWeatherButton}><Text style={styles.figmaWeatherButtonText}>{weatherLoading ? '...' : 'Check'}</Text></TouchableOpacity>
+                </View>
+                {weatherError ? <Text style={styles.figmaWeatherError}>{weatherError}</Text> : null}
+              </View>
+            </View>
 
+            <View style={styles.figmaSectionHeading}>
+              <View><Text style={styles.figmaSectionTitle}>Loved this week</Text><Text style={styles.figmaSectionSub}>A few blooms worth falling for</Text></View>
+              <TouchableOpacity onPress={() => setActiveTab('Explore')}><Text style={styles.figmaSeeAll}>See all  ›</Text></TouchableOpacity>
+            </View>
+            {visibleFlowers.length === 0 ? (
+              <View style={styles.emptyState}><Text style={styles.emptyEmoji}>🌱</Text><Text style={styles.emptyTitle}>No blooms found</Text><Text style={styles.emptyText}>Try another search.</Text></View>
+            ) : (
+              <View style={styles.figmaProductGrid}>
+                {visibleFlowers.slice(0, 4).map((flower) => {
+                  const isFavorite = favorites.includes(flower.id);
+                  return (
+                    <View key={flower.id} style={styles.figmaProductCard}>
+                      <TouchableOpacity activeOpacity={0.9} style={styles.figmaProductImageWrap} onPress={() => setSelectedFlower(flower)}>
+                        <Image source={{ uri: flower.image }} style={styles.figmaProductImage}/>
+                        <TouchableOpacity style={[styles.figmaHeartButton, isFavorite && styles.figmaHeartButtonActive]} onPress={() => toggleFavorite(flower.id)}>
+                          <Text style={[styles.figmaHeart, isFavorite && styles.figmaHeartActive]}>{isFavorite ? '♥' : '♡'}</Text>
+                        </TouchableOpacity>
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={() => setSelectedFlower(flower)} style={styles.figmaProductCopy}>
+                        <Text style={styles.figmaProductRating}>★ 4.9</Text>
+                        <Text style={styles.figmaProductName}>{flower.name}</Text>
+                        <Text style={styles.figmaProductSubtitle}>{flower.subtitle}</Text>
+                        <Text style={styles.figmaProductLink}>Discover flower  ›</Text>
+                      </TouchableOpacity>
+                    </View>
+                  );
+                })}
+              </View>
+            )}
+
+            <View style={styles.figmaIdentifyBanner}>
+              <View style={styles.figmaIdentifyCopy}>
+                <Text style={styles.figmaIdentifyEyebrow}>SMART BOTANIST</Text>
+                <Text style={styles.figmaIdentifyTitle}>What flower is this?</Text>
+                <Text style={styles.figmaIdentifyText}>Take a photo and discover its name, story and care routine.</Text>
+                <TouchableOpacity style={styles.figmaIdentifyButton} onPress={openIdentify}><Text style={styles.figmaIdentifyButtonText}>◎  Identify a flower</Text></TouchableOpacity>
+              </View>
+              <Text style={styles.figmaIdentifyArt}>🌸</Text>
+            </View>
+
+            <View style={styles.figmaFooterNote}>
+              <Text style={styles.figmaFooterTitle}>A little bloom in your day</Text>
+              <Text style={styles.figmaFooterText}>Care tips and inspiration for people who love flowers.</Text>
+            </View>
           </>
         ) : activeTab === 'Explore' ? (
           <>
@@ -1833,4 +1747,81 @@ const styles = StyleSheet.create({
   navIconSelected: { color: '#A96F83' },
   navLabel: { color: '#B6A7A9', fontSize: 9, marginTop: 3 },
   navLabelSelected: { color: '#A96F83', fontWeight: '800' },
+
+  // Figma-inspired BloomSpace home screen styles.
+  figmaHomeHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 25 },
+  figmaBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  figmaBrandMark: { width: 40, height: 40, borderRadius: 22, borderWidth: 1, borderColor: '#B8CBC0', backgroundColor: '#EEF3EC', alignItems: 'center', justifyContent: 'center' },
+  figmaBrandLetter: { color: '#173F34', fontSize: 25, fontStyle: 'italic', fontFamily: 'serif' },
+  figmaBrandName: { color: '#173F34', fontSize: 18, fontWeight: '600', fontFamily: 'serif' },
+  figmaBrandCaption: { color: '#7B8A80', fontSize: 7, letterSpacing: 2, marginTop: 4 },
+  figmaRoundButton: { width: 40, height: 40, borderRadius: 22, borderWidth: 1, borderColor: '#E9E5DE', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFDF9' },
+  figmaBell: { color: '#173F34', fontSize: 21 },
+  figmaNotificationDot: { position: 'absolute', top: 8, right: 8, width: 7, height: 7, borderRadius: 5, backgroundColor: '#D98691', borderWidth: 1, borderColor: '#FFFDF9' },
+  figmaWelcome: { marginBottom: 20 },
+  figmaGreeting: { color: '#7B887F', fontSize: 9, letterSpacing: 1.4, marginBottom: 8, fontWeight: '600' },
+  figmaWelcomeTitle: { color: '#173F34', fontSize: 30, lineHeight: 36, fontFamily: 'serif' },
+  figmaWelcomeAccent: { color: '#B06F78', fontSize: 30, lineHeight: 36, fontFamily: 'serif', fontStyle: 'italic' },
+  figmaSearch: { height: 49, borderWidth: 1, borderColor: '#E7E4DE', backgroundColor: '#F7F6F2', borderRadius: 14, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, marginBottom: 19 },
+  figmaSearchIcon: { color: '#718078', fontSize: 23, marginRight: 10 },
+  figmaSearchInput: { flex: 1, color: '#173F34', fontSize: 12, paddingVertical: 0 },
+  figmaClear: { color: '#718078', fontSize: 20, paddingLeft: 8 },
+  figmaHero: { height: 290, borderRadius: 22, overflow: 'hidden', justifyContent: 'flex-start', marginBottom: 30, backgroundColor: '#EADFD8' },
+  figmaHeroImage: { borderRadius: 22 },
+  figmaHeroShade: { flex: 1, paddingHorizontal: 21, paddingTop: 28, backgroundColor: 'rgba(27,52,44,0.40)' },
+  figmaHeroEyebrow: { color: '#FFFFFF', fontSize: 8, letterSpacing: 2, fontWeight: '700', marginBottom: 13 },
+  figmaHeroTitle: { color: '#FFFFFF', fontSize: 27, lineHeight: 31, fontFamily: 'serif' },
+  figmaHeroText: { color: '#FFFFFF', opacity: 0.9, fontSize: 10, lineHeight: 15, marginTop: 10, maxWidth: 210 },
+  figmaHeroButton: { alignSelf: 'flex-start', backgroundColor: '#FFFDF9', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, marginTop: 15 },
+  figmaHeroButtonText: { color: '#173F34', fontSize: 10, fontWeight: '700' },
+  figmaHeroDots: { position: 'absolute', bottom: 14, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 7 },
+  figmaHeroDotActive: { width: 18, height: 5, borderRadius: 5, backgroundColor: '#FFFFFF' },
+  figmaHeroDots: { position: 'absolute', bottom: 14, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 7 },
+  figmaHeroDots: { position: 'absolute', bottom: 14, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 7 },
+  figmaSectionHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 14, marginTop: 2 },
+  figmaSectionTitle: { color: '#173F34', fontSize: 21, fontWeight: '600', fontFamily: 'serif' },
+  figmaSectionSub: { color: '#718078', fontSize: 9, marginTop: 4 },
+  figmaSeeAll: { color: '#77837B', fontSize: 10, paddingBottom: 2 },
+  figmaCategoryRow: { paddingRight: 8, gap: 10, marginBottom: 25 },
+  figmaCategoryCard: { width: 118, height: 126, borderRadius: 18, padding: 14, justifyContent: 'flex-start' },
+  figmaCategorySymbol: { color: '#173F34', fontSize: 25, height: 48, fontFamily: 'serif' },
+  figmaCategoryName: { color: '#173F34', fontSize: 13, fontWeight: '600', fontFamily: 'serif' },
+  figmaCategorySubtitle: { color: '#718078', fontSize: 8, marginTop: 4 },
+  figmaCareCard: { backgroundColor: '#F1F5EF', borderColor: '#E1E9DF', borderWidth: 1, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'flex-start', gap: 11, marginBottom: 30 },
+  figmaWeatherIcon: { width: 42, height: 42, borderRadius: 22, backgroundColor: '#FFF9E8', alignItems: 'center', justifyContent: 'center' },
+  figmaWeatherEmoji: { color: '#C49C50', fontSize: 25 },
+  figmaCareCopy: { flex: 1 },
+  figmaCareEyebrow: { color: '#859087', fontSize: 7, letterSpacing: 1.3, fontWeight: '700' },
+  figmaCareTitle: { color: '#173F34', fontSize: 14, fontWeight: '600', fontFamily: 'serif', marginTop: 4 },
+  figmaCareText: { color: '#6F7D75', fontSize: 9, lineHeight: 14, marginTop: 4 },
+  figmaWeatherSearch: { flexDirection: 'row', alignItems: 'center', marginTop: 9, gap: 6 },
+  figmaWeatherInput: { flex: 1, height: 34, borderRadius: 8, backgroundColor: '#FFFDF9', paddingHorizontal: 9, fontSize: 9, color: '#173F34' },
+  figmaWeatherButton: { height: 34, borderRadius: 8, backgroundColor: '#173F34', paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+  figmaWeatherButtonText: { color: '#FFFFFF', fontSize: 9, fontWeight: '600' },
+  figmaWeatherError: { color: '#B85E68', fontSize: 9, marginTop: 5 },
+  figmaProductGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 28 },
+  figmaProductCard: { width: '48.5%', marginBottom: 17 },
+  figmaProductImageWrap: { height: 166, borderRadius: 17, overflow: 'hidden', position: 'relative', backgroundColor: '#EEE' },
+  figmaProductImage: { width: '100%', height: '100%' },
+  figmaHeartButton: { position: 'absolute', top: 9, right: 9, width: 31, height: 31, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },
+  figmaHeartButtonActive: { backgroundColor: '#FFF0F0' },
+  figmaHeart: { color: '#49635B', fontSize: 18 },
+  figmaHeartActive: { color: '#C66F7A' },
+  figmaProductCopy: { paddingTop: 8, paddingHorizontal: 2 },
+  figmaProductRating: { color: '#9B7A3F', fontSize: 8, textAlign: 'right', marginBottom: 2 },
+  figmaProductName: { color: '#173F34', fontSize: 14, fontWeight: '600', fontFamily: 'serif' },
+  figmaProductSubtitle: { color: '#879088', fontSize: 8, marginTop: 3 },
+  figmaProductLink: { color: '#173F34', fontSize: 9, fontWeight: '600', marginTop: 6 },
+  figmaIdentifyBanner: { backgroundColor: '#173F34', borderRadius: 21, padding: 19, flexDirection: 'row', alignItems: 'center', overflow: 'hidden', marginBottom: 25 },
+  figmaIdentifyCopy: { flex: 1, paddingRight: 3 },
+  figmaIdentifyEyebrow: { color: '#BBD0C5', fontSize: 7, letterSpacing: 1.7, fontWeight: '700' },
+  figmaIdentifyTitle: { color: '#FFFFFF', fontSize: 21, fontFamily: 'serif', marginTop: 6 },
+  figmaIdentifyText: { color: '#CDD9D4', fontSize: 9, lineHeight: 14, marginTop: 5 },
+  figmaIdentifyButton: { backgroundColor: '#F8E7E6', borderRadius: 9, paddingHorizontal: 11, paddingVertical: 9, alignSelf: 'flex-start', marginTop: 12 },
+  figmaIdentifyButtonText: { color: '#723F46', fontSize: 9, fontWeight: '700' },
+  figmaIdentifyArt: { fontSize: 65, marginLeft: 4 },
+  figmaFooterNote: { backgroundColor: '#F8ECEA', borderRadius: 20, padding: 23, alignItems: 'center', marginBottom: 10 },
+  figmaFooterTitle: { color: '#173F34', fontSize: 18, fontFamily: 'serif', fontWeight: '600' },
+  figmaFooterText: { color: '#78827C', fontSize: 9, textAlign: 'center', marginTop: 7 },
+
 });
