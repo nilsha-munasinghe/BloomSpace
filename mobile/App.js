@@ -832,7 +832,7 @@ export default function App() {
         <View style={styles.sectionHeading}>
           <View>
             <Text style={styles.sectionTitle}>
-              'Flowers to fall for'
+              Flowers to fall for
             </Text>
             <Text style={styles.sectionCaption}>Handpicked floral inspiration</Text>
           </View>
