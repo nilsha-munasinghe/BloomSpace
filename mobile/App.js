@@ -689,7 +689,7 @@ export default function App() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF9F5" />
+      <StatusBar barStyle="dark-content" backgroundColor="#FBF8F2" />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
@@ -745,7 +745,7 @@ export default function App() {
                   <Text style={styles.figmaHeroButtonText}>Explore the collection  ›</Text>
                 </TouchableOpacity>
               </View>
-              <View style={styles.figmaHeroDots}><View/><View style={styles.figmaHeroDotActive}/><View/></View>
+              <View style={styles.figmaHeroDots}><View style={styles.figmaHeroDot}/><View style={styles.figmaHeroDotActive}/><View style={styles.figmaHeroDot}/></View>
             </ImageBackground>
 
             <View style={styles.figmaSectionHeading}>
@@ -1430,7 +1430,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#FFF9F5' },
+  screen: { flex: 1, backgroundColor: '#FBF8F2' },
   authSignedInCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E8EEE2', borderRadius: 17, padding: 14, marginBottom: 18 },
   authSignedInBadge: { color: '#536B4D', fontSize: 7, fontWeight: '800', letterSpacing: 0.7 },
   authEntryCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F4E5E9', borderRadius: 17, padding: 14, marginBottom: 18 },
@@ -1464,7 +1464,7 @@ const styles = StyleSheet.create({
   authSwitchPrompt: { color: '#A18D91', fontSize: 9, textAlign: 'center', marginTop: 16 },
   authSwitchLink: { color: '#A96F83', fontWeight: '800' },
   authFootnote: { color: '#B6A7A9', fontSize: 8, lineHeight: 13, textAlign: 'center', marginTop: 16 },
-  scrollContent: { paddingHorizontal: 21, paddingTop: 54, paddingBottom: 28 },
+  scrollContent: { paddingHorizontal: 20, paddingTop: 28, paddingBottom: 28 },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 23 },
   eyebrow: { color: '#A77B88', fontSize: 9, letterSpacing: 2.2, fontWeight: '700' },
   brand: { color: '#563B45', fontSize: 32, fontWeight: '800', letterSpacing: -1.2, marginTop: 5 },
@@ -1741,12 +1741,12 @@ const styles = StyleSheet.create({
   settingsRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#F4EFEB' },
   settingsIcon: { fontSize: 20, marginRight: 12, width: 25, textAlign: 'center' },
   settingsValue: { color: '#A96F83', fontSize: 8, fontWeight: '800', letterSpacing: 1 },
-  bottomBar: { height: 68, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#F0E7E3', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingBottom: 4 },
+  bottomBar: { height: 78, backgroundColor: '#FFFDF9', borderTopWidth: 1, borderTopColor: '#E9E5DE', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingBottom: 5 },
   navItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  navIcon: { color: '#B6A7A9', fontSize: 22, height: 25 },
-  navIconSelected: { color: '#A96F83' },
-  navLabel: { color: '#B6A7A9', fontSize: 9, marginTop: 3 },
-  navLabelSelected: { color: '#A96F83', fontWeight: '800' },
+  navIcon: { color: '#8B958F', fontSize: 22, height: 25 },
+  navIconSelected: { color: '#173F34' },
+  navLabel: { color: '#8B958F', fontSize: 9, marginTop: 3 },
+  navLabelSelected: { color: '#173F34', fontWeight: '800' },
 
   // Figma-inspired BloomSpace home screen styles.
   figmaHomeHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 25 },
@@ -1774,9 +1774,8 @@ const styles = StyleSheet.create({
   figmaHeroText: { color: '#FFFFFF', opacity: 0.9, fontSize: 10, lineHeight: 15, marginTop: 10, maxWidth: 210 },
   figmaHeroButton: { alignSelf: 'flex-start', backgroundColor: '#FFFDF9', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, marginTop: 15 },
   figmaHeroButtonText: { color: '#173F34', fontSize: 10, fontWeight: '700' },
-  figmaHeroDots: { position: 'absolute', bottom: 14, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 7 },
+  figmaHeroDot: { width: 5, height: 5, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.55)' },
   figmaHeroDotActive: { width: 18, height: 5, borderRadius: 5, backgroundColor: '#FFFFFF' },
-  figmaHeroDots: { position: 'absolute', bottom: 14, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 7 },
   figmaHeroDots: { position: 'absolute', bottom: 14, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 7 },
   figmaSectionHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 14, marginTop: 2 },
   figmaSectionTitle: { color: '#173F34', fontSize: 21, fontWeight: '600', fontFamily: 'serif' },
