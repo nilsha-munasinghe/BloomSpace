@@ -732,7 +732,7 @@ export default function App() {
             </View>
 
             <ImageBackground
-              source={{ uri: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1000&q=85' }}
+              source={{ uri: 'https://raw.githubusercontent.com/nilsha-munasinghe/BloomSpace/main/figma-export/bloomspace-hero.png' }}
               style={styles.figmaHero}
               imageStyle={styles.figmaHeroImage}
             >
