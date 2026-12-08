@@ -6,6 +6,7 @@ import * as SecureStore from 'expo-secure-store';
 import { authClient } from './src/lib/auth-client';
 import {
   Alert,
+  Animated,
   Image,
   ImageBackground,
   Modal,
@@ -136,6 +137,46 @@ const categories = [
   { name: 'Outdoor', icon: '🌷' },
   { name: 'Tropical', icon: '🌺' },
 ];
+
+
+const HomeFlowerMotion = () => {
+  const floatOne = React.useRef(new Animated.Value(0)).current;
+  const floatTwo = React.useRef(new Animated.Value(0)).current;
+  const floatThree = React.useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const makeFloat = (value, duration, delay = 0) => Animated.loop(
+      Animated.sequence([
+        Animated.delay(delay),
+        Animated.timing(value, { toValue: 1, duration, useNativeDriver: true }),
+        Animated.timing(value, { toValue: 0, duration, useNativeDriver: true }),
+      ])
+    );
+    const animations = [
+      makeFloat(floatOne, 5200),
+      makeFloat(floatTwo, 6400, 700),
+      makeFloat(floatThree, 5700, 1300),
+    ];
+    animations.forEach((animation) => animation.start());
+    return () => animations.forEach((animation) => animation.stop());
+  }, [floatOne, floatTwo, floatThree]);
+
+  const driftingStyle = (value, distance, rotation) => ({
+    opacity: value.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.10, 0.25, 0.10] }),
+    transform: [
+      { translateY: value.interpolate({ inputRange: [0, 1], outputRange: [0, -distance] }) },
+      { rotate: value.interpolate({ inputRange: [0, 1], outputRange: ['-' + rotation + 'deg', rotation + 'deg'] }) },
+    ],
+  });
+
+  return (
+    <View pointerEvents="none" style={styles.homeFlowerLayer}>
+      <Animated.Image source={{ uri: flowers[0].image }} resizeMode="cover" style={[styles.homeFloatingFlower, styles.homeFlowerOne, driftingStyle(floatOne, 28, 12)]} />
+      <Animated.Image source={{ uri: flowers[3].image }} resizeMode="cover" style={[styles.homeFloatingFlower, styles.homeFlowerTwo, driftingStyle(floatTwo, 34, 15)]} />
+      <Animated.Image source={{ uri: flowers[5].image }} resizeMode="cover" style={[styles.homeFloatingFlower, styles.homeFlowerThree, driftingStyle(floatThree, 24, 10)]} />
+    </View>
+  );
+};
 
 export default function App() {
   const [search, setSearch] = useState('');
@@ -695,7 +736,8 @@ export default function App() {
         contentContainerStyle={styles.scrollContent}
       >
         {activeTab === 'Home' ? (
-          <>
+          <View style={styles.homeScene}>
+            <HomeFlowerMotion />
             <View style={styles.figmaHomeHeader}>
               <View style={styles.figmaBrandRow}>
                 <View style={styles.figmaBrandMark}><Text style={styles.figmaBrandLetter}>B</Text></View>
@@ -825,7 +867,7 @@ export default function App() {
               <Text style={styles.figmaFooterTitle}>A little bloom in your day</Text>
               <Text style={styles.figmaFooterText}>Care tips and inspiration for people who love flowers.</Text>
             </View>
-          </>
+          </View>
         ) : activeTab === 'Explore' ? (
           <>
             <View style={styles.exploreFigmaHeader}>
@@ -1537,6 +1579,12 @@ const styles = StyleSheet.create({
   authSwitchPrompt: { color: '#A78E9B', fontSize: 9, textAlign: 'center', marginTop: 16 },
   authSwitchLink: { color: '#C77F9E', fontWeight: '800' },
   authFootnote: { color: '#B9A6B2', fontSize: 8, lineHeight: 13, textAlign: 'center', marginTop: 16 },
+  homeScene: { position: 'relative', overflow: 'hidden' },
+  homeFlowerLayer: { ...StyleSheet.absoluteFillObject, zIndex: 0 },
+  homeFloatingFlower: { position: 'absolute', width: 76, height: 76, borderRadius: 38, borderWidth: 3, borderColor: '#FFFFFF', shadowColor: '#C77F9E', shadowOpacity: 0.18, shadowRadius: 12 },
+  homeFlowerOne: { top: 105, right: 8 },
+  homeFlowerTwo: { top: 420, left: -24, width: 88, height: 88, borderRadius: 44 },
+  homeFlowerThree: { top: 790, right: -18, width: 68, height: 68, borderRadius: 34 },
   scrollContent: { paddingHorizontal: 20, paddingTop: 28, paddingBottom: 28 },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 23 },
   eyebrow: { color: '#B77A96', fontSize: 9, letterSpacing: 2.2, fontWeight: '700' },
