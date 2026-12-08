@@ -828,49 +828,122 @@ export default function App() {
           </>
         ) : activeTab === 'Explore' ? (
           <>
-            <View style={styles.screenIntro}>
-              <Text style={styles.eyebrow}>DISCOVER SOMETHING LOVELY</Text>
-              <Text style={styles.pageTitle}>Explore flowers</Text>
-              <Text style={styles.pageSubtitle}>Find the perfect bloom for your space</Text>
+            <View style={styles.exploreFigmaHeader}>
+              <View>
+                <Text style={styles.exploreFigmaEyebrow}>DISCOVER BLOOMSPACE</Text>
+                <Text style={styles.exploreFigmaTitle}>Find your perfect bloom</Text>
+                <Text style={styles.exploreFigmaSubtitle}>A little beauty for every corner of your world.</Text>
+              </View>
+              <View style={styles.exploreFigmaMark}><Text style={styles.exploreFigmaMarkText}>✿</Text></View>
             </View>
-            <View style={styles.searchBar}>
-              <Text style={styles.searchIcon}>⌕</Text>
-              <TextInput value={search} onChangeText={setSearch} placeholder="Search flower name..." placeholderTextColor="#A99A9D" style={styles.searchInput} returnKeyType="search" />
-              {search.length > 0 ? <TouchableOpacity onPress={() => setSearch('')}><Text style={styles.clearSearch}>✕</Text></TouchableOpacity> : null}
+
+            <View style={styles.exploreFigmaSearch}>
+              <Text style={styles.exploreFigmaSearchIcon}>⌕</Text>
+              <TextInput
+                value={search}
+                onChangeText={setSearch}
+                placeholder="Search flowers by name..."
+                placeholderTextColor="#87938B"
+                style={styles.exploreFigmaSearchInput}
+                returnKeyType="search"
+              />
+              {search.length > 0 ? (
+                <TouchableOpacity onPress={() => setSearch('')}>
+                  <Text style={styles.exploreFigmaClear}>×</Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
-            <View style={styles.sectionHeading}>
-              <View><Text style={styles.sectionTitle}>Browse by category</Text><Text style={styles.sectionCaption}>Choose your garden style</Text></View>
-              <Text style={styles.sectionSparkle}>✳</Text>
+
+            <View style={styles.exploreFigmaSectionHeading}>
+              <View>
+                <Text style={styles.exploreFigmaSectionTitle}>Explore by nature</Text>
+                <Text style={styles.exploreFigmaSectionSub}>Choose the kind of flowers you love</Text>
+              </View>
             </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryList}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.exploreFigmaCategoryRow}>
               {categories.map((category) => {
                 const selected = selectedCategory === category.name;
-                return <TouchableOpacity key={category.name} onPress={() => setSelectedCategory(category.name)} style={[styles.categoryChip, selected && styles.categoryChipSelected]}>
-                  <Text style={[styles.categoryIcon, selected && styles.categoryTextSelected]}>{category.icon}</Text>
-                  <Text style={[styles.categoryText, selected && styles.categoryTextSelected]}>{category.name}</Text>
-                </TouchableOpacity>;
+                return (
+                  <TouchableOpacity
+                    key={category.name}
+                    onPress={() => setSelectedCategory(category.name)}
+                    style={[styles.exploreFigmaCategory, selected && styles.exploreFigmaCategoryActive]}
+                  >
+                    <Text style={[styles.exploreFigmaCategoryIcon, selected && styles.exploreFigmaCategoryTextActive]}>{category.icon}</Text>
+                    <Text style={[styles.exploreFigmaCategoryText, selected && styles.exploreFigmaCategoryTextActive]}>{category.name}</Text>
+                  </TouchableOpacity>
+                );
               })}
             </ScrollView>
-            <View style={styles.catalogueHeading}>
-              <Text style={styles.sectionTitle}>Flower collection</Text>
-              <Text style={styles.catalogueCount}>{visibleFlowers.length} blooms</Text>
+
+            <View style={styles.exploreFigmaCollectionHeading}>
+              <View>
+                <Text style={styles.exploreFigmaSectionTitle}>The flower collection</Text>
+                <Text style={styles.exploreFigmaSectionSub}>Thoughtfully gathered for you</Text>
+              </View>
+              <Text style={styles.exploreFigmaCount}>{visibleFlowers.length} BLOOMS</Text>
             </View>
+
             {visibleFlowers.length === 0 ? (
-              <View style={styles.emptyState}><Text style={styles.emptyEmoji}>🌱</Text><Text style={styles.emptyTitle}>No flowers found</Text><Text style={styles.emptyText}>Try another name or category.</Text></View>
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyEmoji}>🌱</Text>
+                <Text style={styles.emptyTitle}>No blooms found</Text>
+                <Text style={styles.emptyText}>Try another flower name or category.</Text>
+                <TouchableOpacity
+                  style={styles.exploreFigmaReset}
+                  onPress={() => { setSearch(''); setSelectedCategory('All'); }}
+                >
+                  <Text style={styles.exploreFigmaResetText}>View all flowers</Text>
+                </TouchableOpacity>
+              </View>
             ) : (
-              <View style={styles.flowerGrid}>
+              <View style={styles.exploreFigmaGrid}>
                 {visibleFlowers.map((flower) => {
                   const isFavorite = favorites.includes(flower.id);
-                  return <TouchableOpacity key={flower.id} activeOpacity={0.9} style={styles.flowerCard} onPress={() => setSelectedFlower(flower)}>
-                    <View style={styles.flowerPhotoWrap}><Image source={{ uri: flower.image }} style={styles.flowerPhoto} />
-                      <TouchableOpacity style={styles.heartButton} onPress={() => toggleFavorite(flower.id)}><Text style={[styles.heart, isFavorite && styles.heartActive]}>{isFavorite ? '♥' : '♡'}</Text></TouchableOpacity>
+                  return (
+                    <View key={flower.id} style={styles.exploreFigmaCard}>
+                      <TouchableOpacity
+                        activeOpacity={0.9}
+                        style={styles.exploreFigmaImageWrap}
+                        onPress={() => setSelectedFlower(flower)}
+                      >
+                        <Image source={{ uri: flower.image }} style={styles.exploreFigmaImage} />
+                        <TouchableOpacity
+                          style={[styles.exploreFigmaHeart, isFavorite && styles.exploreFigmaHeartActive]}
+                          onPress={() => toggleFavorite(flower.id)}
+                        >
+                          <Text style={[styles.exploreFigmaHeartText, isFavorite && styles.exploreFigmaHeartTextActive]}>
+                            {isFavorite ? '♥' : '♡'}
+                          </Text>
+                        </TouchableOpacity>
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={() => setSelectedFlower(flower)} style={styles.exploreFigmaCardCopy}>
+                        <Text style={styles.exploreFigmaCardKicker}>{flower.category.toUpperCase()} FLOWER</Text>
+                        <Text style={styles.exploreFigmaFlowerName}>{flower.name}</Text>
+                        <Text style={styles.exploreFigmaFlowerSubtitle}>{flower.subtitle}</Text>
+                        <Text style={styles.exploreFigmaDiscover}>Discover flower  ›</Text>
+                      </TouchableOpacity>
                     </View>
-                    <Text style={styles.flowerName}>{flower.name}</Text><Text style={styles.flowerSubtitle}>{flower.subtitle}</Text>
-                  </TouchableOpacity>;
+                  );
                 })}
               </View>
             )}
-            <View style={styles.exploreNote}><Text style={styles.exploreNoteIcon}>🌿</Text><View style={{ flex: 1 }}><Text style={styles.exploreNoteTitle}>A garden for every mood</Text><Text style={styles.exploreNoteText}>Tap any flower to learn its scientific name and care needs.</Text></View></View>
+
+            <View style={styles.exploreFigmaBotanist}>
+              <View style={styles.exploreFigmaBotanistCopy}>
+                <Text style={styles.exploreFigmaBotanistEyebrow}>SMART BOTANIST</Text>
+                <Text style={styles.exploreFigmaBotanistTitle}>Curious about a flower?</Text>
+                <Text style={styles.exploreFigmaBotanistText}>Take a photo and discover its name and care routine.</Text>
+                <TouchableOpacity style={styles.exploreFigmaBotanistButton} onPress={openIdentify}>
+                  <Text style={styles.exploreFigmaBotanistButtonText}>◎  Identify a flower</Text>
+                </TouchableOpacity>
+              </View>
+              <Text style={styles.exploreFigmaBotanistArt}>🌷</Text>
+            </View>
+            <View style={styles.exploreFigmaFooter}>
+              <Text style={styles.exploreFigmaFooterTitle}>Let your little garden grow</Text>
+              <Text style={styles.exploreFigmaFooterText}>Discover, learn and care for the flowers you love.</Text>
+            </View>
           </>
         ) : activeTab === 'Favorites' ? (
           <>
@@ -1822,5 +1895,55 @@ const styles = StyleSheet.create({
   figmaFooterNote: { backgroundColor: '#F8ECEA', borderRadius: 20, padding: 23, alignItems: 'center', marginBottom: 10 },
   figmaFooterTitle: { color: '#173F34', fontSize: 18, fontFamily: 'serif', fontWeight: '600' },
   figmaFooterText: { color: '#78827C', fontSize: 9, textAlign: 'center', marginTop: 7 },
+
+
+  // Figma-inspired Explore screen styles.
+  exploreFigmaHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22, paddingTop: 5 },
+  exploreFigmaEyebrow: { color: '#9A777B', fontSize: 8, letterSpacing: 1.8, fontWeight: '800', marginBottom: 8 },
+  exploreFigmaTitle: { color: '#173F34', fontSize: 27, lineHeight: 33, fontFamily: 'serif', fontWeight: '600' },
+  exploreFigmaSubtitle: { color: '#718078', fontSize: 10, marginTop: 6 },
+  exploreFigmaMark: { width: 45, height: 45, borderRadius: 24, backgroundColor: '#F8E7E6', alignItems: 'center', justifyContent: 'center' },
+  exploreFigmaMarkText: { color: '#B06F78', fontSize: 26 },
+  exploreFigmaSearch: { height: 49, borderWidth: 1, borderColor: '#E7E4DE', backgroundColor: '#F7F6F2', borderRadius: 14, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, marginBottom: 25 },
+  exploreFigmaSearchIcon: { color: '#718078', fontSize: 23, marginRight: 10 },
+  exploreFigmaSearchInput: { flex: 1, color: '#173F34', fontSize: 11, paddingVertical: 0 },
+  exploreFigmaClear: { color: '#718078', fontSize: 20, paddingLeft: 8 },
+  exploreFigmaSectionHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 13 },
+  exploreFigmaSectionTitle: { color: '#173F34', fontSize: 20, fontWeight: '600', fontFamily: 'serif' },
+  exploreFigmaSectionSub: { color: '#718078', fontSize: 9, marginTop: 4 },
+  exploreFigmaCategoryRow: { paddingRight: 8, gap: 8, marginBottom: 27 },
+  exploreFigmaCategory: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#E9E5DE', backgroundColor: '#FFFDF9', borderRadius: 22, paddingVertical: 10, paddingHorizontal: 13 },
+  exploreFigmaCategoryActive: { backgroundColor: '#173F34', borderColor: '#173F34' },
+  exploreFigmaCategoryIcon: { color: '#718078', fontSize: 13, marginRight: 6 },
+  exploreFigmaCategoryText: { color: '#718078', fontSize: 10, fontWeight: '600' },
+  exploreFigmaCategoryTextActive: { color: '#FFFFFF' },
+  exploreFigmaCollectionHeading: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 14 },
+  exploreFigmaCount: { color: '#9A777B', fontSize: 8, letterSpacing: 1, fontWeight: '800', backgroundColor: '#F8E7E6', borderRadius: 9, overflow: 'hidden', paddingHorizontal: 9, paddingVertical: 7 },
+  exploreFigmaGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 14 },
+  exploreFigmaCard: { width: '48.5%', marginBottom: 19 },
+  exploreFigmaImageWrap: { height: 165, borderRadius: 17, overflow: 'hidden', position: 'relative', backgroundColor: '#EEE9E2' },
+  exploreFigmaImage: { width: '100%', height: '100%' },
+  exploreFigmaHeart: { position: 'absolute', top: 9, right: 9, width: 31, height: 31, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' },
+  exploreFigmaHeartActive: { backgroundColor: '#FFF0F0' },
+  exploreFigmaHeartText: { color: '#49635B', fontSize: 18 },
+  exploreFigmaHeartTextActive: { color: '#C66F7A' },
+  exploreFigmaCardCopy: { paddingTop: 9, paddingHorizontal: 2 },
+  exploreFigmaCardKicker: { color: '#9A777B', fontSize: 7, letterSpacing: 1, fontWeight: '700', marginBottom: 4 },
+  exploreFigmaFlowerName: { color: '#173F34', fontSize: 14, fontWeight: '600', fontFamily: 'serif' },
+  exploreFigmaFlowerSubtitle: { color: '#879088', fontSize: 8, marginTop: 4 },
+  exploreFigmaDiscover: { color: '#173F34', fontSize: 9, fontWeight: '700', marginTop: 7 },
+  exploreFigmaReset: { backgroundColor: '#173F34', borderRadius: 10, paddingHorizontal: 15, paddingVertical: 10, marginTop: 13 },
+  exploreFigmaResetText: { color: '#FFFFFF', fontSize: 10, fontWeight: '700' },
+  exploreFigmaBotanist: { backgroundColor: '#173F34', borderRadius: 21, padding: 18, flexDirection: 'row', alignItems: 'center', overflow: 'hidden', marginTop: 8, marginBottom: 22 },
+  exploreFigmaBotanistCopy: { flex: 1, paddingRight: 4 },
+  exploreFigmaBotanistEyebrow: { color: '#BBD0C5', fontSize: 7, letterSpacing: 1.6, fontWeight: '700' },
+  exploreFigmaBotanistTitle: { color: '#FFFFFF', fontSize: 19, fontFamily: 'serif', marginTop: 6 },
+  exploreFigmaBotanistText: { color: '#CDD9D4', fontSize: 9, lineHeight: 14, marginTop: 5 },
+  exploreFigmaBotanistButton: { backgroundColor: '#F8E7E6', borderRadius: 9, paddingHorizontal: 11, paddingVertical: 9, alignSelf: 'flex-start', marginTop: 12 },
+  exploreFigmaBotanistButtonText: { color: '#723F46', fontSize: 9, fontWeight: '700' },
+  exploreFigmaBotanistArt: { fontSize: 57, marginLeft: 3 },
+  exploreFigmaFooter: { backgroundColor: '#F8ECEA', borderRadius: 19, padding: 20, alignItems: 'center', marginBottom: 12 },
+  exploreFigmaFooterTitle: { color: '#173F34', fontSize: 17, fontFamily: 'serif', fontWeight: '600' },
+  exploreFigmaFooterText: { color: '#78827C', fontSize: 9, textAlign: 'center', marginTop: 6 },
 
 });
