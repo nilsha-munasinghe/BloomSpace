@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import heroImage from "./assets/bloomspace-hero.png";
+import heroImage from "./bloomspace-hero.png";
 
 type Tab = "home" | "explore" | "favorites" | "cart" | "profile";
 type IconName =
