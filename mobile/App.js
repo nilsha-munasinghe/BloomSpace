@@ -261,6 +261,13 @@ export default function App() {
   const [weather, setWeather] = useState(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherError, setWeatherError] = useState('');
+  const [cartItems, setCartItems] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [checkoutAddress, setCheckoutAddress] = useState('');
+  const [checkoutPhone, setCheckoutPhone] = useState('');
+  const [checkoutNote, setCheckoutNote] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('Cash on delivery');
+  const [deliveryMethod, setDeliveryMethod] = useState('Home delivery');
 
   const visibleFlowers = useMemo(() => {
     return flowers.filter((flower) => {
@@ -285,6 +292,47 @@ export default function App() {
   };
 
   const openIdentify = () => setIdentifyModalVisible(true);
+
+  const addToCart = (flower) => {
+    setCartItems((current) => {
+      const existing = current.find((item) => item.id === flower.id);
+      if (existing) {
+        return current.map((item) => item.id === flower.id
+          ? { ...item, quantity: item.quantity + 1 }
+          : item);
+      }
+      return [...current, { ...flower, quantity: 1 }];
+    });
+    Alert.alert('Added to your basket 🌸', flower.name + ' has been added. Final pricing will be confirmed by BloomSpace.');
+  };
+
+  const updateCartQuantity = (flowerId, change) => {
+    setCartItems((current) => current
+      .map((item) => item.id === flowerId ? { ...item, quantity: item.quantity + change } : item)
+      .filter((item) => item.quantity > 0));
+  };
+
+  const submitOrderRequest = () => {
+    if (!checkoutAddress.trim() || !checkoutPhone.trim()) {
+      Alert.alert('A little more information', 'Please enter your delivery address and contact number.');
+      return;
+    }
+    const order = {
+      id: 'BS-' + Date.now().toString().slice(-7),
+      items: cartItems,
+      address: checkoutAddress.trim(),
+      phone: checkoutPhone.trim(),
+      note: checkoutNote.trim(),
+      paymentMethod,
+      deliveryMethod,
+      status: 'Request received',
+      createdAt: new Date().toISOString(),
+    };
+    setOrders((current) => [order, ...current]);
+    setCartItems([]);
+    setActiveTab('Orders');
+    Alert.alert('Request submitted 🌷', 'Your order request is saved on this device. BloomSpace will need to confirm availability, final prices and payment details.');
+  };
 
   const openAuth = (mode = 'login') => {
     setAuthMode(mode);
@@ -1034,6 +1082,125 @@ export default function App() {
               <Text style={styles.exploreFigmaFooterText}>Discover, learn and care for the flowers you love.</Text>
             </View>
           </>
+        ) : activeTab === 'Cart' ? (
+          <>
+            <View style={styles.screenIntro}>
+              <Text style={styles.eyebrow}>YOUR LITTLE BASKET</Text>
+              <Text style={styles.pageTitle}>Shopping basket</Text>
+              <Text style={styles.pageSubtitle}>Review your flower selections before sending an order request.</Text>
+            </View>
+            {cartItems.length === 0 ? (
+              <View style={styles.favoriteEmpty}>
+                <Text style={styles.favoriteEmptyIcon}>🧺</Text>
+                <Text style={styles.emptyTitle}>Your basket is waiting</Text>
+                <Text style={styles.emptyText}>Explore the collection and add flowers you love.</Text>
+                <TouchableOpacity style={styles.primaryAction} onPress={() => setActiveTab('Explore')}>
+                  <Text style={styles.primaryActionText}>Explore flowers  →</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <>
+                {cartItems.map((item) => (
+                  <View key={item.id} style={styles.cartItemCard}>
+                    <Image source={{ uri: item.image }} style={styles.cartItemImage} />
+                    <View style={styles.cartItemCopy}>
+                      <Text style={styles.cartItemName}>{item.name}</Text>
+                      <Text style={styles.cartItemSubtitle}>{item.subtitle}</Text>
+                      <Text style={styles.cartPriceNote}>Price confirmed after request</Text>
+                      <View style={styles.quantityRow}>
+                        <TouchableOpacity style={styles.quantityButton} onPress={() => updateCartQuantity(item.id, -1)}><Text style={styles.quantityButtonText}>−</Text></TouchableOpacity>
+                        <Text style={styles.quantityValue}>{item.quantity}</Text>
+                        <TouchableOpacity style={styles.quantityButton} onPress={() => updateCartQuantity(item.id, 1)}><Text style={styles.quantityButtonText}>＋</Text></TouchableOpacity>
+                        <TouchableOpacity onPress={() => updateCartQuantity(item.id, -item.quantity)}><Text style={styles.removeCartText}>Remove</Text></TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+                ))}
+                <View style={styles.cartInfoCard}>
+                  <Text style={styles.cartInfoTitle}>A note about pricing</Text>
+                  <Text style={styles.cartInfoText}>Flower prices can vary by size, season and arrangement. We will confirm availability and the final quote before payment.</Text>
+                </View>
+                <TouchableOpacity style={styles.checkoutButton} onPress={() => setActiveTab('Checkout')}>
+                  <Text style={styles.checkoutButtonText}>Continue to checkout  →</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </>
+        ) : activeTab === 'Checkout' ? (
+          <>
+            <View style={styles.screenIntro}>
+              <Text style={styles.eyebrow}>ALMOST THERE</Text>
+              <Text style={styles.pageTitle}>Delivery details</Text>
+              <Text style={styles.pageSubtitle}>Send your order request. Final pricing and availability will be confirmed with you.</Text>
+            </View>
+            <View style={styles.checkoutSection}>
+              <Text style={styles.checkoutSectionTitle}>Delivery address</Text>
+              <TextInput value={checkoutAddress} onChangeText={setCheckoutAddress} placeholder="House number, street, town" placeholderTextColor="#B9A6B2" style={styles.checkoutInput} multiline />
+              <Text style={styles.checkoutSectionTitle}>Contact number</Text>
+              <TextInput value={checkoutPhone} onChangeText={setCheckoutPhone} placeholder="Your phone number" placeholderTextColor="#B9A6B2" style={styles.checkoutInput} keyboardType="phone-pad" />
+              <Text style={styles.checkoutSectionTitle}>Delivery option</Text>
+              {['Home delivery', 'Arrange collection'].map((option) => (
+                <TouchableOpacity key={option} style={[styles.checkoutOption, deliveryMethod === option && styles.checkoutOptionSelected]} onPress={() => setDeliveryMethod(option)}>
+                  <Text style={styles.checkoutOptionIcon}>{option === 'Home delivery' ? '🚚' : '🌷'}</Text>
+                  <Text style={styles.checkoutOptionText}>{option}</Text>
+                  <Text style={styles.checkoutRadio}>{deliveryMethod === option ? '●' : '○'}</Text>
+                </TouchableOpacity>
+              ))}
+              <Text style={styles.checkoutSectionTitle}>Preferred payment method</Text>
+              {['Cash on delivery', 'Bank transfer'].map((option) => (
+                <TouchableOpacity key={option} style={[styles.checkoutOption, paymentMethod === option && styles.checkoutOptionSelected]} onPress={() => setPaymentMethod(option)}>
+                  <Text style={styles.checkoutOptionIcon}>{option === 'Cash on delivery' ? '💵' : '🏦'}</Text>
+                  <Text style={styles.checkoutOptionText}>{option}</Text>
+                  <Text style={styles.checkoutRadio}>{paymentMethod === option ? '●' : '○'}</Text>
+                </TouchableOpacity>
+              ))}
+              <Text style={styles.checkoutHint}>This is a payment preference only. No payment is collected in the app. Bank details or payment instructions will be shared after order confirmation.</Text>
+              <Text style={styles.checkoutSectionTitle}>Special instructions (optional)</Text>
+              <TextInput value={checkoutNote} onChangeText={setCheckoutNote} placeholder="Preferred colours, occasion, delivery notes..." placeholderTextColor="#B9A6B2" style={[styles.checkoutInput, styles.checkoutNoteInput]} multiline />
+            </View>
+            <View style={styles.cartInfoCard}>
+              <Text style={styles.cartInfoTitle}>Order summary</Text>
+              <Text style={styles.cartInfoText}>{cartItems.reduce((total, item) => total + item.quantity, 0)} flower item(s) · Final price to be confirmed</Text>
+            </View>
+            <TouchableOpacity style={styles.checkoutButton} onPress={submitOrderRequest} disabled={cartItems.length === 0}>
+              <Text style={styles.checkoutButtonText}>Send order request  →</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.backToCartButton} onPress={() => setActiveTab('Cart')}><Text style={styles.backToCartText}>Back to basket</Text></TouchableOpacity>
+          </>
+        ) : activeTab === 'Orders' ? (
+          <>
+            <View style={styles.screenIntro}>
+              <Text style={styles.eyebrow}>FROM OUR GARDEN TO YOU</Text>
+              <Text style={styles.pageTitle}>My orders</Text>
+              <Text style={styles.pageSubtitle}>Follow the progress of your BloomSpace order requests.</Text>
+            </View>
+            {orders.length === 0 ? (
+              <View style={styles.favoriteEmpty}>
+                <Text style={styles.favoriteEmptyIcon}>📦</Text>
+                <Text style={styles.emptyTitle}>No orders yet</Text>
+                <Text style={styles.emptyText}>Your submitted order requests will appear here.</Text>
+                <TouchableOpacity style={styles.primaryAction} onPress={() => setActiveTab('Explore')}><Text style={styles.primaryActionText}>Browse flowers  →</Text></TouchableOpacity>
+              </View>
+            ) : orders.map((order) => (
+              <View key={order.id} style={styles.orderCard}>
+                <View style={styles.orderTopRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.orderNumber}>ORDER REQUEST · {order.id}</Text>
+                    <Text style={styles.orderDate}>{new Date(order.createdAt).toLocaleDateString()}</Text>
+                  </View>
+                  <Text style={styles.orderStatus}>{order.status}</Text>
+                </View>
+                {order.items.map((item) => <View key={item.id} style={styles.orderItemRow}><Text style={styles.orderItemText}>{item.name} × {item.quantity}</Text><Text style={styles.orderItemText}>Quote pending</Text></View>)}
+                <View style={styles.orderDivider} />
+                <Text style={styles.orderStepActive}>●  Request received</Text>
+                <Text style={styles.orderStepPending}>○  Availability and price confirmation</Text>
+                <Text style={styles.orderStepPending}>○  Preparation and delivery</Text>
+                <Text style={styles.orderMeta}>📍 {order.deliveryMethod} · {order.address}</Text>
+                <Text style={styles.orderMeta}>Payment preference: {order.paymentMethod}</Text>
+                <Text style={styles.orderDisclaimer}>Demo tracking: this request is stored on this device. Live order updates require connecting the order system to the BloomSpace backend.</Text>
+              </View>
+            ))}
+          </>
         ) : activeTab === 'Favorites' ? (
           <>
             <View style={styles.screenIntro}>
@@ -1255,6 +1422,12 @@ export default function App() {
                     <Text style={styles.detailNoteText}>Care needs can change with the pot size, soil, season and local weather. Check the soil before watering.</Text>
                   </View>
                 </View>
+                <TouchableOpacity
+                  style={styles.addToCartButton}
+                  onPress={() => { addToCart(selectedFlower); setSelectedFlower(null); }}
+                >
+                  <Text style={styles.addToCartButtonText}>＋  Add to basket</Text>
+                </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.reminderPrimaryButton}
                   onPress={() => openReminderModal(selectedFlower)}
@@ -1568,6 +1741,8 @@ export default function App() {
           { name: 'Explore', icon: '✿' },
           { name: 'Camera', icon: '▣' },
           { name: 'Favorites', icon: '♡' },
+          { name: 'Cart', icon: '🧺' },
+          { name: 'Orders', icon: '▤' },
           { name: 'Profile', icon: '○' },
         ].map((item) => {
           const selected = activeTab === item.name;
@@ -1927,6 +2102,48 @@ const styles = StyleSheet.create({
   settingsIcon: { fontSize: 20, marginRight: 12, width: 25, textAlign: 'center' },
   settingsValue: { color: '#C77F9E', fontSize: 8, fontWeight: '800', letterSpacing: 1 },
   bottomBar: { height: 78, backgroundColor: '#FFFCFE', borderTopWidth: 1, borderTopColor: '#F2E2EA', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingBottom: 5 },
+  cartItemCard: { flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 17, borderWidth: 1, borderColor: '#F1E3EA', padding: 10, marginBottom: 12 },
+  cartItemImage: { width: 92, height: 112, borderRadius: 12, backgroundColor: '#FCE8F0' },
+  cartItemCopy: { flex: 1, paddingLeft: 12, justifyContent: 'center' },
+  cartItemName: { color: '#684B5C', fontSize: 13, fontWeight: '800' },
+  cartItemSubtitle: { color: '#A78E9B', fontSize: 9, marginTop: 4 },
+  cartPriceNote: { color: '#C77F9E', fontSize: 9, fontWeight: '700', marginTop: 7 },
+  quantityRow: { flexDirection: 'row', alignItems: 'center', marginTop: 10 },
+  quantityButton: { width: 27, height: 27, borderRadius: 9, backgroundColor: '#FCE8F0', alignItems: 'center', justifyContent: 'center' },
+  quantityButtonText: { color: '#94677F', fontSize: 17, fontWeight: '700' },
+  quantityValue: { color: '#684B5C', fontSize: 11, fontWeight: '800', marginHorizontal: 11 },
+  removeCartText: { color: '#B97991', fontSize: 9, fontWeight: '700', marginLeft: 14 },
+  cartInfoCard: { backgroundColor: '#FCEEF4', borderRadius: 15, padding: 15, marginTop: 8, marginBottom: 16 },
+  cartInfoTitle: { color: '#754F68', fontSize: 12, fontWeight: '800' },
+  cartInfoText: { color: '#987F90', fontSize: 9, lineHeight: 15, marginTop: 6 },
+  checkoutButton: { backgroundColor: '#754F68', borderRadius: 13, paddingVertical: 15, alignItems: 'center', marginTop: 8, marginBottom: 12 },
+  checkoutButtonText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
+  checkoutSection: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 15, borderWidth: 1, borderColor: '#F1E3EA', marginBottom: 15 },
+  checkoutSectionTitle: { color: '#754F68', fontSize: 11, fontWeight: '800', marginTop: 12, marginBottom: 8 },
+  checkoutInput: { minHeight: 46, borderRadius: 11, borderWidth: 1, borderColor: '#F1E3EA', backgroundColor: '#FFFCFE', paddingHorizontal: 12, paddingVertical: 11, color: '#684B5C', fontSize: 10 },
+  checkoutNoteInput: { minHeight: 78, textAlignVertical: 'top' },
+  checkoutOption: { flexDirection: 'row', alignItems: 'center', padding: 12, borderRadius: 11, borderWidth: 1, borderColor: '#F1E3EA', marginBottom: 8, backgroundColor: '#FFFCFE' },
+  checkoutOptionSelected: { borderColor: '#C77F9E', backgroundColor: '#FCEEF4' },
+  checkoutOptionIcon: { fontSize: 18, marginRight: 10 },
+  checkoutOptionText: { color: '#684B5C', fontSize: 10, fontWeight: '700', flex: 1 },
+  checkoutRadio: { color: '#C77F9E', fontSize: 14 },
+  checkoutHint: { color: '#A78E9B', fontSize: 8, lineHeight: 13, marginTop: 3, marginBottom: 5 },
+  backToCartButton: { alignItems: 'center', paddingVertical: 10, marginBottom: 15 },
+  backToCartText: { color: '#9B8292', fontSize: 10, fontWeight: '700' },
+  orderCard: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 15, borderWidth: 1, borderColor: '#F1E3EA', marginBottom: 14 },
+  orderTopRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
+  orderNumber: { color: '#754F68', fontSize: 9, fontWeight: '800', letterSpacing: 0.6 },
+  orderDate: { color: '#A78E9B', fontSize: 8, marginTop: 4 },
+  orderStatus: { color: '#94677F', fontSize: 8, fontWeight: '800', backgroundColor: '#FCEEF4', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6 },
+  orderItemRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 7, borderTopWidth: 1, borderTopColor: '#F7EDF2' },
+  orderItemText: { color: '#806579', fontSize: 9, flexShrink: 1 },
+  orderDivider: { height: 1, backgroundColor: '#F1E3EA', marginVertical: 10 },
+  orderStepActive: { color: '#94677F', fontSize: 10, fontWeight: '800', marginBottom: 8 },
+  orderStepPending: { color: '#B9A6B2', fontSize: 9, marginBottom: 8 },
+  orderMeta: { color: '#987F90', fontSize: 8, lineHeight: 13, marginTop: 5 },
+  orderDisclaimer: { color: '#B19AA8', fontSize: 8, lineHeight: 13, marginTop: 10, fontStyle: 'italic' },
+  addToCartButton: { backgroundColor: '#754F68', borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 16, marginBottom: 9 },
+  addToCartButtonText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
   navItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   navIcon: { color: '#8B958F', fontSize: 22, height: 25 },
   navIconSelected: { color: '#754F68' },
