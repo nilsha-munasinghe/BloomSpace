@@ -139,41 +139,88 @@ const categories = [
 ];
 
 
-const HomeFlowerMotion = () => {
-  const floatOne = React.useRef(new Animated.Value(0)).current;
-  const floatTwo = React.useRef(new Animated.Value(0)).current;
-  const floatThree = React.useRef(new Animated.Value(0)).current;
+const AllPagesFlowerMotion = () => {
+  const floatValues = React.useRef(
+    Array.from({ length: 7 }, () => new Animated.Value(0))
+  ).current;
 
   useEffect(() => {
-    const makeFloat = (value, duration, delay = 0) => Animated.loop(
-      Animated.sequence([
-        Animated.delay(delay),
-        Animated.timing(value, { toValue: 1, duration, useNativeDriver: true }),
-        Animated.timing(value, { toValue: 0, duration, useNativeDriver: true }),
-      ])
+    const animations = floatValues.map((value, index) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.delay(index * 350),
+          Animated.timing(value, {
+            toValue: 1,
+            duration: 4200 + index * 260,
+            useNativeDriver: true,
+          }),
+          Animated.timing(value, {
+            toValue: 0,
+            duration: 4200 + index * 260,
+            useNativeDriver: true,
+          }),
+        ])
+      )
     );
-    const animations = [
-      makeFloat(floatOne, 5200),
-      makeFloat(floatTwo, 6400, 700),
-      makeFloat(floatThree, 5700, 1300),
-    ];
     animations.forEach((animation) => animation.start());
     return () => animations.forEach((animation) => animation.stop());
-  }, [floatOne, floatTwo, floatThree]);
+  }, [floatValues]);
 
-  const driftingStyle = (value, distance, rotation) => ({
-    opacity: value.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.10, 0.25, 0.10] }),
-    transform: [
-      { translateY: value.interpolate({ inputRange: [0, 1], outputRange: [0, -distance] }) },
-      { rotate: value.interpolate({ inputRange: [0, 1], outputRange: ['-' + rotation + 'deg', rotation + 'deg'] }) },
-    ],
-  });
+  const flowerImages = [
+    flowers[0].image,
+    flowers[1].image,
+    flowers[3].image,
+    flowers[4].image,
+    flowers[5].image,
+    flowers[6].image,
+    flowers[7].image,
+  ];
+  const flowerPositions = [
+    styles.globalFlowerOne,
+    styles.globalFlowerTwo,
+    styles.globalFlowerThree,
+    styles.globalFlowerFour,
+    styles.globalFlowerFive,
+    styles.globalFlowerSix,
+    styles.globalFlowerSeven,
+  ];
 
   return (
-    <View pointerEvents="none" style={styles.homeFlowerLayer}>
-      <Animated.Image source={{ uri: flowers[0].image }} resizeMode="cover" style={[styles.homeFloatingFlower, styles.homeFlowerOne, driftingStyle(floatOne, 28, 12)]} />
-      <Animated.Image source={{ uri: flowers[3].image }} resizeMode="cover" style={[styles.homeFloatingFlower, styles.homeFlowerTwo, driftingStyle(floatTwo, 34, 15)]} />
-      <Animated.Image source={{ uri: flowers[5].image }} resizeMode="cover" style={[styles.homeFloatingFlower, styles.homeFlowerThree, driftingStyle(floatThree, 24, 10)]} />
+    <View pointerEvents="none" style={styles.globalFlowerLayer}>
+      {flowerImages.map((uri, index) => {
+        const motion = floatValues[index];
+        return (
+          <Animated.Image
+            key={index}
+            source={{ uri }}
+            resizeMode="cover"
+            style={[
+              styles.globalFloatingFlower,
+              flowerPositions[index],
+              {
+                opacity: motion.interpolate({
+                  inputRange: [0, 0.5, 1],
+                  outputRange: [0.08, 0.2, 0.08],
+                }),
+                transform: [
+                  {
+                    translateY: motion.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [0, index % 2 === 0 ? -20 : 20],
+                    }),
+                  },
+                  {
+                    rotate: motion.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: ['-8deg', '8deg'],
+                    }),
+                  },
+                ],
+              },
+            ]}
+          />
+        );
+      })}
     </View>
   );
 };
@@ -731,7 +778,8 @@ export default function App() {
   return (
     <View style={styles.screen}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFF8FB" />
-      <ScrollView
+      <AllPagesFlowerMotion />
+      <ScrollView style={styles.pageScroll}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
@@ -1545,7 +1593,24 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#FFF8FB' },
+  screen: { flex: 1, backgroundColor: '#FFF8FB', position: 'relative' },
+  pageScroll: { zIndex: 1 },
+  globalFlowerLayer: { ...StyleSheet.absoluteFillObject, zIndex: 0, overflow: 'hidden' },
+  globalFloatingFlower: {
+    position: 'absolute',
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.85)',
+  },
+  globalFlowerOne: { top: 72, right: 8 },
+  globalFlowerTwo: { top: 205, left: -22, width: 62, height: 62, borderRadius: 31 },
+  globalFlowerThree: { top: 355, right: -18, width: 58, height: 58, borderRadius: 29 },
+  globalFlowerFour: { top: 505, left: 12, width: 46, height: 46, borderRadius: 23 },
+  globalFlowerFive: { top: 650, right: 15, width: 52, height: 52, borderRadius: 26 },
+  globalFlowerSix: { top: 790, left: -20, width: 60, height: 60, borderRadius: 30 },
+  globalFlowerSeven: { top: 930, right: -18, width: 48, height: 48, borderRadius: 24 },
   authSignedInCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FCEAF1', borderRadius: 17, padding: 14, marginBottom: 18 },
   authSignedInBadge: { color: '#94677F', fontSize: 7, fontWeight: '800', letterSpacing: 0.7 },
   authEntryCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FCE8F0', borderRadius: 17, padding: 14, marginBottom: 18 },
