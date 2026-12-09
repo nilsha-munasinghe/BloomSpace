@@ -904,6 +904,35 @@ export default function App() {
               ))}
             </ScrollView>
 
+            <View style={styles.homeServicesSection}>
+              <View style={styles.figmaSectionHeading}>
+                <View>
+                  <Text style={styles.figmaSectionTitle}>Flowers for every moment</Text>
+                  <Text style={styles.figmaSectionSub}>Thoughtful designs, made with love</Text>
+                </View>
+              </View>
+              <View style={styles.homeServicesGrid}>
+                {[
+                  ['💐', 'Bouquets', 'Birthdays & surprises', '#FBE8EF'],
+                  ['🎓', 'Graduation', 'Celebrate new beginnings', '#F2EAF8'],
+                  ['💍', 'Wedding decor', 'Make the day magical', '#EAF1E8'],
+                  ['🏨', 'Hotel & events', 'Beautiful floral styling', '#F9F0E2'],
+                ].map(([icon, title, subtitle, color]) => (
+                  <TouchableOpacity
+                    key={title}
+                    activeOpacity={0.88}
+                    style={[styles.homeServiceCard, { backgroundColor: color }]}
+                    onPress={() => { setSearch(''); setSelectedCategory('All'); setActiveTab('Explore'); }}
+                  >
+                    <Text style={styles.homeServiceIcon}>{icon}</Text>
+                    <Text style={styles.homeServiceTitle}>{title}</Text>
+                    <Text style={styles.homeServiceSubtitle}>{subtitle}</Text>
+                    <Text style={styles.homeServiceLink}>Explore  ›</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
             <View style={styles.figmaCareCard}>
               <View style={styles.figmaWeatherIcon}><Text style={styles.figmaWeatherEmoji}>☀</Text></View>
               <View style={styles.figmaCareCopy}>
@@ -2188,6 +2217,13 @@ const styles = StyleSheet.create({
   figmaCategorySymbol: { color: '#754F68', fontSize: 25, height: 48, fontFamily: 'serif' },
   figmaCategoryName: { color: '#754F68', fontSize: 13, fontWeight: '600', fontFamily: 'serif' },
   figmaCategorySubtitle: { color: '#9B8292', fontSize: 8, marginTop: 4 },
+  homeServicesSection: { marginBottom: 24 },
+  homeServicesGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  homeServiceCard: { width: '48.5%', minHeight: 142, borderRadius: 17, padding: 13, marginBottom: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)' },
+  homeServiceIcon: { fontSize: 25, marginBottom: 9 },
+  homeServiceTitle: { color: '#754F68', fontSize: 13, fontWeight: '700', fontFamily: 'serif' },
+  homeServiceSubtitle: { color: '#9B8292', fontSize: 8, lineHeight: 13, marginTop: 4 },
+  homeServiceLink: { color: '#94677F', fontSize: 8, fontWeight: '800', marginTop: 9 },
   figmaCareCard: { backgroundColor: '#F7EAF1', borderColor: '#EEDDE8', borderWidth: 1, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'flex-start', gap: 11, marginBottom: 30 },
   figmaWeatherIcon: { width: 42, height: 42, borderRadius: 22, backgroundColor: '#FFF9E8', alignItems: 'center', justifyContent: 'center' },
   figmaWeatherEmoji: { color: '#C49C50', fontSize: 25 },
