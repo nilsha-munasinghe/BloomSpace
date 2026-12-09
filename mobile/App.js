@@ -785,7 +785,6 @@ export default function App() {
       >
         {activeTab === 'Home' ? (
           <View style={styles.homeScene}>
-            <HomeFlowerMotion />
             <View style={styles.figmaHomeHeader}>
               <View style={styles.figmaBrandRow}>
                 <View style={styles.figmaBrandMark}><Text style={styles.figmaBrandLetter}>B</Text></View>
