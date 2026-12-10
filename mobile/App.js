@@ -1881,7 +1881,7 @@ export default function App() {
         </ImageBackground>
       </Modal>
 
-      <View style={styles.bottomBar}>      <View style={styles.bottomBar}>
+      <View style={styles.bottomBar}>
         {[
           { name: 'Home', icon: '⌂' },
           { name: 'Explore', icon: '✿' },
