@@ -234,6 +234,7 @@ export default function App() {
   const [historyLoaded, setHistoryLoaded] = useState(false);
   const [activeTab, setActiveTab] = useState('Home');
   const [selectedFlower, setSelectedFlower] = useState(null);
+  const [detailQuantity, setDetailQuantity] = useState(1);
   const [identifyModalVisible, setIdentifyModalVisible] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
   const [identifyLoading, setIdentifyLoading] = useState(false);
@@ -293,15 +294,13 @@ export default function App() {
 
   const openIdentify = () => setIdentifyModalVisible(true);
 
-  const addToCart = (flower) => {
+  const openFlowerDetails = (flower) => { setSelectedFlower(flower); setDetailQuantity(1); };
+
+  const addToCart = (flower, quantity = 1) => {
     setCartItems((current) => {
       const existing = current.find((item) => item.id === flower.id);
-      if (existing) {
-        return current.map((item) => item.id === flower.id
-          ? { ...item, quantity: item.quantity + 1 }
-          : item);
-      }
-      return [...current, { ...flower, quantity: 1 }];
+      if (existing) return current.map((item) => item.id === flower.id ? { ...item, quantity: item.quantity + quantity } : item);
+      return [...current, { ...flower, quantity }];
     });
     Alert.alert('Added to your basket 🌸', flower.name + ' has been added. Final pricing will be confirmed by BloomSpace.');
   };
@@ -968,13 +967,13 @@ export default function App() {
                     const isFavorite = favorites.includes(flower.id);
                     return (
                       <View key={flower.id} style={styles.homeNewFlowerCard}>
-                        <TouchableOpacity activeOpacity={0.9} style={styles.homeNewFlowerImageWrap} onPress={() => setSelectedFlower(flower)}>
+                        <TouchableOpacity activeOpacity={0.9} style={styles.homeNewFlowerImageWrap} onPress={() => openFlowerDetails(flower)}>
                           <Image source={{ uri: flower.image }} style={styles.homeNewFlowerImage}/>
                           <TouchableOpacity style={[styles.homeNewFavoriteButton, isFavorite && styles.homeNewFavoriteActive]} onPress={() => toggleFavorite(flower.id)}>
                             <Text style={styles.homeNewFavoriteText}>{isFavorite ? '♥' : '♡'}</Text>
                           </TouchableOpacity>
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.homeNewFlowerCopy} onPress={() => setSelectedFlower(flower)}>
+                        <TouchableOpacity style={styles.homeNewFlowerCopy} onPress={() => openFlowerDetails(flower)}>
                           <Text style={styles.homeNewFlowerName}>{flower.name}</Text>
                           <Text style={styles.homeNewFlowerSubtitle}>{flower.subtitle}</Text>
                           <Text style={styles.homeNewFlowerLink}>View flower  ›</Text>
@@ -1120,7 +1119,7 @@ export default function App() {
                       <TouchableOpacity
                         activeOpacity={0.9}
                         style={styles.exploreFigmaImageWrap}
-                        onPress={() => setSelectedFlower(flower)}
+                        onPress={() => openFlowerDetails(flower)}
                       >
                         <Image source={{ uri: flower.image }} style={styles.exploreFigmaImage} />
                         <TouchableOpacity
@@ -1132,7 +1131,7 @@ export default function App() {
                           </Text>
                         </TouchableOpacity>
                       </TouchableOpacity>
-                      <TouchableOpacity onPress={() => setSelectedFlower(flower)} style={styles.exploreFigmaCardCopy}>
+                      <TouchableOpacity onPress={() => openFlowerDetails(flower)} style={styles.exploreFigmaCardCopy}>
                         <Text style={styles.exploreFigmaCardKicker}>{flower.category.toUpperCase()} FLOWER</Text>
                         <Text style={styles.exploreFigmaFlowerName}>{flower.name}</Text>
                         <Text style={styles.exploreFigmaFlowerSubtitle}>{flower.subtitle}</Text>
@@ -1291,7 +1290,7 @@ export default function App() {
               <View style={styles.favoriteEmpty}><Text style={styles.favoriteEmptyIcon}>💗</Text><Text style={styles.emptyTitle}>Your garden is waiting</Text><Text style={styles.emptyText}>Tap the heart on a flower to save it here.</Text><TouchableOpacity style={styles.primaryAction} onPress={() => setActiveTab('Explore')}><Text style={styles.primaryActionText}>Explore flowers  →</Text></TouchableOpacity></View>
             ) : (
               <View style={styles.flowerGrid}>
-                {visibleFlowers.map((flower) => <TouchableOpacity key={flower.id} activeOpacity={0.9} style={styles.flowerCard} onPress={() => setSelectedFlower(flower)}>
+                {visibleFlowers.map((flower) => <TouchableOpacity key={flower.id} activeOpacity={0.9} style={styles.flowerCard} onPress={() => openFlowerDetails(flower)}>
                   <View style={styles.flowerPhotoWrap}><Image source={{ uri: flower.image }} style={styles.flowerPhoto} /><TouchableOpacity style={styles.heartButton} onPress={() => toggleFavorite(flower.id)}><Text style={[styles.heart, styles.heartActive]}>♥</Text></TouchableOpacity></View>
                   <Text style={styles.flowerName}>{flower.name}</Text><Text style={styles.flowerSubtitle}>{flower.subtitle}</Text>
                 </TouchableOpacity>)}
@@ -1422,104 +1421,53 @@ export default function App() {
 
 
 
-      <Modal
-        visible={selectedFlower !== null}
-        animationType="slide"
-        transparent
-        onRequestClose={() => setSelectedFlower(null)}
-      >
+      <Modal visible={selectedFlower !== null} animationType="slide" transparent onRequestClose={() => setSelectedFlower(null)}>
         <View style={styles.modalBackdrop}>
-          <View style={styles.detailSheet}>
+          <View style={[styles.detailSheet, { backgroundColor: '#FFF0E9', overflow: 'hidden' }]}>
             <View style={styles.detailHandle} />
-            {selectedFlower && (
-              <ScrollView showsVerticalScrollIndicator={false}>
-                <Image source={{ uri: selectedFlower.image }} style={styles.detailImage} />
-                <View style={styles.detailCategoryPill}>
-                  <Text style={styles.detailCategoryText}>{selectedFlower.category.toUpperCase()} FLOWER</Text>
-                </View>
-                <View style={styles.detailTitleRow}>
-                  <View style={styles.detailTitleCopy}>
-                    <Text style={styles.detailName}>{selectedFlower.name}</Text>
-                    <Text style={styles.detailScientific}>{selectedFlower.scientificName}</Text>
-                  </View>
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    accessibilityLabel={favorites.includes(selectedFlower.id) ? 'Remove from favorites' : 'Add to favorites'}
-                    style={styles.detailHeart}
-                    onPress={() => toggleFavorite(selectedFlower.id)}
-                  >
-                    <Text style={styles.detailHeartText}>
-                      {favorites.includes(selectedFlower.id) ? '♥' : '♡'}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-                <Text style={styles.detailDescription}>{selectedFlower.description}</Text>
-                <View style={styles.detailQuickFacts}>
-                  <View style={styles.detailFactCard}>
-                    <Text style={styles.detailFactIcon}>☀️</Text>
-                    <Text style={styles.detailFactLabel}>LIGHT</Text>
-                    <Text style={styles.detailFactValue}>{selectedFlower.sunlight.toLowerCase().includes('indirect') ? 'Indirect' : 'Sunlight'}</Text>
-                  </View>
-                  <View style={styles.detailFactCard}>
-                    <Text style={styles.detailFactIcon}>💧</Text>
-                    <Text style={styles.detailFactLabel}>WATER</Text>
-                    <Text style={styles.detailFactValue}>As needed</Text>
-                  </View>
-                  <View style={styles.detailFactCard}>
-                    <Text style={styles.detailFactIcon}>🌿</Text>
-                    <Text style={styles.detailFactLabel}>TYPE</Text>
-                    <Text style={styles.detailFactValue}>{selectedFlower.category}</Text>
-                  </View>
-                </View>
-                <Text style={styles.detailSectionTitle}>Care guide</Text>
-                <View style={styles.careRow}>
-                  <Text style={styles.careIcon}>☀️</Text>
-                  <View style={styles.careCopy}>
-                    <Text style={styles.careLabel}>SUNLIGHT</Text>
-                    <Text style={styles.careText}>{selectedFlower.sunlight}</Text>
-                  </View>
-                </View>
-                <View style={styles.careRow}>
-                  <Text style={styles.careIcon}>💧</Text>
-                  <View style={styles.careCopy}>
-                    <Text style={styles.careLabel}>WATERING</Text>
-                    <Text style={styles.careText}>{selectedFlower.watering}</Text>
-                  </View>
-                </View>
-                <View style={styles.careRow}>
-                  <Text style={styles.careIcon}>🌱</Text>
-                  <View style={styles.careCopy}>
-                    <Text style={styles.careLabel}>CARE TIP</Text>
-                    <Text style={styles.careText}>{selectedFlower.care}</Text>
-                  </View>
-                </View>
-                <View style={styles.detailNoteCard}>
-                  <Text style={styles.detailNoteIcon}>🪴</Text>
-                  <View style={styles.detailNoteCopy}>
-                    <Text style={styles.detailNoteTitle}>A little reminder</Text>
-                    <Text style={styles.detailNoteText}>Care needs can change with the pot size, soil, season and local weather. Check the soil before watering.</Text>
-                  </View>
-                </View>
-                <TouchableOpacity
-                  style={styles.addToCartButton}
-                  onPress={() => { addToCart(selectedFlower); setSelectedFlower(null); }}
-                >
-                  <Text style={styles.addToCartButtonText}>＋  Add to basket</Text>
+            {selectedFlower && <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 28 }}>
+              <View pointerEvents="none" style={{ position: 'absolute', top: 95, left: 0, zIndex: 5, opacity: 0.6 }}>
+                <Text style={{ color: '#83A58D', fontSize: 25 }}>🌿</Text><Text style={{ color: '#D99A9A', fontSize: 22 }}>✿</Text><Text style={{ color: '#83A58D', fontSize: 24 }}>🍃</Text>
+              </View>
+              <View pointerEvents="none" style={{ position: 'absolute', top: 260, right: 0, zIndex: 5, opacity: 0.6 }}>
+                <Text style={{ color: '#D99A9A', fontSize: 23 }}>🌸</Text><Text style={{ color: '#83A58D', fontSize: 24 }}>🌿</Text><Text style={{ color: '#D99A9A', fontSize: 21 }}>✧</Text>
+              </View>
+              <View style={{ height: 50, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#FFFAF7', borderBottomWidth: 1, borderBottomColor: '#F0DCD5' }}>
+                <TouchableOpacity onPress={() => setSelectedFlower(null)}><Text style={{ color: '#A66F78', fontSize: 12 }}>‹  Explore</Text></TouchableOpacity>
+                <Text style={{ color: '#714F57', fontSize: 15, fontWeight: '700' }}>Flower Details</Text>
+                <View style={{ width: 55 }} />
+              </View>
+              <View style={{ height: 260, position: 'relative', backgroundColor: '#F3DCD5' }}>
+                <Image source={{ uri: selectedFlower.image }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+                <TouchableOpacity style={[styles.detailHeart, { position: 'absolute', top: 14, right: 15 }]} onPress={() => toggleFavorite(selectedFlower.id)}>
+                  <Text style={styles.detailHeartText}>{favorites.includes(selectedFlower.id) ? '♥' : '♡'}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.reminderPrimaryButton}
-                  onPress={() => openReminderModal(selectedFlower)}
-                >
-                  <Text style={styles.reminderPrimaryButtonText}>＋  Set care reminder</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.closeDetailButton}
-                  onPress={() => setSelectedFlower(null)}
-                >
-                  <Text style={styles.closeDetailText}>Back to BloomSpace</Text>
-                </TouchableOpacity>
-              </ScrollView>
-            )}
+              </View>
+              <View style={{ paddingHorizontal: 21, paddingTop: 20, paddingBottom: 12, backgroundColor: '#FFFAF7' }}>
+                <Text style={{ color: '#B17F82', fontSize: 9, fontWeight: '800', letterSpacing: 1.4 }}>{selectedFlower.category.toUpperCase()} FLOWER</Text>
+                <Text style={{ color: '#714F57', fontSize: 27, fontWeight: '700', marginTop: 5 }}>{selectedFlower.name}</Text>
+                <Text style={{ color: '#A18483', fontSize: 12, fontStyle: 'italic', marginTop: 3 }}>{selectedFlower.scientificName}</Text>
+                <Text style={{ color: '#A66F78', fontSize: 12, fontWeight: '700', marginTop: 13 }}>Price confirmed after order request</Text>
+                <Text style={{ color: '#927879', fontSize: 12, lineHeight: 19, marginTop: 12 }}>{selectedFlower.description}</Text>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#EEDBD3', paddingVertical: 15, marginTop: 18 }}>
+                  {[['☀️','LIGHT',selectedFlower.sunlight.toLowerCase().includes('indirect') ? 'Indirect light' : 'Sunlight'],['💧','WATER','As needed'],['🌿','TYPE',selectedFlower.category]].map(([icon,label,value]) => <View key={label} style={{ flex: 1, alignItems: 'center', paddingHorizontal: 3 }}><Text style={{ fontSize: 20 }}>{icon}</Text><Text style={{ color: '#B17F82', fontSize: 8, fontWeight: '800', marginTop: 5 }}>{label}</Text><Text style={{ color: '#76565B', fontSize: 10, textAlign: 'center', marginTop: 4 }}>{value}</Text></View>)}
+                </View>
+                <Text style={{ color: '#714F57', fontSize: 19, fontWeight: '700', marginTop: 21, marginBottom: 9 }}>Flower care</Text>
+                {[['☀️','SUNLIGHT',selectedFlower.sunlight],['💧','WATERING',selectedFlower.watering],['🌱','CARE TIP',selectedFlower.care]].map(([icon,label,value]) => <View key={label} style={{ flexDirection: 'row', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F1E3DC' }}><Text style={{ width: 34, fontSize: 19 }}>{icon}</Text><View style={{ flex: 1 }}><Text style={{ color: '#B17F82', fontSize: 8, fontWeight: '800', letterSpacing: 1 }}>{label}</Text><Text style={{ color: '#927879', fontSize: 11, lineHeight: 17, marginTop: 4 }}>{value}</Text></View></View>)}
+                <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#F8E5DF', borderRadius: 12, padding: 13, marginTop: 16 }}><Text style={{ color: '#B77B82', fontSize: 18, marginRight: 9 }}>✧</Text><Text style={{ color: '#91666B', fontSize: 11, flex: 1 }}>Picked fresh and wrapped with care.</Text></View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 19, marginBottom: 15 }}>
+                  <Text style={{ color: '#76565B', fontSize: 13, fontWeight: '700' }}>Quantity</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 17 }}>
+                    <TouchableOpacity style={styles.quantityButton} onPress={() => setDetailQuantity(v => Math.max(1, v - 1))}><Text style={styles.quantityButtonText}>−</Text></TouchableOpacity>
+                    <Text style={{ color: '#76565B', fontSize: 14, fontWeight: '700' }}>{detailQuantity}</Text>
+                    <TouchableOpacity style={styles.quantityButton} onPress={() => setDetailQuantity(v => Math.min(99, v + 1))}><Text style={styles.quantityButtonText}>＋</Text></TouchableOpacity>
+                  </View>
+                </View>
+                <TouchableOpacity style={[styles.addToCartButton, { backgroundColor: '#875D64' }]} onPress={() => { addToCart(selectedFlower, detailQuantity); setSelectedFlower(null); }}><Text style={styles.addToCartButtonText}>Add to basket  ·  {detailQuantity}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.reminderPrimaryButton, { backgroundColor: '#F7E3DE' }]} onPress={() => openReminderModal(selectedFlower)}><Text style={[styles.reminderPrimaryButtonText, { color: '#95656B' }]}>＋  Set care reminder</Text></TouchableOpacity>
+                <Text style={{ color: '#B17F82', fontSize: 8, fontWeight: '800', letterSpacing: 1.2, textAlign: 'center', marginTop: 20 }}>BLOOMSPACE  •  LET LIFE BLOOM ✿</Text>
+              </View>
+            </ScrollView>}
           </View>
         </View>
       </Modal>
