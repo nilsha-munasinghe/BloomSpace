@@ -1736,35 +1736,152 @@ export default function App() {
         </View>
       </Modal>
 
-      <Modal visible={authVisible} animationType="slide" transparent onRequestClose={() => setAuthVisible(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={styles.authSheet}>
-            <View style={styles.detailHandle} />
-            <View style={styles.authTopRow}>
-              <View style={styles.authLogo}><Text style={styles.authLogoText}>✿</Text></View>
-              <TouchableOpacity style={styles.modalCloseButton} onPress={() => setAuthVisible(false)}><Text style={styles.modalCloseText}>✕</Text></TouchableOpacity>
+      <Modal
+        visible={authVisible}
+        animationType="fade"
+        transparent={false}
+        statusBarTranslucent
+        onRequestClose={() => setAuthVisible(false)}
+      >
+        <ImageBackground
+          source={{ uri: 'https://images.unsplash.com/photo-1762146954502-67ab406a2b52?auto=format&fit=crop&w=1200&q=85' }}
+          resizeMode="cover"
+          style={styles.authScreen}
+        >
+          <View style={styles.authBackdropTint} />
+          <ScrollView
+            contentContainerStyle={styles.authScrollContent}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.authDecorTop}>
+              <Text style={styles.authDecorFlower}>✿</Text>
+              <Text style={styles.authDecorPetal}>✧</Text>
             </View>
-            <Text style={styles.authEyebrow}>WELCOME TO YOUR LITTLE GARDEN</Text>
-            <Text style={styles.authTitle}>{authMode === 'login' ? 'Welcome back' : 'Create your account'}</Text>
-            <Text style={styles.authSubtitle}>{authMode === 'login' ? 'Sign in and continue growing with BloomSpace.' : 'Join BloomSpace and keep your favourite blooms close.'}</Text>
-            <View style={styles.authModeSwitch}>
-              <TouchableOpacity style={[styles.authModeButton, authMode === 'login' && styles.authModeButtonActive]} onPress={() => { setAuthMode('login'); setAuthError(''); }}><Text style={[styles.authModeText, authMode === 'login' && styles.authModeTextActive]}>Log in</Text></TouchableOpacity>
-              <TouchableOpacity style={[styles.authModeButton, authMode === 'signup' && styles.authModeButtonActive]} onPress={() => { setAuthMode('signup'); setAuthError(''); }}><Text style={[styles.authModeText, authMode === 'signup' && styles.authModeTextActive]}>Sign up</Text></TouchableOpacity>
+            <View style={styles.authCard}>
+              <View style={styles.authTopRow}>
+                <View style={styles.authBrandLockup}>
+                  <View style={styles.authLogo}><Text style={styles.authLogoText}>✿</Text></View>
+                  <View>
+                    <Text style={styles.authBrandName}>BloomSpace</Text>
+                    <Text style={styles.authBrandCaption}>BOTANICAL ATELIER</Text>
+                  </View>
+                </View>
+                <TouchableOpacity
+                  style={styles.authCloseButton}
+                  onPress={() => setAuthVisible(false)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close sign in"
+                >
+                  <Text style={styles.authCloseText}>×</Text>
+                </TouchableOpacity>
+              </View>
+
+              <Text style={styles.authEyebrow}>WELCOME TO YOUR LITTLE GARDEN</Text>
+              <Text style={styles.authTitle}>{authMode === 'login' ? 'Welcome back' : 'Create your account'}</Text>
+              <Text style={styles.authSubtitle}>
+                {authMode === 'login'
+                  ? 'Sign in and continue growing with BloomSpace.'
+                  : 'Join BloomSpace and keep your favourite blooms close.'}
+              </Text>
+
+              <View style={styles.authModeSwitch}>
+                <TouchableOpacity
+                  style={[styles.authModeButton, authMode === 'login' && styles.authModeButtonActive]}
+                  onPress={() => { setAuthMode('login'); setAuthError(''); }}
+                >
+                  <Text style={[styles.authModeText, authMode === 'login' && styles.authModeTextActive]}>Log in</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.authModeButton, authMode === 'signup' && styles.authModeButtonActive]}
+                  onPress={() => { setAuthMode('signup'); setAuthError(''); }}
+                >
+                  <Text style={[styles.authModeText, authMode === 'signup' && styles.authModeTextActive]}>Sign up</Text>
+                </TouchableOpacity>
+              </View>
+
+              {authMode === 'signup' ? (
+                <>
+                  <Text style={styles.authFieldLabel}>YOUR NAME</Text>
+                  <TextInput
+                    value={authName}
+                    onChangeText={setAuthName}
+                    placeholder="Enter your name"
+                    placeholderTextColor="#A98C99"
+                    style={styles.authInput}
+                    autoCapitalize="words"
+                    returnKeyType="next"
+                  />
+                </>
+              ) : null}
+
+              <Text style={styles.authFieldLabel}>EMAIL ADDRESS</Text>
+              <TextInput
+                value={authEmail}
+                onChangeText={setAuthEmail}
+                placeholder="you@example.com"
+                placeholderTextColor="#A98C99"
+                style={styles.authInput}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                returnKeyType="next"
+              />
+
+              <Text style={styles.authFieldLabel}>PASSWORD</Text>
+              <View style={styles.authPasswordWrap}>
+                <TextInput
+                  value={authPassword}
+                  onChangeText={setAuthPassword}
+                  placeholder="At least 8 characters"
+                  placeholderTextColor="#A98C99"
+                  style={styles.authPasswordInput}
+                  secureTextEntry={!authPasswordVisible}
+                  autoCapitalize="none"
+                  returnKeyType="done"
+                />
+                <TouchableOpacity onPress={() => setAuthPasswordVisible((value) => !value)}>
+                  <Text style={styles.authShowPassword}>{authPasswordVisible ? 'HIDE' : 'SHOW'}</Text>
+                </TouchableOpacity>
+              </View>
+
+              {authError ? (
+                <View style={styles.authErrorBox}>
+                  <Text style={styles.authErrorText}>{authError}</Text>
+                </View>
+              ) : null}
+
+              <TouchableOpacity
+                style={[styles.authSubmitButton, authLoading && styles.authSubmitButtonDisabled]}
+                onPress={submitAuthForm}
+                disabled={authLoading}
+                accessibilityRole="button"
+              >
+                <Text style={styles.authSubmitText}>
+                  {authLoading ? 'Please wait...' : authMode === 'login' ? 'Sign in to BloomSpace' : 'Create my account'}  →
+                </Text>
+              </TouchableOpacity>
+
+              <Text style={styles.authSwitchPrompt}>
+                {authMode === 'login' ? 'New to BloomSpace? ' : 'Already have an account? '}
+                <Text
+                  style={styles.authSwitchLink}
+                  onPress={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setAuthError(''); }}
+                >
+                  {authMode === 'login' ? 'Create an account' : 'Log in'}
+                </Text>
+              </Text>
+              <View style={styles.authSecurityNote}>
+                <Text style={styles.authSecurityIcon}>♡</Text>
+                <Text style={styles.authFootnote}>Secure account access powered by Neon Auth.</Text>
+              </View>
             </View>
-            {authMode === 'signup' ? <><Text style={styles.authFieldLabel}>YOUR NAME</Text><TextInput value={authName} onChangeText={setAuthName} placeholder="Enter your name" placeholderTextColor="#B9A6B2" style={styles.authInput} autoCapitalize="words" /></> : null}
-            <Text style={styles.authFieldLabel}>EMAIL ADDRESS</Text>
-            <TextInput value={authEmail} onChangeText={setAuthEmail} placeholder="you@example.com" placeholderTextColor="#B9A6B2" style={styles.authInput} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
-            <Text style={styles.authFieldLabel}>PASSWORD</Text>
-            <View style={styles.authPasswordWrap}><TextInput value={authPassword} onChangeText={setAuthPassword} placeholder="At least 8 characters" placeholderTextColor="#B9A6B2" style={styles.authPasswordInput} secureTextEntry={!authPasswordVisible} autoCapitalize="none" /><TouchableOpacity onPress={() => setAuthPasswordVisible((value) => !value)}><Text style={styles.authShowPassword}>{authPasswordVisible ? 'HIDE' : 'SHOW'}</Text></TouchableOpacity></View>
-            {authError ? <View style={styles.authErrorBox}><Text style={styles.authErrorText}>{authError}</Text></View> : null}
-            <TouchableOpacity style={[styles.authSubmitButton, authLoading && styles.authSubmitButtonDisabled]} onPress={submitAuthForm} disabled={authLoading}><Text style={styles.authSubmitText}>{authLoading ? 'Please wait...' : authMode === 'login' ? 'Log in to BloomSpace' : 'Create my account'}  →</Text></TouchableOpacity>
-            <Text style={styles.authSwitchPrompt}>{authMode === 'login' ? 'New to BloomSpace?' : 'Already have an account?'} <Text style={styles.authSwitchLink} onPress={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setAuthError(''); }}>{authMode === 'login' ? 'Create an account' : 'Log in'}</Text></Text>
-            <Text style={styles.authFootnote}>Secure account access powered by Neon Auth.</Text>
-          </View>
-        </View>
+            <Text style={styles.authBottomCaption}>LET YOUR LITTLE GARDEN GROW</Text>
+          </ScrollView>
+        </ImageBackground>
       </Modal>
 
-      <View style={styles.bottomBar}>
+      <View style={styles.bottomBar}>      <View style={styles.bottomBar}>
         {[
           { name: 'Home', icon: '⌂' },
           { name: 'Explore', icon: '✿' },
@@ -1822,31 +1939,45 @@ const styles = StyleSheet.create({
   authEntryCopy: { flex: 1 },
   authEntryTitle: { color: '#704D61', fontSize: 11, fontWeight: '800' },
   authEntrySubtitle: { color: '#A88A9A', fontSize: 9, lineHeight: 14, marginTop: 4 },
-  authSheet: { backgroundColor: '#FFFAFC', borderTopLeftRadius: 27, borderTopRightRadius: 27, paddingHorizontal: 22, paddingTop: 12, paddingBottom: 30 },
+  authScreen: { flex: 1, width: '100%', justifyContent: 'center', backgroundColor: '#F5E8ED' },
+  authBackdropTint: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(45, 34, 43, 0.28)' },
+  authScrollContent: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 22, paddingTop: 46, paddingBottom: 28 },
+  authDecorTop: { position: 'absolute', top: 28, right: 25, flexDirection: 'row', alignItems: 'center', opacity: 0.85 },
+  authDecorFlower: { color: '#FFF4F2', fontSize: 48 },
+  authDecorPetal: { color: '#F8DCE7', fontSize: 28, marginTop: 26, marginLeft: 7 },
+  authCard: { width: '100%', maxWidth: 440, alignSelf: 'center', backgroundColor: 'rgba(255, 251, 249, 0.91)', borderRadius: 27, borderWidth: 1, borderColor: 'rgba(255,255,255,0.82)', paddingHorizontal: 23, paddingTop: 22, paddingBottom: 24, shadowColor: '#3B2633', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
+  authBrandLockup: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  authBrandName: { color: '#684B5C', fontSize: 16, fontWeight: '700' },
+  authBrandCaption: { color: '#A88E9E', fontSize: 7, letterSpacing: 1.6, marginTop: 3 },
+  authCloseButton: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#F7E9EF', alignItems: 'center', justifyContent: 'center' },
+  authCloseText: { color: '#805D70', fontSize: 24, lineHeight: 27 },
+  authBottomCaption: { color: '#FFF8F7', fontSize: 8, fontWeight: '700', letterSpacing: 2, textAlign: 'center', marginTop: 18 },
+  authSecurityNote: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 15 },
+  authSecurityIcon: { color: '#C77F9E', fontSize: 15, marginRight: 6 },
   authTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 17 },
-  authLogo: { width: 49, height: 49, borderRadius: 17, backgroundColor: '#FCE8F0', alignItems: 'center', justifyContent: 'center' },
-  authLogoText: { color: '#C77F9E', fontSize: 29 },
-  authEyebrow: { color: '#C77F9E', fontSize: 8, letterSpacing: 1.5, fontWeight: '800' },
-  authTitle: { color: '#684B5C', fontSize: 25, fontWeight: '800', marginTop: 7 },
-  authSubtitle: { color: '#A78E9B', fontSize: 10, lineHeight: 16, marginTop: 6, marginBottom: 17 },
-  authModeSwitch: { flexDirection: 'row', backgroundColor: '#F7EDF2', borderRadius: 12, padding: 4, marginBottom: 13 },
+  authLogo: { width: 43, height: 43, borderRadius: 16, backgroundColor: '#F7E6ED', alignItems: 'center', justifyContent: 'center' },
+  authLogoText: { color: '#C77F9E', fontSize: 25 },
+  authEyebrow: { color: '#B87991', fontSize: 8, letterSpacing: 1.5, fontWeight: '800', marginTop: 25 },
+  authTitle: { color: '#563E4D', fontSize: 27, fontWeight: '700', marginTop: 8 },
+  authSubtitle: { color: '#927B88', fontSize: 11, lineHeight: 17, marginTop: 7, marginBottom: 18 },
+  authModeSwitch: { flexDirection: 'row', backgroundColor: '#F3E8ED', borderRadius: 13, padding: 4, marginBottom: 13 },
   authModeButton: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 9 },
-  authModeButtonActive: { backgroundColor: '#FFFFFF' },
+  authModeButtonActive: { backgroundColor: '#FFFEFD', shadowColor: '#8E6879', shadowOpacity: 0.08, shadowRadius: 4, elevation: 1 },
   authModeText: { color: '#A78E9B', fontSize: 10, fontWeight: '700' },
   authModeTextActive: { color: '#C77F9E' },
-  authFieldLabel: { color: '#C77F9E', fontSize: 8, fontWeight: '800', letterSpacing: 1.1, marginTop: 12, marginBottom: 7 },
-  authInput: { height: 47, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F1E3EA', borderRadius: 12, paddingHorizontal: 13, color: '#684B5C', fontSize: 11 },
-  authPasswordWrap: { height: 47, flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F1E3EA', borderRadius: 12, paddingHorizontal: 13 },
+  authFieldLabel: { color: '#A66D85', fontSize: 8, fontWeight: '800', letterSpacing: 1.1, marginTop: 13, marginBottom: 7 },
+  authInput: { height: 49, backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: '#E9DCE2', borderRadius: 13, paddingHorizontal: 14, color: '#563E4D', fontSize: 12 },
+  authPasswordWrap: { height: 49, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: '#E9DCE2', borderRadius: 13, paddingHorizontal: 14 },
   authPasswordInput: { flex: 1, color: '#684B5C', fontSize: 11, height: '100%' },
   authShowPassword: { color: '#C77F9E', fontSize: 8, fontWeight: '800', letterSpacing: 0.8, padding: 6 },
   authErrorBox: { backgroundColor: '#FBEDEF', borderRadius: 10, padding: 10, marginTop: 12 },
   authErrorText: { color: '#B85F83', fontSize: 9, lineHeight: 14 },
-  authSubmitButton: { backgroundColor: '#C77F9E', borderRadius: 13, alignItems: 'center', paddingVertical: 15, marginTop: 18 },
+  authSubmitButton: { backgroundColor: '#8B5E75', borderRadius: 13, alignItems: 'center', paddingVertical: 16, marginTop: 20 },
   authSubmitButtonDisabled: { opacity: 0.6 },
-  authSubmitText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
+  authSubmitText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800', letterSpacing: 0.2 },
   authSwitchPrompt: { color: '#A78E9B', fontSize: 9, textAlign: 'center', marginTop: 16 },
-  authSwitchLink: { color: '#C77F9E', fontWeight: '800' },
-  authFootnote: { color: '#B9A6B2', fontSize: 8, lineHeight: 13, textAlign: 'center', marginTop: 16 },
+  authSwitchLink: { color: '#A96582', fontWeight: '800' },
+  authFootnote: { color: '#9B8791', fontSize: 8, lineHeight: 13, textAlign: 'center' },
   homeScene: { position: 'relative', overflow: 'hidden' },
   homeFlowerLayer: { ...StyleSheet.absoluteFillObject, zIndex: 0 },
   homeFloatingFlower: { position: 'absolute', width: 76, height: 76, borderRadius: 38, borderWidth: 3, borderColor: '#FFFFFF', shadowColor: '#C77F9E', shadowOpacity: 0.18, shadowRadius: 12 },
