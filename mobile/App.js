@@ -825,7 +825,7 @@ export default function App() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF8FB" />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFF0E9" />
       <AllPagesFlowerMotion />
       <ScrollView style={styles.pageScroll}
         showsVerticalScrollIndicator={false}
@@ -2027,7 +2027,7 @@ const styles = StyleSheet.create({
   authSwitchPrompt: { color: '#A78E9B', fontSize: 9, textAlign: 'center', marginTop: 16 },
   authSwitchLink: { color: '#A96582', fontWeight: '800' },
   authFootnote: { color: '#9B8791', fontSize: 8, lineHeight: 13, textAlign: 'center' },
-  homeScene: { position: 'relative', overflow: 'hidden' },
+  homeScene: { position: 'relative', overflow: 'hidden', backgroundColor: '#FFF0E9', marginHorizontal: -20, paddingHorizontal: 20, paddingTop: 8 },
   homeFlowerLayer: { ...StyleSheet.absoluteFillObject, zIndex: 0 },
   homeFloatingFlower: { position: 'absolute', width: 76, height: 76, borderRadius: 38, borderWidth: 3, borderColor: '#FFFFFF', shadowColor: '#C77F9E', shadowOpacity: 0.18, shadowRadius: 12 },
   homeFlowerOne: { top: 105, right: 8 },
@@ -2310,7 +2310,7 @@ const styles = StyleSheet.create({
   settingsRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#F7EDF2' },
   settingsIcon: { fontSize: 20, marginRight: 12, width: 25, textAlign: 'center' },
   settingsValue: { color: '#C77F9E', fontSize: 8, fontWeight: '800', letterSpacing: 1 },
-  bottomBar: { height: 78, backgroundColor: '#FFFCFE', borderTopWidth: 1, borderTopColor: '#F2E2EA', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingBottom: 5 },
+  bottomBar: { height: 78, backgroundColor: '#FFF0E9', borderTopWidth: 1, borderTopColor: '#F2E2EA', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingBottom: 5 },
   cartItemCard: { flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 17, borderWidth: 1, borderColor: '#F1E3EA', padding: 10, marginBottom: 12 },
   cartItemImage: { width: 92, height: 112, borderRadius: 12, backgroundColor: '#FCE8F0' },
   cartItemCopy: { flex: 1, paddingLeft: 12, justifyContent: 'center' },
