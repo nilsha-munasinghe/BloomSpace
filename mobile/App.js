@@ -1160,49 +1160,62 @@ export default function App() {
             </View>
           </>
         ) : activeTab === 'Cart' ? (
-          <>
-            <View style={styles.screenIntro}>
-              <Text style={styles.eyebrow}>YOUR LITTLE BASKET</Text>
-              <Text style={styles.pageTitle}>Shopping basket</Text>
-              <Text style={styles.pageSubtitle}>Review your flower selections before sending an order request.</Text>
-            </View>
-            {cartItems.length === 0 ? (
-              <View style={styles.favoriteEmpty}>
-                <Text style={styles.favoriteEmptyIcon}>🧺</Text>
-                <Text style={styles.emptyTitle}>Your basket is waiting</Text>
-                <Text style={styles.emptyText}>Explore the collection and add flowers you love.</Text>
-                <TouchableOpacity style={styles.primaryAction} onPress={() => setActiveTab('Explore')}>
-                  <Text style={styles.primaryActionText}>Explore flowers  →</Text>
-                </TouchableOpacity>
+          <View style={styles.cartScene}>
+            <View pointerEvents="none" style={styles.cartBotanicalTopLeft}><Text style={styles.cartBranch}>╲</Text><Text style={styles.cartLeaf}>🌿 🍃</Text><Text style={styles.cartPetal}>🌸</Text></View>
+            <View pointerEvents="none" style={styles.cartBotanicalTopRight}><Text style={styles.cartLeaf}>🍃 🌿</Text><Text style={styles.cartPetal}>✿ 🌸</Text></View>
+            <View pointerEvents="none" style={styles.cartBotanicalBottomLeft}><Text style={styles.cartLeaf}>🌿</Text><Text style={styles.cartPetal}>✿ 🌸</Text></View>
+            <View pointerEvents="none" style={styles.cartBotanicalBottomRight}><Text style={styles.cartLeaf}>🍃 🌿</Text><Text style={styles.cartPetal}>🌸</Text></View>
+            <View style={styles.cartContent}>
+              <View style={styles.cartBrandRow}><View style={styles.cartBrandMark}><Text style={styles.cartBrandMarkText}>✿</Text></View><Text style={styles.cartBrandName}>BloomSpace</Text></View>
+              <View style={styles.cartIntro}>
+                <Text style={styles.cartEyebrow}>YOUR LITTLE COLLECTION</Text>
+                <Text style={styles.cartTitle}>Your flower cart</Text>
+                <Text style={styles.cartSubtitle}>A few lovely things, gathered for you.</Text>
               </View>
-            ) : (
-              <>
-                {cartItems.map((item) => (
-                  <View key={item.id} style={styles.cartItemCard}>
-                    <Image source={{ uri: item.image }} style={styles.cartItemImage} />
-                    <View style={styles.cartItemCopy}>
-                      <Text style={styles.cartItemName}>{item.name}</Text>
-                      <Text style={styles.cartItemSubtitle}>{item.subtitle}</Text>
-                      <Text style={styles.cartPriceNote}>Price confirmed after request</Text>
-                      <View style={styles.quantityRow}>
-                        <TouchableOpacity style={styles.quantityButton} onPress={() => updateCartQuantity(item.id, -1)}><Text style={styles.quantityButtonText}>−</Text></TouchableOpacity>
-                        <Text style={styles.quantityValue}>{item.quantity}</Text>
-                        <TouchableOpacity style={styles.quantityButton} onPress={() => updateCartQuantity(item.id, 1)}><Text style={styles.quantityButtonText}>＋</Text></TouchableOpacity>
-                        <TouchableOpacity onPress={() => updateCartQuantity(item.id, -item.quantity)}><Text style={styles.removeCartText}>Remove</Text></TouchableOpacity>
-                      </View>
-                    </View>
-                  </View>
-                ))}
-                <View style={styles.cartInfoCard}>
-                  <Text style={styles.cartInfoTitle}>A note about pricing</Text>
-                  <Text style={styles.cartInfoText}>Flower prices can vary by size, season and arrangement. We will confirm availability and the final quote before payment.</Text>
+              {cartItems.length === 0 ? (
+                <View style={styles.cartEmptyCard}>
+                  <Text style={styles.cartEmptyFlower}>🧺</Text>
+                  <Text style={styles.cartEmptyTitle}>Your cart is waiting</Text>
+                  <Text style={styles.cartEmptyText}>Explore the collection and add flowers you love.</Text>
+                  <TouchableOpacity style={styles.cartCheckoutButton} onPress={() => setActiveTab('Explore')}><Text style={styles.cartCheckoutButtonText}>Explore flowers  →</Text></TouchableOpacity>
                 </View>
-                <TouchableOpacity style={styles.checkoutButton} onPress={() => setActiveTab('Checkout')}>
-                  <Text style={styles.checkoutButtonText}>Continue to checkout  →</Text>
-                </TouchableOpacity>
-              </>
-            )}
-          </>
+              ) : (
+                <>
+                  <View style={styles.cartItemsCard}>
+                    {cartItems.map((item, index) => (
+                      <View key={item.id} style={[styles.cartProductRow, index > 0 && styles.cartProductBorder]}>
+                        <TouchableOpacity activeOpacity={0.9} onPress={() => openFlowerDetails(item)}><Image source={{ uri: item.image }} style={styles.cartProductImage}/></TouchableOpacity>
+                        <View style={styles.cartProductCopy}>
+                          <Text style={styles.cartProductName}>{item.name}</Text>
+                          <Text style={styles.cartProductScientific}>{item.scientificName}</Text>
+                          <Text style={styles.cartProductPrice}>Price confirmed at checkout</Text>
+                          <View style={styles.cartQuantityControls}>
+                            <TouchableOpacity style={styles.cartQuantityButton} onPress={() => updateCartQuantity(item.id, -1)}><Text style={styles.cartQuantityButtonText}>−</Text></TouchableOpacity>
+                            <Text style={styles.cartQuantityValue}>{item.quantity}</Text>
+                            <TouchableOpacity style={styles.cartQuantityButton} onPress={() => updateCartQuantity(item.id, 1)}><Text style={styles.cartQuantityButtonText}>＋</Text></TouchableOpacity>
+                          </View>
+                        </View>
+                        <TouchableOpacity style={styles.cartRemoveButton} onPress={() => updateCartQuantity(item.id, -item.quantity)}><Text style={styles.cartRemoveText}>×</Text></TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
+                  <View style={styles.cartSummaryCard}>
+                    <Text style={styles.cartSummaryTitle}>Order summary</Text>
+                    <View style={styles.cartSummaryRow}><Text style={styles.cartSummaryLabel}>Subtotal</Text><Text style={styles.cartSummaryValue}>Quote pending</Text></View>
+                    <View style={styles.cartSummaryRow}><Text style={styles.cartSummaryLabel}>Delivery</Text><Text style={styles.cartSummaryValue}>Calculated at checkout</Text></View>
+                    <View style={styles.cartSummaryDivider}/>
+                    <View style={styles.cartSummaryRow}><Text style={styles.cartTotalLabel}>Total</Text><Text style={styles.cartTotalValue}>To be confirmed</Text></View>
+                  </View>
+                  <View style={styles.cartPromoRow}>
+                    <View style={styles.cartPromoInput}><Text style={styles.cartPromoPlaceholder}>Gift or promo code</Text></View>
+                    <TouchableOpacity style={styles.cartPromoButton} onPress={() => Alert.alert('Promo codes', 'Promo code support will be available after the checkout system is connected.')}><Text style={styles.cartPromoButtonText}>Apply</Text></TouchableOpacity>
+                  </View>
+                  <View style={styles.cartCareNote}><Text style={styles.cartCareIcon}>✿</Text><Text style={styles.cartCareText}>Every stem gets a little extra care.</Text></View>
+                  <TouchableOpacity style={styles.cartCheckoutButton} onPress={() => setActiveTab('Checkout')}><Text style={styles.cartCheckoutButtonText}>Continue to checkout  →</Text></TouchableOpacity>
+                </>
+              )}
+            </View>
+          </View>
         ) : activeTab === 'Checkout' ? (
           <>
             <View style={styles.screenIntro}>
@@ -2538,5 +2551,61 @@ const styles = StyleSheet.create({
   exploreFigmaFooter: { backgroundColor: '#FCEEF4', borderRadius: 19, padding: 20, alignItems: 'center', marginBottom: 12 },
   exploreFigmaFooterTitle: { color: '#754F68', fontSize: 17, fontFamily: 'serif', fontWeight: '600' },
   exploreFigmaFooterText: { color: '#78827C', fontSize: 9, textAlign: 'center', marginTop: 6 },
+
+
+  // Soft peach-pink botanical shopping cart.
+  cartScene: { position: 'relative', overflow: 'hidden', backgroundColor: '#FFF0E9', marginHorizontal: -20, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 22, minHeight: 560 },
+  cartContent: { position: 'relative', zIndex: 2, paddingBottom: 12 },
+  cartBotanicalTopLeft: { position: 'absolute', top: 4, left: -12, zIndex: 0, opacity: 0.48 },
+  cartBotanicalTopRight: { position: 'absolute', top: 145, right: -12, zIndex: 0, opacity: 0.43 },
+  cartBotanicalBottomLeft: { position: 'absolute', bottom: 115, left: -12, zIndex: 0, opacity: 0.45 },
+  cartBotanicalBottomRight: { position: 'absolute', bottom: 12, right: -12, zIndex: 0, opacity: 0.46 },
+  cartBranch: { color: '#8DA78A', fontSize: 48, lineHeight: 42 },
+  cartLeaf: { color: '#8CA78A', fontSize: 21, lineHeight: 28 },
+  cartPetal: { color: '#DFA0A0', fontSize: 19, lineHeight: 26 },
+  cartBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 27 },
+  cartBrandMark: { width: 38, height: 38, borderRadius: 20, backgroundColor: '#F9DCD5', borderWidth: 1, borderColor: '#EAC7BE', alignItems: 'center', justifyContent: 'center' },
+  cartBrandMarkText: { color: '#B96F79', fontSize: 23 },
+  cartBrandName: { color: '#714F57', fontSize: 17, fontWeight: '700', fontFamily: 'serif' },
+  cartIntro: { marginBottom: 21 },
+  cartEyebrow: { color: '#B17F82', fontSize: 8, letterSpacing: 1.5, fontWeight: '800', marginBottom: 7 },
+  cartTitle: { color: '#714F57', fontSize: 27, lineHeight: 33, fontWeight: '700', fontFamily: 'serif' },
+  cartSubtitle: { color: '#A17F80', fontSize: 10, marginTop: 6 },
+  cartItemsCard: { backgroundColor: 'rgba(255,251,248,0.92)', borderRadius: 17, borderWidth: 1, borderColor: '#F0DDD6', overflow: 'hidden', marginBottom: 17 },
+  cartProductRow: { flexDirection: 'row', alignItems: 'center', padding: 11, gap: 10 },
+  cartProductBorder: { borderTopWidth: 1, borderTopColor: '#F1E4DE' },
+  cartProductImage: { width: 76, height: 82, borderRadius: 11, backgroundColor: '#F3DED7' },
+  cartProductCopy: { flex: 1, minWidth: 0 },
+  cartProductName: { color: '#76565B', fontSize: 12, fontWeight: '800' },
+  cartProductScientific: { color: '#A18483', fontSize: 8, fontStyle: 'italic', marginTop: 3 },
+  cartProductPrice: { color: '#B17F82', fontSize: 8, marginTop: 5 },
+  cartQuantityControls: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
+  cartQuantityButton: { width: 25, height: 25, borderRadius: 14, backgroundColor: '#F8E5DF', alignItems: 'center', justifyContent: 'center' },
+  cartQuantityButtonText: { color: '#95656B', fontSize: 16, lineHeight: 19, fontWeight: '600' },
+  cartQuantityValue: { color: '#76565B', fontSize: 11, fontWeight: '700', minWidth: 12, textAlign: 'center' },
+  cartRemoveButton: { width: 25, height: 25, borderRadius: 14, backgroundColor: '#FFF0EC', alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
+  cartRemoveText: { color: '#B77B82', fontSize: 18, lineHeight: 20 },
+  cartSummaryCard: { backgroundColor: 'rgba(255,251,248,0.92)', borderRadius: 16, borderWidth: 1, borderColor: '#F0DDD6', padding: 15, marginBottom: 13 },
+  cartSummaryTitle: { color: '#76565B', fontSize: 15, fontWeight: '700', fontFamily: 'serif', marginBottom: 13 },
+  cartSummaryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
+  cartSummaryLabel: { color: '#A18483', fontSize: 10 },
+  cartSummaryValue: { color: '#76565B', fontSize: 9, textAlign: 'right', flexShrink: 1 },
+  cartSummaryDivider: { height: 1, backgroundColor: '#EEDBD3', marginTop: 14 },
+  cartTotalLabel: { color: '#76565B', fontSize: 12, fontWeight: '700' },
+  cartTotalValue: { color: '#76565B', fontSize: 12, fontWeight: '800' },
+  cartPromoRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 15 },
+  cartPromoInput: { flex: 1, minHeight: 42, justifyContent: 'center', backgroundColor: 'rgba(255,251,248,0.95)', borderWidth: 1, borderColor: '#F0DDD6', borderRadius: 10, paddingHorizontal: 12 },
+  cartPromoPlaceholder: { color: '#B69A98', fontSize: 9 },
+  cartPromoButton: { backgroundColor: '#F8E5DF', borderRadius: 10, paddingHorizontal: 15, minHeight: 42, justifyContent: 'center' },
+  cartPromoButtonText: { color: '#95656B', fontSize: 10, fontWeight: '700' },
+  cartCareNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginVertical: 5 },
+  cartCareIcon: { color: '#C9878D', fontSize: 17 },
+  cartCareText: { color: '#A18483', fontSize: 9 },
+  cartCheckoutButton: { backgroundColor: '#875D64', borderRadius: 13, paddingVertical: 15, alignItems: 'center', marginTop: 15, marginBottom: 8 },
+  cartCheckoutButtonText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
+  cartEmptyCard: { backgroundColor: 'rgba(255,251,248,0.92)', borderRadius: 18, borderWidth: 1, borderColor: '#F0DDD6', padding: 25, alignItems: 'center', marginTop: 8 },
+  cartEmptyFlower: { fontSize: 43, marginBottom: 10 },
+  cartEmptyTitle: { color: '#76565B', fontSize: 17, fontWeight: '700', fontFamily: 'serif' },
+  cartEmptyText: { color: '#A18483', fontSize: 10, textAlign: 'center', lineHeight: 16, marginTop: 7 },
 
 });
