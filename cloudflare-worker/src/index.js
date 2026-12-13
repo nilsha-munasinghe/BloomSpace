@@ -745,7 +745,7 @@ export default {
         return respond(request, env, result.data, result.status);
       }
 
-      const adminFlowerMatch = path.match(/^\\/api\\/admin\\/flowers\\/([a-z0-9_-]{1,80})$/i);
+      const adminFlowerMatch = path.match(/^\/api\/admin\/flowers\/([a-z0-9_-]{1,80})$/i);
       if (adminFlowerMatch && request.method === "PUT") {
         const result = await handleAdminSaveFlower(request, env, adminFlowerMatch[1]);
         return respond(request, env, result.data, result.status);
