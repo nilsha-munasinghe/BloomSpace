@@ -1,5 +1,5 @@
 import { Client } from "pg";
-import { SignJWT, jwtVerify } from "jose";
+import { SignJWT, jwtVerify, createRemoteJWKSet } from "jose";
 
 const encoder = new TextEncoder();
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -124,6 +124,48 @@ async function authenticatedUser(request, env) {
   } catch {
     return null;
   }
+}
+
+// Verify a Managed Neon Auth JWT for requests from the mobile app.
+const neonJwksCache = new Map();
+
+async function neonAuthenticatedUser(request, env) {
+  const baseUrl = env.NEON_AUTH_BASE_URL;
+  if (!baseUrl) throw new Error("NEON_AUTH_NOT_CONFIGURED");
+
+  const authorization = request.headers.get("Authorization") || "";
+  const [scheme, token] = authorization.split(" ");
+  if (scheme !== "Bearer" || !token) return null;
+
+  try {
+    const authUrl = new URL(baseUrl);
+    const issuer = authUrl.origin;
+    let jwks = neonJwksCache.get(baseUrl);
+    if (!jwks) {
+      jwks = createRemoteJWKSet(new URL(baseUrl.replace(/\\/$/, "") + "/.well-known/jwks.json"));
+      neonJwksCache.set(baseUrl, jwks);
+    }
+    const { payload } = await jwtVerify(token, jwks, {
+      algorithms: ["EdDSA"],
+      issuer,
+    });
+    if (!payload.sub) return null;
+    return {
+      id: String(payload.sub),
+      email: typeof payload.email === "string" ? payload.email : null,
+      name: typeof payload.name === "string" ? payload.name : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function handleNeonSession(request, env) {
+  const user = await neonAuthenticatedUser(request, env);
+  if (!user) {
+    return { data: { message: "A valid Neon Auth session is required." }, status: 401 };
+  }
+  return { data: { authenticated: true, user }, status: 200 };
 }
 
 async function readJson(request) {
@@ -322,6 +364,11 @@ export default {
         return respond(request, env, { status: "ready", database: "connected" });
       }
 
+      if (request.method === "GET" && path === "/api/auth/session") {
+        const result = await handleNeonSession(request, env);
+        return respond(request, env, result.data, result.status);
+      }
+
       if (request.method === "POST" && path === "/api/auth/register") {
         const result = await handleRegister(request, env);
         return respond(request, env, result.data, result.status);
@@ -349,6 +396,9 @@ export default {
       }
       if (error.message === "REQUEST_TOO_LARGE") {
         return respond(request, env, { message: "The request is too large." }, 413);
+      }
+      if (error.message === "NEON_AUTH_NOT_CONFIGURED") {
+        return respond(request, env, { message: "Neon Auth verification is not configured on the server." }, 503);
       }
       if (error.message === "AUTH_NOT_CONFIGURED") {
         return respond(request, env, { message: "Authentication is not configured on the server." }, 503);
