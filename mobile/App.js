@@ -4,6 +4,7 @@ import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { authClient } from './src/lib/auth-client';
+import { authenticatedApiFetch } from './src/lib/api-client';
 import {
   Alert,
   Animated,
@@ -264,6 +265,7 @@ export default function App() {
   const [weatherError, setWeatherError] = useState('');
   const [cartItems, setCartItems] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
   const [checkoutAddress, setCheckoutAddress] = useState('');
   const [checkoutPhone, setCheckoutPhone] = useState('');
   const [checkoutNote, setCheckoutNote] = useState('');
@@ -311,26 +313,40 @@ export default function App() {
       .filter((item) => item.quantity > 0));
   };
 
-  const submitOrderRequest = () => {
+  const submitOrderRequest = async () => {
     if (!checkoutAddress.trim() || !checkoutPhone.trim()) {
       Alert.alert('A little more information', 'Please enter your delivery address and contact number.');
       return;
     }
-    const order = {
-      id: 'BS-' + Date.now().toString().slice(-7),
-      items: cartItems,
-      address: checkoutAddress.trim(),
-      phone: checkoutPhone.trim(),
-      note: checkoutNote.trim(),
-      paymentMethod,
-      deliveryMethod,
-      status: 'Request received',
-      createdAt: new Date().toISOString(),
-    };
-    setOrders((current) => [order, ...current]);
-    setCartItems([]);
-    setActiveTab('Orders');
-    Alert.alert('Request submitted 🌷', 'Your order request is saved on this device. BloomSpace will need to confirm availability, final prices and payment details.');
+    if (cartItems.length === 0) return;
+
+    try {
+      const result = await authenticatedApiFetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: cartItems.map((item) => ({
+            id: item.id,
+            name: item.name,
+            scientificName: item.scientificName || '',
+            image: item.image || '',
+            quantity: item.quantity,
+          })),
+          address: checkoutAddress.trim(),
+          phone: checkoutPhone.trim(),
+          note: checkoutNote.trim(),
+          paymentMethod,
+          deliveryMethod,
+        }),
+      });
+      if (!result.order) throw new Error('The order was not returned by the BloomSpace service.');
+      setOrders((current) => [result.order, ...current]);
+      setCartItems([]);
+      setActiveTab('Orders');
+      Alert.alert('Request submitted 🌷', 'Your order request has been saved. BloomSpace will confirm availability, final prices and payment details.');
+    } catch (error) {
+      Alert.alert('Could not submit order', error.message || 'Please check your connection and try again.');
+    }
   };
 
   const openAuth = (mode = 'login') => {
@@ -602,6 +618,26 @@ export default function App() {
     restoreSession();
     return () => { isMounted = false; };
   }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    if (!authUser || activeTab !== 'Orders') return () => { isMounted = false; };
+    const loadOrders = async () => {
+      setOrdersLoading(true);
+      try {
+        const result = await authenticatedApiFetch('/api/orders');
+        if (isMounted && Array.isArray(result.orders)) setOrders(result.orders);
+      } catch (error) {
+        if (isMounted) {
+          Alert.alert('Orders unavailable', error.message || 'Your saved orders could not be loaded.');
+        }
+      } finally {
+        if (isMounted) setOrdersLoading(false);
+      }
+    };
+    loadOrders();
+    return () => { isMounted = false; };
+  }, [authUser, activeTab]);
 
   useEffect(() => {
     let isMounted = true;
@@ -1410,7 +1446,7 @@ export default function App() {
                 </View>
                 {order.note ? <Text style={{ color: '#A18483', fontSize: 8, lineHeight: 13, marginTop: 10 }}>Note: {order.note}</Text> : null}
                 <Text style={{ color: '#A18483', fontSize: 8, lineHeight: 13, marginTop: 13 }}>
-                  This order status is currently saved on this device. Live delivery updates will appear when BloomSpace connects to its order management backend.
+                  This order request is saved securely in your BloomSpace account. Live delivery updates will be added to the order management system.
                 </Text>
               </View>
             ))}
