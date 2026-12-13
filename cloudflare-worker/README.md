@@ -61,7 +61,7 @@ Do not paste the database connection string into GitHub, this README, or a chat.
 
 ## 4. Add the Hyperdrive binding
 
-Open `cloudflare-worker/wrangler.jsonc` and add the Hyperdrive ID returned by Cloudflare:
+The repository's `cloudflare-worker/wrangler.jsonc` already contains the `HYPERDRIVE` binding. Keep its ID matched to the `bloomspace-db` Hyperdrive configuration in Cloudflare. If you recreate that Hyperdrive configuration, update the ID in `wrangler.jsonc`.
 
 ```jsonc
 "hyperdrive": [
