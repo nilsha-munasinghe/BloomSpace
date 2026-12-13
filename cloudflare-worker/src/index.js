@@ -291,6 +291,102 @@ async function handleListOrders(request, env) {
   });
 }
 
+const ADMIN_ORDER_STATUSES = [
+  "Request received",
+  "Confirmed",
+  "Preparing",
+  "Ready for collection",
+  "Out for delivery",
+  "Completed",
+  "Cancelled",
+];
+
+async function getAdminUser(request, env) {
+  const user = await neonAuthenticatedUser(request, env);
+  if (!user) return { user: null, status: 401, message: "Please sign in to continue." };
+
+  const allowedEmails = (env.BLOOMSPACE_ADMIN_EMAILS || "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+  if (!user.email || !allowedEmails.includes(user.email.toLowerCase())) {
+    return { user: null, status: 403, message: "Admin access is not enabled for this account." };
+  }
+  return { user, status: 200, message: "" };
+}
+
+async function handleAdminAccess(request, env) {
+  const result = await getAdminUser(request, env);
+  if (!result.user) return { data: { isAdmin: false, message: result.message }, status: result.status };
+  return { data: { isAdmin: true }, status: 200 };
+}
+
+async function handleAdminListOrders(request, env) {
+  const access = await getAdminUser(request, env);
+  if (!access.user) return { data: { message: access.message }, status: access.status };
+
+  return withDatabase(env, async (db) => {
+    const result = await db.query(
+      `SELECT id, order_number, user_id, delivery_address, contact_phone,
+              customer_note, payment_preference, delivery_method, status, created_at
+       FROM bloomspace_orders
+       ORDER BY created_at DESC
+       LIMIT 200`,
+    );
+    const orders = [];
+    for (const row of result.rows) {
+      const items = await db.query(
+        `SELECT flower_id, flower_name, scientific_name, image_url, quantity
+         FROM bloomspace_order_items WHERE order_id = $1 ORDER BY id ASC`,
+        [row.id],
+      );
+      orders.push({
+        id: row.order_number,
+        customerId: row.user_id,
+        items: items.rows.map((item) => ({
+          id: item.flower_id, name: item.flower_name,
+          scientificName: item.scientific_name, image: item.image_url,
+          quantity: item.quantity,
+        })),
+        address: row.delivery_address,
+        phone: row.contact_phone,
+        note: row.customer_note,
+        paymentMethod: row.payment_preference,
+        deliveryMethod: row.delivery_method,
+        status: row.status,
+        createdAt: row.created_at,
+      });
+    }
+    return { data: { orders }, status: 200 };
+  });
+}
+
+async function handleAdminUpdateOrderStatus(request, env) {
+  const access = await getAdminUser(request, env);
+  if (!access.user) return { data: { message: access.message }, status: access.status };
+
+  const body = await readJson(request);
+  const orderNumber = typeof body.orderNumber === "string" ? body.orderNumber.trim() : "";
+  const status = typeof body.status === "string" ? body.status.trim() : "";
+  if (!/^BS-[A-Z0-9-]{5,30}$/i.test(orderNumber) || !ADMIN_ORDER_STATUSES.includes(status)) {
+    return { data: { message: "Please provide a valid order number and status." }, status: 400 };
+  }
+
+  return withDatabase(env, async (db) => {
+    const updated = await db.query(
+      `UPDATE bloomspace_orders
+       SET status = $1
+       WHERE order_number = $2
+       RETURNING order_number, status`,
+      [status, orderNumber],
+    );
+    if (updated.rowCount === 0) {
+      return { data: { message: "Order not found." }, status: 404 };
+    }
+    return { data: { order: { id: updated.rows[0].order_number, status: updated.rows[0].status } }, status: 200 };
+  });
+}
+
 async function readJson(request) {
   const contentLength = Number(request.headers.get("Content-Length") || 0);
   if (contentLength > 100 * 1024) {
@@ -504,6 +600,21 @@ export default {
 
       if (request.method === "GET" && path === "/api/auth/me") {
         const result = await handleMe(request, env);
+        return respond(request, env, result.data, result.status);
+      }
+
+      if (request.method === "GET" && path === "/api/admin/access") {
+        const result = await handleAdminAccess(request, env);
+        return respond(request, env, result.data, result.status);
+      }
+
+      if (request.method === "GET" && path === "/api/admin/orders") {
+        const result = await handleAdminListOrders(request, env);
+        return respond(request, env, result.data, result.status);
+      }
+
+      if (request.method === "POST" && path === "/api/admin/orders/status") {
+        const result = await handleAdminUpdateOrderStatus(request, env);
         return respond(request, env, result.data, result.status);
       }
 
