@@ -11,6 +11,11 @@ This Worker is the free-tier deployment target for the BloomSpace mobile API. It
 - `POST /api/orders` (saves a signed-in customer's order request)
 - `GET /api/admin/access` (checks whether the signed-in user is an admin)
 - `GET /api/admin/orders` (lists customer orders for admins)
+- `GET /api/flowers` (lists active flowers for signed-in customers)
+- `GET /api/admin/flowers` (lists all flowers for admins)
+- `POST /api/admin/flowers` (adds a flower)
+- `PUT /api/admin/flowers/:id` (updates a flower)
+- `DELETE /api/admin/flowers/:id` (hides a flower without deleting old order records)
 - `POST /api/admin/orders/status` (updates an order status for admins)
 - `GET /api/auth/me` (legacy JWT route; transitional only)
 - `POST /api/identify`
@@ -31,7 +36,7 @@ CREATE TABLE IF NOT EXISTS api_rate_limits (
 );
 ```
 
-Then run the SQL in `migrations/0001_bloomspace_orders.sql` in the same Neon database. The Worker cannot save or list orders until this migration has been applied.
+Then run the SQL in `migrations/0001_bloomspace_orders.sql` in the same Neon database. The Worker cannot save or list orders until this migration has been applied. Run `migrations/0002_bloomspace_catalogue.sql` as well to create the flower catalogue and add the eight flowers already displayed in the mobile app.
 
 Running these statements is safe if the objects already exist.
 
@@ -125,4 +130,5 @@ Restart Expo after changing the environment file.
 - The old Worker JWT login routes are transitional and must not be used for new mobile authentication.
 - Photo identification remains unavailable until a Pl@ntNet API key is configured.
 - The Free plan has daily usage limits. If a limit is reached, the affected requests may stop working until the quota resets.
-- Order request and admin routes plus their mobile screens are committed. Apply `migrations/0001_bloomspace_orders.sql` in Neon, configure `NEON_AUTH_BASE_URL`, set `BLOOMSPACE_ADMIN_EMAILS` to the admin account email, and deploy the Worker before using these features. Runtime testing is still pending.
+- Order request, admin order management, and admin flower catalogue routes/screens are committed. Apply migrations `0001_bloomspace_orders.sql` and `0002_bloomspace_catalogue.sql` in Neon, configure `NEON_AUTH_BASE_URL`, set `BLOOMSPACE_ADMIN_EMAILS` to the admin account email, and deploy the Worker before using these features. Runtime testing is still pending.
+- Admin flower management currently accepts an HTTPS image URL. Direct image uploads will need a later Object Storage integration.
