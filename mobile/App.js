@@ -1380,7 +1380,7 @@ export default function App() {
               <View key={order.id} style={{ backgroundColor: 'rgba(255,251,248,0.96)', borderRadius: 17, borderWidth: 1, borderColor: '#F0DDD6', padding: 15, marginBottom: 15 }}>
                 <View style={{ marginBottom: 15 }}>
                   <View style={{ alignSelf: 'flex-start', backgroundColor: '#F8E5DF', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 10 }}>
-                    <Text style={{ color: '#95656B', fontSize: 8, fontWeight: '800' }}>●  REQUEST RECEIVED</Text>
+                    <Text style={{ color: '#95656B', fontSize: 8, fontWeight: '800' }}>{'●  ' + (order.status || 'REQUEST RECEIVED').toUpperCase()}</Text>
                   </View>
                   <Text style={{ color: '#76565B', fontSize: 17, fontWeight: '700', fontFamily: 'serif' }}>Your order request is with us</Text>
                   <Text style={{ color: '#A18483', fontSize: 9, marginTop: 5 }}>Order {order.id}  ·  {new Date(order.createdAt).toLocaleDateString()}</Text>
