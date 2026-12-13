@@ -23,7 +23,7 @@ INSERT INTO bloomspace_flowers
   (id, name, subtitle, category, scientific_name, description, sunlight, watering, care, image_url)
 VALUES
   ('rose', 'Garden Rose', 'Romantic • Full sun', 'Outdoor', 'Rosa',
-   'Roses are popular ornamental flowers known for their layered petals and fragrance. They are available in many colours and varieties.',
+   'Roses are popular ornamental flowers known for their layered petals and fragrance, and they are available in many colours and varieties.',
    'At least 6 hours of direct sunlight',
    'Water deeply when the top soil begins to feel dry. Avoid keeping the roots waterlogged.',
    'Prune faded flowers and provide good air circulation to help keep the plant healthy.',
@@ -41,8 +41,8 @@ VALUES
    'Grow in fertile, well-draining soil and support tall varieties when needed.',
    'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=900'),
   ('lily', 'Pink Lily', 'Graceful • Bright light', 'Indoor', 'Lilium',
-   'Lilies are elegant flowering plants with striking blooms. Many varieties grow well in bright locations with good drainage.',
-   'Bright light; requirements vary by variety',
+   'Lilies are elegant flowering plants with striking blooms, and many varieties grow well in bright locations with good drainage.',
+   'Bright light, with requirements varying by variety',
    'Keep soil lightly moist during active growth, without allowing it to become waterlogged.',
    'Remove faded flowers and keep the foliage until it naturally yellows.',
    'https://images.unsplash.com/photo-1520763185298-1b434c9196c0?w=900'),
