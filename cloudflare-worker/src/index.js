@@ -159,6 +159,138 @@ async function handleNeonSession(request, env) {
   return { data: { authenticated: true, user }, status: 200 };
 }
 
+async function handleCreateOrder(request, env) {
+  const user = await neonAuthenticatedUser(request, env);
+  if (!user) {
+    return { data: { message: "Please sign in before sending an order request." }, status: 401 };
+  }
+
+  const body = await readJson(request);
+  const address = typeof body.address === "string" ? body.address.trim() : "";
+  const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+  const note = typeof body.note === "string" ? body.note.trim().slice(0, 1000) : "";
+  const paymentMethod = body.paymentMethod;
+  const deliveryMethod = body.deliveryMethod;
+  const items = body.items;
+
+  if (address.length < 5 || address.length > 1000) {
+    return { data: { message: "Please enter a valid delivery address." }, status: 400 };
+  }
+  if (phone.length < 7 || phone.length > 40) {
+    return { data: { message: "Please enter a valid contact number." }, status: 400 };
+  }
+  if (!["Cash on delivery", "Bank transfer"].includes(paymentMethod)) {
+    return { data: { message: "Please choose a supported payment preference." }, status: 400 };
+  }
+  if (!["Home delivery", "Arrange collection"].includes(deliveryMethod)) {
+    return { data: { message: "Please choose a supported delivery method." }, status: 400 };
+  }
+  if (!Array.isArray(items) || items.length < 1 || items.length > 30) {
+    return { data: { message: "Your basket must contain between 1 and 30 flower items." }, status: 400 };
+  }
+
+  const cleanItems = [];
+  for (const item of items) {
+    const id = typeof item.id === "string" ? item.id.trim() : "";
+    const name = typeof item.name === "string" ? item.name.trim() : "";
+    const scientificName = typeof item.scientificName === "string" ? item.scientificName.trim() : "";
+    const image = typeof item.image === "string" ? item.image.trim() : "";
+    const quantity = Number(item.quantity);
+    if (!/^[a-z0-9_-]{1,80}$/i.test(id) || !name || name.length > 160 ||
+        scientificName.length > 160 || image.length > 2000 ||
+        !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+      return { data: { message: "One of the flower items in your basket is invalid." }, status: 400 };
+    }
+    cleanItems.push({ id, name, scientificName, image, quantity });
+  }
+
+  return withDatabase(env, async (db) => {
+    await db.query("BEGIN");
+    try {
+      const orderNumber = "BS-" + Date.now().toString(36).toUpperCase() +
+        "-" + crypto.randomUUID().slice(0, 6).toUpperCase();
+      const inserted = await db.query(
+        `INSERT INTO bloomspace_orders
+          (order_number, user_id, delivery_address, contact_phone, customer_note, payment_preference, delivery_method)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         RETURNING id, order_number, status, created_at`,
+        [orderNumber, user.id, address, phone, note, paymentMethod, deliveryMethod],
+      );
+      const order = inserted.rows[0];
+
+      for (const item of cleanItems) {
+        await db.query(
+          `INSERT INTO bloomspace_order_items
+            (order_id, flower_id, flower_name, scientific_name, image_url, quantity)
+           VALUES ($1, $2, $3, $4, $5, $6)`,
+          [order.id, item.id, item.name, item.scientificName, item.image, item.quantity],
+        );
+      }
+      await db.query("COMMIT");
+      return {
+        data: {
+          order: {
+            id: order.order_number,
+            items: cleanItems.map((item) => ({
+              id: item.id, name: item.name, scientificName: item.scientificName,
+              image: item.image, quantity: item.quantity,
+            })),
+            address, phone, note, paymentMethod, deliveryMethod,
+            status: order.status, createdAt: order.created_at,
+          },
+        },
+        status: 201,
+      };
+    } catch (error) {
+      await db.query("ROLLBACK").catch(() => {});
+      throw error;
+    }
+  });
+}
+
+async function handleListOrders(request, env) {
+  const user = await neonAuthenticatedUser(request, env);
+  if (!user) {
+    return { data: { message: "Please sign in to view your orders." }, status: 401 };
+  }
+
+  return withDatabase(env, async (db) => {
+    const ordersResult = await db.query(
+      `SELECT id, order_number, delivery_address, contact_phone, customer_note,
+              payment_preference, delivery_method, status, created_at
+       FROM bloomspace_orders
+       WHERE user_id = $1
+       ORDER BY created_at DESC
+       LIMIT 100`,
+      [user.id],
+    );
+    const orders = [];
+    for (const row of ordersResult.rows) {
+      const itemsResult = await db.query(
+        `SELECT flower_id, flower_name, scientific_name, image_url, quantity
+         FROM bloomspace_order_items WHERE order_id = $1 ORDER BY id ASC`,
+        [row.id],
+      );
+      orders.push({
+        id: row.order_number,
+        items: itemsResult.rows.map((item) => ({
+          id: item.flower_id, name: item.flower_name,
+          scientificName: item.scientific_name, image: item.image_url,
+          quantity: item.quantity,
+        })),
+        address: row.delivery_address,
+        phone: row.contact_phone,
+        note: row.customer_note,
+        paymentMethod: row.payment_preference,
+        deliveryMethod: row.delivery_method,
+        status: row.status,
+        createdAt: row.created_at,
+      });
+    }
+    return { data: { orders }, status: 200 };
+  });
+}
+
 async function readJson(request) {
   const contentLength = Number(request.headers.get("Content-Length") || 0);
   if (contentLength > 100 * 1024) {
@@ -372,6 +504,16 @@ export default {
 
       if (request.method === "GET" && path === "/api/auth/me") {
         const result = await handleMe(request, env);
+        return respond(request, env, result.data, result.status);
+      }
+
+      if (request.method === "GET" && path === "/api/orders") {
+        const result = await handleListOrders(request, env);
+        return respond(request, env, result.data, result.status);
+      }
+
+      if (request.method === "POST" && path === "/api/orders") {
+        const result = await handleCreateOrder(request, env);
         return respond(request, env, result.data, result.status);
       }
 
