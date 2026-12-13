@@ -270,6 +270,15 @@ export default function App() {
   const [adminOrders, setAdminOrders] = useState([]);
   const [adminOrdersLoading, setAdminOrdersLoading] = useState(false);
   const [adminSavingOrderId, setAdminSavingOrderId] = useState(null);
+  const [catalogueFlowers, setCatalogueFlowers] = useState(flowers);
+  const [adminFlowers, setAdminFlowers] = useState([]);
+  const [adminFlowerFormVisible, setAdminFlowerFormVisible] = useState(false);
+  const [adminEditingFlowerId, setAdminEditingFlowerId] = useState(null);
+  const [adminSavingFlower, setAdminSavingFlower] = useState(false);
+  const [adminFlowerForm, setAdminFlowerForm] = useState({
+    id: '', name: '', subtitle: '', category: 'Outdoor', scientificName: '',
+    description: '', sunlight: '', watering: '', care: '', image: '',
+  });
   const [checkoutAddress, setCheckoutAddress] = useState('');
   const [checkoutPhone, setCheckoutPhone] = useState('');
   const [checkoutNote, setCheckoutNote] = useState('');
@@ -277,7 +286,7 @@ export default function App() {
   const [deliveryMethod, setDeliveryMethod] = useState('Home delivery');
 
   const visibleFlowers = useMemo(() => {
-    return flowers.filter((flower) => {
+    return catalogueFlowers.filter((flower) => {
       const searchTerm = search.trim().toLowerCase();
       const matchesSearch =
         flower.name.toLowerCase().includes(searchTerm) ||
@@ -287,7 +296,7 @@ export default function App() {
       const matchesFavorites = activeTab !== 'Favorites' || favorites.includes(flower.id);
       return matchesSearch && matchesCategory && matchesFavorites;
     });
-  }, [search, selectedCategory, activeTab, favorites]);
+  }, [catalogueFlowers, search, selectedCategory, activeTab, favorites]);
 
   const toggleFavorite = (id) => {
     setFavorites((current) => {
@@ -637,6 +646,21 @@ export default function App() {
 
   useEffect(() => {
     let isMounted = true;
+    if (!authUser) return () => { isMounted = false; };
+    authenticatedApiFetch('/api/flowers')
+      .then((result) => {
+        if (isMounted && Array.isArray(result.flowers) && result.flowers.length) {
+          setCatalogueFlowers(result.flowers);
+        }
+      })
+      .catch(() => {
+        // Keep the built-in flower list available if the catalogue API is not configured yet.
+      });
+    return () => { isMounted = false; };
+  }, [authUser]);
+
+  useEffect(() => {
+    let isMounted = true;
     if (!adminAccess || activeTab !== 'Admin') return () => { isMounted = false; };
     const loadAdminOrders = async () => {
       setAdminOrdersLoading(true);
@@ -650,8 +674,84 @@ export default function App() {
       }
     };
     loadAdminOrders();
+    authenticatedApiFetch('/api/admin/flowers')
+      .then((result) => {
+        if (isMounted && Array.isArray(result.flowers)) setAdminFlowers(result.flowers);
+      })
+      .catch((error) => {
+        if (isMounted) Alert.alert('Flower catalogue unavailable', error.message || 'Please try again.');
+      });
     return () => { isMounted = false; };
   }, [adminAccess, activeTab]);
+
+  const startNewAdminFlower = () => {
+    setAdminEditingFlowerId(null);
+    setAdminFlowerForm({
+      id: '', name: '', subtitle: '', category: 'Outdoor', scientificName: '',
+      description: '', sunlight: '', watering: '', care: '', image: '',
+    });
+    setAdminFlowerFormVisible(true);
+  };
+
+  const editAdminFlower = (flower) => {
+    setAdminEditingFlowerId(flower.id);
+    setAdminFlowerForm({
+      id: flower.id, name: flower.name || '', subtitle: flower.subtitle || '',
+      category: flower.category || 'Outdoor', scientificName: flower.scientificName || '',
+      description: flower.description || '', sunlight: flower.sunlight || '',
+      watering: flower.watering || '', care: flower.care || '', image: flower.image || '',
+    });
+    setAdminFlowerFormVisible(true);
+  };
+
+  const saveAdminFlower = async () => {
+    const payload = { ...adminFlowerForm };
+    if (!payload.name.trim() || !payload.id.trim()) {
+      Alert.alert('Flower details needed', 'Please enter a flower ID and name.');
+      return;
+    }
+    setAdminSavingFlower(true);
+    try {
+      const route = adminEditingFlowerId
+        ? '/api/admin/flowers/' + encodeURIComponent(adminEditingFlowerId)
+        : '/api/admin/flowers';
+      const result = await authenticatedApiFetch(route, {
+        method: adminEditingFlowerId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!result.flower) throw new Error('The flower could not be saved.');
+      setAdminFlowers((current) => {
+        const withoutOld = current.filter((item) => item.id !== result.flower.id);
+        return [...withoutOld, result.flower].sort((x, y) => x.name.localeCompare(y.name));
+      });
+      setCatalogueFlowers((current) => {
+        const withoutOld = current.filter((item) => item.id !== result.flower.id);
+        return [...withoutOld, result.flower].sort((x, y) => x.name.localeCompare(y.name));
+      });
+      setAdminFlowerFormVisible(false);
+      Alert.alert('Saved 🌸', 'The flower catalogue has been updated.');
+    } catch (error) {
+      Alert.alert('Could not save flower', error.message || 'Please try again.');
+    } finally {
+      setAdminSavingFlower(false);
+    }
+  };
+
+  const removeAdminFlower = (flower) => {
+    Alert.alert('Remove flower?', 'This hides ' + flower.name + ' from the customer catalogue. Existing order records are kept.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: async () => {
+        try {
+          await authenticatedApiFetch('/api/admin/flowers/' + encodeURIComponent(flower.id), { method: 'DELETE' });
+          setAdminFlowers((current) => current.map((item) => item.id === flower.id ? { ...item, active: false } : item));
+          setCatalogueFlowers((current) => current.filter((item) => item.id !== flower.id));
+        } catch (error) {
+          Alert.alert('Could not remove flower', error.message || 'Please try again.');
+        }
+      }},
+    ]);
+  };
 
   const updateAdminOrderStatus = async (orderNumber, status) => {
     setAdminSavingOrderId(orderNumber);
@@ -1519,6 +1619,63 @@ export default function App() {
               </TouchableOpacity>
             </View>
             <Text style={{ color: '#A18483', fontSize: 10, lineHeight: 16, marginBottom: 15 }}>Review customer requests and update each order as it moves forward.</Text>
+            <View style={{ backgroundColor: '#FFFBF8', borderRadius: 16, borderWidth: 1, borderColor: '#F0DDD6', padding: 14, marginTop: 12 }}>
+              <Text style={{ color: '#714F57', fontSize: 18, fontWeight: '700', fontFamily: 'serif' }}>Flower catalogue</Text>
+              <Text style={{ color: '#A18483', fontSize: 9, lineHeight: 15, marginTop: 4, marginBottom: 12 }}>Add new flowers, update their care details, or hide flowers from customers.</Text>
+              <TouchableOpacity onPress={startNewAdminFlower} style={{ backgroundColor: '#875D64', borderRadius: 10, paddingVertical: 12, alignItems: 'center', marginBottom: 12 }}>
+                <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '800' }}>＋  Add a flower</Text>
+              </TouchableOpacity>
+              {adminFlowerFormVisible ? (
+                <View style={{ borderTopWidth: 1, borderTopColor: '#F1E4DE', paddingTop: 12, marginBottom: 14 }}>
+                  <Text style={{ color: '#76565B', fontSize: 12, fontWeight: '800', marginBottom: 10 }}>{adminEditingFlowerId ? 'Edit flower' : 'New flower details'}</Text>
+                  {[
+                    ['id', 'Flower ID (e.g. rose)'],
+                    ['name', 'Flower name'],
+                    ['subtitle', 'Short subtitle'],
+                    ['scientificName', 'Scientific name'],
+                    ['description', 'Description'],
+                    ['sunlight', 'Sunlight needs'],
+                    ['watering', 'Watering guide'],
+                    ['care', 'Care tips'],
+                    ['image', 'Image URL (HTTPS)'],
+                  ].map(([key, placeholder]) => (
+                    <TextInput key={key} value={adminFlowerForm[key]} editable={key !== 'id' || !adminEditingFlowerId}
+                      onChangeText={(value) => setAdminFlowerForm((current) => ({ ...current, [key]: value }))}
+                      placeholder={placeholder} placeholderTextColor="#B99A9A"
+                      multiline={['description', 'watering', 'care'].includes(key)}
+                      autoCapitalize={key === 'id' ? 'none' : 'sentences'}
+                      style={{ borderWidth: 1, borderColor: '#EBD8D2', borderRadius: 9, paddingHorizontal: 11, paddingVertical: 10, color: '#76565B', fontSize: 10, marginBottom: 8, minHeight: ['description', 'watering', 'care'].includes(key) ? 65 : 40, textAlignVertical: 'top', backgroundColor: '#FFFFFF' }} />
+                  ))}
+                  <Text style={{ color: '#A18483', fontSize: 9, marginBottom: 7 }}>Category</Text>
+                  <View style={{ flexDirection: 'row', gap: 7, marginBottom: 12 }}>
+                    {['Indoor', 'Outdoor', 'Tropical'].map((category) => (
+                      <TouchableOpacity key={category} onPress={() => setAdminFlowerForm((current) => ({ ...current, category }))} style={{ flex: 1, paddingVertical: 9, borderRadius: 8, alignItems: 'center', backgroundColor: adminFlowerForm.category === category ? '#875D64' : '#F8E5DF' }}>
+                        <Text style={{ color: adminFlowerForm.category === category ? '#FFFFFF' : '#875D64', fontSize: 8, fontWeight: '800' }}>{category}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <TouchableOpacity disabled={adminSavingFlower} onPress={saveAdminFlower} style={{ flex: 1, backgroundColor: '#875D64', borderRadius: 9, paddingVertical: 12, alignItems: 'center', opacity: adminSavingFlower ? 0.6 : 1 }}>
+                      <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '800' }}>{adminSavingFlower ? 'Saving…' : 'Save flower'}</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => setAdminFlowerFormVisible(false)} style={{ paddingHorizontal: 14, justifyContent: 'center', borderRadius: 9, backgroundColor: '#F8E5DF' }}>
+                      <Text style={{ color: '#875D64', fontSize: 10, fontWeight: '800' }}>Cancel</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ) : null}
+              {adminFlowers.map((flower) => (
+                <View key={flower.id} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderTopWidth: 1, borderTopColor: '#F1E4DE' }}>
+                  {flower.image ? <Image source={{ uri: flower.image }} style={{ width: 43, height: 43, borderRadius: 9, marginRight: 10 }} /> : <View style={{ width: 43, height: 43, borderRadius: 9, backgroundColor: '#F8E5DF', marginRight: 10, alignItems: 'center', justifyContent: 'center' }}><Text>🌸</Text></View>}
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: '#76565B', fontSize: 10, fontWeight: '800' }}>{flower.name}</Text>
+                    <Text style={{ color: '#A18483', fontSize: 8, marginTop: 3 }}>{flower.category} · {flower.active === false ? 'Hidden' : 'Visible'}</Text>
+                  </View>
+                  <TouchableOpacity onPress={() => editAdminFlower(flower)} style={{ padding: 8 }}><Text style={{ color: '#95656B', fontSize: 9, fontWeight: '800' }}>Edit</Text></TouchableOpacity>
+                  {flower.active !== false ? <TouchableOpacity onPress={() => removeAdminFlower(flower)} style={{ padding: 8 }}><Text style={{ color: '#B66F78', fontSize: 9, fontWeight: '800' }}>Hide</Text></TouchableOpacity> : null}
+                </View>
+              ))}
+            </View>
             {adminOrdersLoading ? (
               <View style={{ backgroundColor: '#FFFBF8', borderRadius: 15, padding: 22, alignItems: 'center' }}>
                 <Text style={{ color: '#76565B', fontSize: 11 }}>Loading customer orders…</Text>
