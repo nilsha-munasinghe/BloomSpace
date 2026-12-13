@@ -399,7 +399,7 @@ async function handleAdminSaveFlower(request, env, flowerId = null) {
       const result = await db.query(
         `UPDATE bloomspace_flowers SET name=$2, subtitle=$3, category=$4,
           scientific_name=$5, description=$6, sunlight=$7, watering=$8,
-          care=$9, image_url=$10, updated_at=NOW()
+          care=$9, image_url=$10, is_active=TRUE, updated_at=NOW()
          WHERE id=$1 RETURNING id, name, subtitle, category, scientific_name,
           description, sunlight, watering, care, image_url, is_active`,
         [flowerId, flower.name, flower.subtitle, flower.category, flower.scientificName,
