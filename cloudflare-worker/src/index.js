@@ -315,6 +315,133 @@ async function getAdminUser(request, env) {
   return { user, status: 200, message: "" };
 }
 
+function flowerFromRow(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    subtitle: row.subtitle,
+    category: row.category,
+    scientificName: row.scientific_name,
+    description: row.description,
+    sunlight: row.sunlight,
+    watering: row.watering,
+    care: row.care,
+    image: row.image_url,
+    active: row.is_active,
+  };
+}
+
+function validateFlowerInput(body) {
+  const fields = {
+    id: typeof body.id === "string" ? body.id.trim().toLowerCase() : "",
+    name: typeof body.name === "string" ? body.name.trim() : "",
+    subtitle: typeof body.subtitle === "string" ? body.subtitle.trim() : "",
+    category: typeof body.category === "string" ? body.category.trim() : "",
+    scientificName: typeof body.scientificName === "string" ? body.scientificName.trim() : "",
+    description: typeof body.description === "string" ? body.description.trim() : "",
+    sunlight: typeof body.sunlight === "string" ? body.sunlight.trim() : "",
+    watering: typeof body.watering === "string" ? body.watering.trim() : "",
+    care: typeof body.care === "string" ? body.care.trim() : "",
+    image: typeof body.image === "string" ? body.image.trim() : "",
+  };
+  if (!/^[a-z0-9_-]{1,80}$/.test(fields.id) ||
+      !fields.name || fields.name.length > 160 ||
+      !["Indoor", "Outdoor", "Tropical"].includes(fields.category) ||
+      fields.scientificName.length > 160 ||
+      fields.subtitle.length > 180 ||
+      fields.description.length > 3000 ||
+      fields.sunlight.length > 500 ||
+      fields.watering.length > 1000 ||
+      fields.care.length > 1000 ||
+      fields.image.length > 2000 ||
+      (fields.image && !/^https:\/\//i.test(fields.image))) {
+    return null;
+  }
+  return fields;
+}
+
+async function handleListFlowers(request, env) {
+  const user = await neonAuthenticatedUser(request, env);
+  if (!user) return { data: { message: "Please sign in to view the flower catalogue." }, status: 401 };
+  return withDatabase(env, async (db) => {
+    const result = await db.query(
+      `SELECT id, name, subtitle, category, scientific_name, description,
+              sunlight, watering, care, image_url, is_active
+       FROM bloomspace_flowers WHERE is_active = TRUE ORDER BY name ASC`,
+    );
+    return { data: { flowers: result.rows.map(flowerFromRow) }, status: 200 };
+  });
+}
+
+async function handleAdminListFlowers(request, env) {
+  const access = await getAdminUser(request, env);
+  if (!access.user) return { data: { message: access.message }, status: access.status };
+  return withDatabase(env, async (db) => {
+    const result = await db.query(
+      `SELECT id, name, subtitle, category, scientific_name, description,
+              sunlight, watering, care, image_url, is_active
+       FROM bloomspace_flowers ORDER BY name ASC`,
+    );
+    return { data: { flowers: result.rows.map(flowerFromRow) }, status: 200 };
+  });
+}
+
+async function handleAdminSaveFlower(request, env, flowerId = null) {
+  const access = await getAdminUser(request, env);
+  if (!access.user) return { data: { message: access.message }, status: access.status };
+  const body = await readJson(request);
+  const flower = validateFlowerInput({ ...body, id: flowerId || body.id });
+  if (!flower) {
+    return { data: { message: "Please check the flower details. Use a valid ID, name, category and HTTPS image URL." }, status: 400 };
+  }
+  return withDatabase(env, async (db) => {
+    if (flowerId) {
+      const result = await db.query(
+        `UPDATE bloomspace_flowers SET name=$2, subtitle=$3, category=$4,
+          scientific_name=$5, description=$6, sunlight=$7, watering=$8,
+          care=$9, image_url=$10, updated_at=NOW()
+         WHERE id=$1 RETURNING id, name, subtitle, category, scientific_name,
+          description, sunlight, watering, care, image_url, is_active`,
+        [flowerId, flower.name, flower.subtitle, flower.category, flower.scientificName,
+         flower.description, flower.sunlight, flower.watering, flower.care, flower.image],
+      );
+      if (!result.rowCount) return { data: { message: "Flower not found." }, status: 404 };
+      return { data: { flower: flowerFromRow(result.rows[0]) }, status: 200 };
+    }
+    try {
+      const result = await db.query(
+        `INSERT INTO bloomspace_flowers
+          (id, name, subtitle, category, scientific_name, description, sunlight, watering, care, image_url)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+         RETURNING id, name, subtitle, category, scientific_name, description,
+          sunlight, watering, care, image_url, is_active`,
+        [flower.id, flower.name, flower.subtitle, flower.category, flower.scientificName,
+         flower.description, flower.sunlight, flower.watering, flower.care, flower.image],
+      );
+      return { data: { flower: flowerFromRow(result.rows[0]) }, status: 201 };
+    } catch (error) {
+      if (error.code === "23505") return { data: { message: "A flower with this ID already exists." }, status: 409 };
+      throw error;
+    }
+  });
+}
+
+async function handleAdminRemoveFlower(request, env, flowerId) {
+  const access = await getAdminUser(request, env);
+  if (!access.user) return { data: { message: access.message }, status: access.status };
+  if (!/^[a-z0-9_-]{1,80}$/i.test(flowerId)) {
+    return { data: { message: "Invalid flower ID." }, status: 400 };
+  }
+  return withDatabase(env, async (db) => {
+    const result = await db.query(
+      "UPDATE bloomspace_flowers SET is_active=FALSE, updated_at=NOW() WHERE id=$1 AND is_active=TRUE RETURNING id",
+      [flowerId],
+    );
+    if (!result.rowCount) return { data: { message: "Active flower not found." }, status: 404 };
+    return { data: { removed: true, id: flowerId }, status: 200 };
+  });
+}
+
 async function handleAdminAccess(request, env) {
   const result = await getAdminUser(request, env);
   if (!result.user) return { data: { isAdmin: false, message: result.message }, status: result.status };
@@ -600,6 +727,31 @@ export default {
 
       if (request.method === "GET" && path === "/api/auth/me") {
         const result = await handleMe(request, env);
+        return respond(request, env, result.data, result.status);
+      }
+
+      if (request.method === "GET" && path === "/api/flowers") {
+        const result = await handleListFlowers(request, env);
+        return respond(request, env, result.data, result.status);
+      }
+
+      if (request.method === "GET" && path === "/api/admin/flowers") {
+        const result = await handleAdminListFlowers(request, env);
+        return respond(request, env, result.data, result.status);
+      }
+
+      if (request.method === "POST" && path === "/api/admin/flowers") {
+        const result = await handleAdminSaveFlower(request, env);
+        return respond(request, env, result.data, result.status);
+      }
+
+      const adminFlowerMatch = path.match(/^\\/api\\/admin\\/flowers\\/([a-z0-9_-]{1,80})$/i);
+      if (adminFlowerMatch && request.method === "PUT") {
+        const result = await handleAdminSaveFlower(request, env, adminFlowerMatch[1]);
+        return respond(request, env, result.data, result.status);
+      }
+      if (adminFlowerMatch && request.method === "DELETE") {
+        const result = await handleAdminRemoveFlower(request, env, adminFlowerMatch[1]);
         return respond(request, env, result.data, result.status);
       }
 
