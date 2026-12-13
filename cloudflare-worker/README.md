@@ -9,6 +9,9 @@ This Worker is the free-tier deployment target for the BloomSpace mobile API. It
 - `GET /api/auth/session` (validates the current Neon Managed Auth session cookie)
 - `GET /api/orders` (lists the signed-in customer's order requests)
 - `POST /api/orders` (saves a signed-in customer's order request)
+- `GET /api/admin/access` (checks whether the signed-in user is an admin)
+- `GET /api/admin/orders` (lists customer orders for admins)
+- `POST /api/admin/orders/status` (updates an order status for admins)
 - `GET /api/auth/me` (legacy JWT route; transitional only)
 - `POST /api/identify`
 
@@ -85,6 +88,12 @@ Add this variable (it is the public Neon Auth base URL, not a password):
 
 - `NEON_AUTH_BASE_URL`: `https://ep-autumn-term-big1jbqm.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth`
 
+To enable the Admin dashboard, add this Worker variable:
+
+- `BLOOMSPACE_ADMIN_EMAILS`: the exact email address used by the admin's Neon Auth account. For multiple admins, separate email addresses with commas.
+
+Only email addresses listed in this server-side variable receive admin access. Do not add an admin toggle or role flag in the mobile app. If this variable is empty, no account receives admin access. After changing Worker variables, redeploy or restart the Worker as required by the Cloudflare dashboard.
+
 The Worker uses this URL to call Neon Auth's `get-session` endpoint and validate the session cookie on `GET /api/auth/session`. The Expo app sends its securely stored session cookie to the Worker; the Worker asks Neon Auth to validate it.
 
 Add this secret when photo identification is ready:
@@ -116,4 +125,4 @@ Restart Expo after changing the environment file.
 - The old Worker JWT login routes are transitional and must not be used for new mobile authentication.
 - Photo identification remains unavailable until a Pl@ntNet API key is configured.
 - The Free plan has daily usage limits. If a limit is reached, the affected requests may stop working until the quota resets.
-- Order request routes and the mobile integration are committed, but the database migration must be applied and the Worker must be deployed before order requests can work. Runtime testing is still pending.
+- Order request and admin routes plus their mobile screens are committed. Apply `migrations/0001_bloomspace_orders.sql` in Neon, configure `NEON_AUTH_BASE_URL`, set `BLOOMSPACE_ADMIN_EMAILS` to the admin account email, and deploy the Worker before using these features. Runtime testing is still pending.
