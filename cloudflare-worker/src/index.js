@@ -134,7 +134,7 @@ async function neonAuthenticatedUser(request, env) {
   const cookie = request.headers.get("Cookie") || request.headers.get("cookie");
   if (!cookie) return null;
 
-  const sessionResponse = await fetch(baseUrl.replace(/\\/$/, "") + "/get-session", {
+  const sessionResponse = await fetch(baseUrl.replace(/\/$/, "") + "/get-session", {
     method: "GET",
     headers: { Cookie: cookie, Accept: "application/json" },
   });
