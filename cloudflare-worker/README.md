@@ -6,7 +6,8 @@ This Worker is the free-tier deployment target for the BloomSpace mobile API. It
 - `GET /api/ready`
 - `POST /api/auth/register`
 - `POST /api/auth/login`
-- `GET /api/auth/me`
+- `GET /api/auth/session` (verifies a Neon Managed Auth JWT)
+- `GET /api/auth/me` (legacy JWT route; transitional only)
 - `POST /api/identify`
 
 It connects to the existing Neon PostgreSQL database through Cloudflare Hyperdrive. Password hashing and verification use PostgreSQL's `pgcrypto` extension so expensive password work does not consume the Worker's small Free-plan CPU allowance.
@@ -72,14 +73,23 @@ Keep the binding inside the top-level JSON object. The ID is not the database pa
 
 If the Git integration screen uses different wording, keep the project root set to `cloudflare-worker` so it reads this folder's `wrangler.jsonc`.
 
-## 6. Add secrets
+## 6. Add Worker variables and secrets
 
-In the deployed Worker, open **Settings → Variables and Secrets** and add:
+In the deployed Worker, open **Settings → Variables and Secrets**.
 
-- `JWT_SECRET`: a private random string with at least 32 characters.
-- `PLANTNET_API_KEY`: optional for now; add the private Pl@ntNet API key later to enable flower photo identification.
+Add this variable (it is the public Neon Auth base URL, not a password):
 
-Never put these values in the mobile app or commit them to GitHub. `JWT_SECRET` is required for account registration and login. The Pl@ntNet key is only required for photo identification.
+- `NEON_AUTH_BASE_URL`: `https://ep-autumn-term-big1jbqm.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth`
+
+The Worker uses this URL to retrieve Neon Auth's public JWKS and verify access tokens on `GET /api/auth/session`. The token itself must be sent in an `Authorization: Bearer <token>` header.
+
+Add this secret when photo identification is ready:
+
+- `PLANTNET_API_KEY`: private Pl@ntNet API key.
+
+The old `JWT_SECRET` is only used by the transitional legacy `/api/auth/register`, `/api/auth/login`, and `/api/auth/me` endpoints. The mobile app should use Neon Managed Auth instead. Do not create new accounts through the legacy endpoints; they are scheduled for removal after the mobile app has been connected to Neon JWTs.
+
+Never put database connection strings, private API keys, or JWT secrets in the mobile app or commit them to GitHub.
 
 ## 7. Check the API
 
@@ -98,7 +108,8 @@ Restart Expo after changing the environment file.
 
 ## Notes
 
-- The Worker uses the same request and response shapes expected by the current mobile app.
+- The Worker has a Neon Managed Auth JWT verification endpoint at `GET /api/auth/session`.
+- The old Worker JWT login routes are transitional and must not be used for new mobile authentication.
 - Photo identification remains unavailable until a Pl@ntNet API key is configured.
 - The Free plan has daily usage limits. If a limit is reached, the affected requests may stop working until the quota resets.
 - This Worker has not been deployed or runtime-tested yet. Complete the dashboard setup and verify both health endpoints before testing the mobile app.
