@@ -1361,7 +1361,11 @@ export default function App() {
               </Text>
             </View>
 
-            {orders.length === 0 ? (
+            {ordersLoading && orders.length === 0 ? (
+              <View style={{ backgroundColor: 'rgba(255,251,248,0.95)', borderRadius: 17, padding: 24, alignItems: 'center' }}>
+                <Text style={{ color: '#76565B', fontSize: 11 }}>Loading your saved orders…</Text>
+              </View>
+            ) : orders.length === 0 ? (
               <View style={{ backgroundColor: 'rgba(255,251,248,0.95)', borderRadius: 17, borderWidth: 1, borderColor: '#F0DDD6', padding: 24, alignItems: 'center', marginTop: 8 }}>
                 <Text style={{ fontSize: 42, marginBottom: 10 }}>📦</Text>
                 <Text style={{ color: '#76565B', fontSize: 17, fontWeight: '700', fontFamily: 'serif' }}>No orders yet</Text>
