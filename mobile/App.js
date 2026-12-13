@@ -242,7 +242,7 @@ export default function App() {
   const [identificationError, setIdentificationError] = useState('');
   const [careGuideVisible, setCareGuideVisible] = useState(false);
   const [profileVisible, setProfileVisible] = useState(false);
-  const [authVisible, setAuthVisible] = useState(false);
+  const [authVisible, setAuthVisible] = useState(true);
   const [authMode, setAuthMode] = useState('login');
   const [authName, setAuthName] = useState('');
   const [authEmail, setAuthEmail] = useState('');
@@ -401,6 +401,9 @@ export default function App() {
       }
       setAuthUser(null);
       setAuthPassword('');
+      setActiveTab('Home');
+      setAuthMode('login');
+      setAuthVisible(true);
       Alert.alert('Signed out', 'You have safely signed out of BloomSpace.');
     } catch (_error) {
       Alert.alert('Could not sign out', 'Please try again.');
@@ -590,6 +593,7 @@ export default function App() {
             fullName: result.data.user.name || result.data.user.email,
             email: result.data.user.email,
           });
+          setAuthVisible(false);
         }
       } catch (_error) {
         // Preserve the token during temporary network outages.
@@ -1857,7 +1861,7 @@ export default function App() {
         animationType="fade"
         transparent={false}
         statusBarTranslucent
-        onRequestClose={() => setAuthVisible(false)}
+        onRequestClose={() => { if (authUser) setAuthVisible(false); }}
       >
         <ImageBackground
           source={{ uri: 'https://images.unsplash.com/photo-1762146954502-67ab406a2b52?auto=format&fit=crop&w=1200&q=85' }}
@@ -1883,14 +1887,16 @@ export default function App() {
                     <Text style={styles.authBrandCaption}>BOTANICAL ATELIER</Text>
                   </View>
                 </View>
-                <TouchableOpacity
-                  style={styles.authCloseButton}
-                  onPress={() => setAuthVisible(false)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Close sign in"
-                >
-                  <Text style={styles.authCloseText}>×</Text>
-                </TouchableOpacity>
+                {authUser ? (
+                  <TouchableOpacity
+                    style={styles.authCloseButton}
+                    onPress={() => setAuthVisible(false)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Close sign in"
+                  >
+                    <Text style={styles.authCloseText}>×</Text>
+                  </TouchableOpacity>
+                ) : <View style={styles.authCloseButton}><Text style={styles.authCloseText}>✿</Text></View>}
               </View>
 
               <Text style={styles.authEyebrow}>WELCOME TO YOUR LITTLE GARDEN</Text>
