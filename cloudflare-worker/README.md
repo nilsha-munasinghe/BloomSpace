@@ -6,7 +6,9 @@ This Worker is the free-tier deployment target for the BloomSpace mobile API. It
 - `GET /api/ready`
 - `POST /api/auth/register`
 - `POST /api/auth/login`
-- `GET /api/auth/session` (verifies a Neon Managed Auth JWT)
+- `GET /api/auth/session` (validates the current Neon Managed Auth session cookie)
+- `GET /api/orders` (lists the signed-in customer's order requests)
+- `POST /api/orders` (saves a signed-in customer's order request)
 - `GET /api/auth/me` (legacy JWT route; transitional only)
 - `POST /api/identify`
 
@@ -14,7 +16,7 @@ It connects to the existing Neon PostgreSQL database through Cloudflare Hyperdri
 
 ## 1. Prepare the Neon database
 
-The `users` table has already been created in the Neon project. Because the Cloudflare Worker uses PostgreSQL `pgcrypto` for bcrypt-compatible password hashing and stores API rate limits, open the Neon SQL Editor and run:
+The `users` table has already been created in the Neon project. Open the Neon SQL Editor and run the following setup SQL. The order migration is also available at `cloudflare-worker/migrations/0001_bloomspace_orders.sql`; run that file's contents in the Neon SQL Editor to create the order and order-item tables:
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -25,6 +27,8 @@ CREATE TABLE IF NOT EXISTS api_rate_limits (
   request_count INTEGER NOT NULL DEFAULT 1
 );
 ```
+
+Then run the SQL in `migrations/0001_bloomspace_orders.sql` in the same Neon database. The Worker cannot save or list orders until this migration has been applied.
 
 Running these statements is safe if the objects already exist.
 
@@ -108,8 +112,8 @@ Restart Expo after changing the environment file.
 
 ## Notes
 
-- The Worker has a Neon Managed Auth JWT verification endpoint at `GET /api/auth/session`.
+- The Worker validates the Neon Managed Auth session cookie through Neon Auth's `get-session` endpoint at `GET /api/auth/session`.
 - The old Worker JWT login routes are transitional and must not be used for new mobile authentication.
 - Photo identification remains unavailable until a Pl@ntNet API key is configured.
 - The Free plan has daily usage limits. If a limit is reached, the affected requests may stop working until the quota resets.
-- This Worker has not been deployed or runtime-tested yet. Complete the dashboard setup and verify both health endpoints before testing the mobile app.
+- Order request routes and the mobile integration are committed, but the database migration must be applied and the Worker must be deployed before order requests can work. Runtime testing is still pending.
