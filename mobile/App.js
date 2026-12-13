@@ -266,6 +266,10 @@ export default function App() {
   const [cartItems, setCartItems] = useState([]);
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [adminAccess, setAdminAccess] = useState(false);
+  const [adminOrders, setAdminOrders] = useState([]);
+  const [adminOrdersLoading, setAdminOrdersLoading] = useState(false);
+  const [adminSavingOrderId, setAdminSavingOrderId] = useState(null);
   const [checkoutAddress, setCheckoutAddress] = useState('');
   const [checkoutPhone, setCheckoutPhone] = useState('');
   const [checkoutNote, setCheckoutNote] = useState('');
@@ -618,6 +622,54 @@ export default function App() {
     restoreSession();
     return () => { isMounted = false; };
   }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    if (!authUser) {
+      setAdminAccess(false);
+      return () => { isMounted = false; };
+    }
+    authenticatedApiFetch('/api/admin/access')
+      .then((result) => { if (isMounted) setAdminAccess(result.isAdmin === true); })
+      .catch(() => { if (isMounted) setAdminAccess(false); });
+    return () => { isMounted = false; };
+  }, [authUser]);
+
+  useEffect(() => {
+    let isMounted = true;
+    if (!adminAccess || activeTab !== 'Admin') return () => { isMounted = false; };
+    const loadAdminOrders = async () => {
+      setAdminOrdersLoading(true);
+      try {
+        const result = await authenticatedApiFetch('/api/admin/orders');
+        if (isMounted && Array.isArray(result.orders)) setAdminOrders(result.orders);
+      } catch (error) {
+        if (isMounted) Alert.alert('Admin orders unavailable', error.message || 'Please try again.');
+      } finally {
+        if (isMounted) setAdminOrdersLoading(false);
+      }
+    };
+    loadAdminOrders();
+    return () => { isMounted = false; };
+  }, [adminAccess, activeTab]);
+
+  const updateAdminOrderStatus = async (orderNumber, status) => {
+    setAdminSavingOrderId(orderNumber);
+    try {
+      await authenticatedApiFetch('/api/admin/orders/status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderNumber, status }),
+      });
+      setAdminOrders((current) => current.map((order) =>
+        order.id === orderNumber ? { ...order, status } : order
+      ));
+    } catch (error) {
+      Alert.alert('Could not update order', error.message || 'Please try again.');
+    } finally {
+      setAdminSavingOrderId(null);
+    }
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -1455,6 +1507,67 @@ export default function App() {
               </View>
             ))}
           </View>
+        ) : activeTab === 'Admin' && adminAccess ? (
+          <View style={{ backgroundColor: '#FFF0E9', marginHorizontal: -20, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 28, minHeight: 560 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#B17F82', fontSize: 8, letterSpacing: 1.5, fontWeight: '800' }}>BLOOMSPACE MANAGEMENT</Text>
+                <Text style={{ color: '#714F57', fontSize: 27, fontWeight: '700', fontFamily: 'serif', marginTop: 5 }}>Order dashboard</Text>
+              </View>
+              <TouchableOpacity onPress={() => setActiveTab('Profile')} style={{ backgroundColor: '#F9DCD5', borderRadius: 12, paddingHorizontal: 13, paddingVertical: 10 }}>
+                <Text style={{ color: '#95656B', fontSize: 10, fontWeight: '800' }}>My space</Text>
+              </TouchableOpacity>
+            </View>
+            <Text style={{ color: '#A18483', fontSize: 10, lineHeight: 16, marginBottom: 15 }}>Review customer requests and update each order as it moves forward.</Text>
+            {adminOrdersLoading ? (
+              <View style={{ backgroundColor: '#FFFBF8', borderRadius: 15, padding: 22, alignItems: 'center' }}>
+                <Text style={{ color: '#76565B', fontSize: 11 }}>Loading customer orders…</Text>
+              </View>
+            ) : adminOrders.length === 0 ? (
+              <View style={{ backgroundColor: '#FFFBF8', borderRadius: 15, padding: 22, alignItems: 'center' }}>
+                <Text style={{ fontSize: 34, marginBottom: 8 }}>🌷</Text>
+                <Text style={{ color: '#76565B', fontSize: 15, fontWeight: '700' }}>No customer orders yet</Text>
+                <Text style={{ color: '#A18483', fontSize: 10, marginTop: 6 }}>New order requests will appear here.</Text>
+              </View>
+            ) : adminOrders.map((order) => (
+              <View key={order.id} style={{ backgroundColor: '#FFFBF8', borderRadius: 16, borderWidth: 1, borderColor: '#F0DDD6', padding: 14, marginBottom: 13 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 9 }}>
+                  <Text style={{ color: '#76565B', fontSize: 12, fontWeight: '800', flex: 1 }}>{order.id}</Text>
+                  <Text style={{ color: '#A66F78', fontSize: 9, fontWeight: '800' }}>{order.status}</Text>
+                </View>
+                <Text style={{ color: '#A18483', fontSize: 9, marginBottom: 8 }}>{new Date(order.createdAt).toLocaleString()}</Text>
+                {order.items.map((item) => (
+                  <Text key={item.id} style={{ color: '#76565B', fontSize: 10, lineHeight: 17 }}>{item.name} × {item.quantity}</Text>
+                ))}
+                <View style={{ height: 1, backgroundColor: '#F1E4DE', marginVertical: 10 }} />
+                <Text style={{ color: '#76565B', fontSize: 10, fontWeight: '700' }}>Customer delivery details</Text>
+                <Text style={{ color: '#A18483', fontSize: 9, lineHeight: 15, marginTop: 5 }}>{order.address}</Text>
+                <Text style={{ color: '#A18483', fontSize: 9, lineHeight: 15 }}>Phone: {order.phone}</Text>
+                <Text style={{ color: '#A18483', fontSize: 9, lineHeight: 15 }}>Delivery: {order.deliveryMethod} · Payment: {order.paymentMethod}</Text>
+                {order.note ? <Text style={{ color: '#A18483', fontSize: 9, lineHeight: 15, marginTop: 5 }}>Note: {order.note}</Text> : null}
+                <Text style={{ color: '#76565B', fontSize: 9, fontWeight: '800', marginTop: 13, marginBottom: 8 }}>UPDATE ORDER STATUS</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
+                  {['Confirmed', 'Preparing', 'Ready for collection', 'Out for delivery', 'Completed', 'Cancelled'].map((status) => (
+                    <TouchableOpacity
+                      key={status}
+                      disabled={adminSavingOrderId === order.id || order.status === status}
+                      onPress={() => updateAdminOrderStatus(order.id, status)}
+                      style={{ borderRadius: 9, paddingHorizontal: 9, paddingVertical: 8, backgroundColor: order.status === status ? '#E7D8D2' : '#F8E5DF', opacity: adminSavingOrderId === order.id ? 0.5 : 1 }}
+                    >
+                      <Text style={{ color: '#95656B', fontSize: 8, fontWeight: '800' }}>{adminSavingOrderId === order.id && order.status !== status ? 'Saving…' : status}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            ))}
+            <TouchableOpacity onPress={() => {
+              authenticatedApiFetch('/api/admin/orders')
+                .then((result) => setAdminOrders(Array.isArray(result.orders) ? result.orders : []))
+                .catch((error) => Alert.alert('Refresh failed', error.message || 'Please try again.'));
+            }} style={{ alignItems: 'center', paddingVertical: 13 }}>
+              <Text style={{ color: '#95656B', fontSize: 10, fontWeight: '800' }}>↻  Refresh orders</Text>
+            </TouchableOpacity>
+          </View>
         ) : activeTab === 'Favorites' ? (
           <>
             <View style={styles.screenIntro}>
@@ -1534,6 +1647,7 @@ export default function App() {
 
             <View style={{ backgroundColor: 'rgba(255,251,248,0.96)', borderRadius: 17, borderWidth: 1, borderColor: '#F0DDD6', paddingVertical: 5, paddingHorizontal: 13, marginBottom: 17 }}>
               {[
+                ...(adminAccess ? [{ icon: '🛠️', label: 'Admin order management', action: () => setActiveTab('Admin') }] : []),
                 { icon: '📦', label: 'My orders', action: () => setActiveTab('Orders') },
                 { icon: '♡', label: 'Favourites', action: () => setActiveTab('Favorites') },
                 { icon: '📍', label: 'Delivery addresses', action: () => Alert.alert('Delivery addresses', 'Your saved delivery addresses will be available here in a future update.') },
