@@ -81,7 +81,7 @@ Add this variable (it is the public Neon Auth base URL, not a password):
 
 - `NEON_AUTH_BASE_URL`: `https://ep-autumn-term-big1jbqm.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth`
 
-The Worker uses this URL to retrieve Neon Auth's public JWKS and verify access tokens on `GET /api/auth/session`. The token itself must be sent in an `Authorization: Bearer <token>` header.
+The Worker uses this URL to call Neon Auth's `get-session` endpoint and validate the session cookie on `GET /api/auth/session`. The Expo app sends its securely stored session cookie to the Worker; the Worker asks Neon Auth to validate it.
 
 Add this secret when photo identification is ready:
 
