@@ -142,7 +142,7 @@ async function neonAuthenticatedUser(request, env) {
     const issuer = authUrl.origin;
     let jwks = neonJwksCache.get(baseUrl);
     if (!jwks) {
-      jwks = createRemoteJWKSet(new URL(baseUrl.replace(/\\/$/, "") + "/.well-known/jwks.json"));
+      jwks = createRemoteJWKSet(new URL(baseUrl.replace(/\/$/, "") + "/.well-known/jwks.json"));
       neonJwksCache.set(baseUrl, jwks);
     }
     const { payload } = await jwtVerify(token, jwks, {
