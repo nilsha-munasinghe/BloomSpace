@@ -1,5 +1,5 @@
 import { Client } from "pg";
-import { SignJWT, jwtVerify, createRemoteJWKSet } from "jose";
+import { SignJWT, jwtVerify } from "jose";
 
 const encoder = new TextEncoder();
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -29,7 +29,7 @@ function corsHeaders(request, env) {
   return {
     "Access-Control-Allow-Origin": allowed.length > 0 ? origin : "*",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type, Cookie",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
   };
@@ -126,38 +126,29 @@ async function authenticatedUser(request, env) {
   }
 }
 
-// Verify a Managed Neon Auth JWT for requests from the mobile app.
-const neonJwksCache = new Map();
-
+// Ask Neon Managed Auth to validate the mobile session cookie.
 async function neonAuthenticatedUser(request, env) {
   const baseUrl = env.NEON_AUTH_BASE_URL;
   if (!baseUrl) throw new Error("NEON_AUTH_NOT_CONFIGURED");
 
-  const authorization = request.headers.get("Authorization") || "";
-  const [scheme, token] = authorization.split(" ");
-  if (scheme !== "Bearer" || !token) return null;
+  const cookie = request.headers.get("Cookie") || request.headers.get("cookie");
+  if (!cookie) return null;
 
-  try {
-    const authUrl = new URL(baseUrl);
-    const issuer = authUrl.origin;
-    let jwks = neonJwksCache.get(baseUrl);
-    if (!jwks) {
-      jwks = createRemoteJWKSet(new URL(baseUrl.replace(/\/$/, "") + "/.well-known/jwks.json"));
-      neonJwksCache.set(baseUrl, jwks);
-    }
-    const { payload } = await jwtVerify(token, jwks, {
-      algorithms: ["EdDSA"],
-      issuer,
-    });
-    if (!payload.sub) return null;
-    return {
-      id: String(payload.sub),
-      email: typeof payload.email === "string" ? payload.email : null,
-      name: typeof payload.name === "string" ? payload.name : null,
-    };
-  } catch {
-    return null;
-  }
+  const sessionResponse = await fetch(baseUrl.replace(/\\/$/, "") + "/get-session", {
+    method: "GET",
+    headers: { Cookie: cookie, Accept: "application/json" },
+  });
+  if (!sessionResponse.ok) return null;
+
+  const sessionData = await sessionResponse.json();
+  const user = sessionData?.user || sessionData?.data?.user;
+  if (!user?.id) return null;
+
+  return {
+    id: String(user.id),
+    email: typeof user.email === "string" ? user.email : null,
+    name: typeof user.name === "string" ? user.name : null,
+  };
 }
 
 async function handleNeonSession(request, env) {
