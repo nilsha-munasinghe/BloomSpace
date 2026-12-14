@@ -47,6 +47,9 @@ Last reviewed: 2026-12-14
 
 ## Automated validation (2026-12-14)
 
+- Mobile validation run `49293175387` completed successfully after the form-validation unit tests were added. The workflow ran `npm test`, checked Expo dependency compatibility, validated the Expo configuration, and exported the Android JavaScript bundle.
+- Android EAS build preparation: `mobile/eas.json` already defines an internal APK `preview` profile and a production Android App Bundle profile. Added npm scripts and documented the one-time Expo login/project-linking steps. No APK has been generated yet; the Expo account/project linking step still requires the project owner's Expo session.
+
 - Mobile validation run `49283010175` completed successfully after the screen-component refactor. Dependency compatibility, Expo configuration, and Android JavaScript bundle export all passed.
 - Mobile validation run `49291636973` (run #75) completed successfully after the weather refresh fix. Dependency installation, Expo dependency compatibility, Expo public configuration, and Android JavaScript bundle export all passed. This is a build/configuration check, not a substitute for device-based end-to-end testing.
 
