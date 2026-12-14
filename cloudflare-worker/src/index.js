@@ -175,7 +175,7 @@ async function handleCreateServiceBooking(request, env) {
   const colourTheme = typeof body.colourTheme === "string" ? body.colourTheme.trim().slice(0, 120) : "";
   const note = typeof body.note === "string" ? body.note.trim().slice(0, 1500) : "";
   const guestCount = Number(body.guestCount || 1);
-  const parsedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(eventDate) ? new Date(eventDate + "T00:00:00Z") : null;
+  const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(eventDate) ? new Date(eventDate + "T00:00:00Z") : null;
 
   if (!SERVICE_TYPES.includes(serviceType)) return { data: { message: "Please choose a valid floral service." }, status: 400 };
   if (!parsedDate || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== eventDate ||
