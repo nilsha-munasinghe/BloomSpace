@@ -12,6 +12,7 @@ export default function ServicesScreen({
   openAuth,
   serviceBookingsLoading,
   serviceBookings,
+  isDarkMode = false,
 }) {
   return (
       <View style={{ backgroundColor: themeInlineColor('#FFF0E9', 'backgroundColor', isDarkMode), marginHorizontal: -20, paddingHorizontal: 18, paddingTop: 18, paddingBottom: 30, minHeight: 600 }}>
