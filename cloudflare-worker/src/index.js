@@ -160,7 +160,7 @@ async function handleNeonSession(request, env) {
   return { data: { authenticated: true, user }, status: 200 };
 }
 
-const SERVICE_TYPES = ["Custom bouquet", "Birthday", "Wedding", "Party backdrop", "Hotel flowers", "Other event"];
+const SERVICE_TYPES = ["Custom bouquet", "Birthday", "Graduation", "Wedding", "Wreath", "Flower package", "Party backdrop", "Hotel flowers", "Other event"];
 const SERVICE_STATUSES = ["Request received", "Contacting customer", "Quote sent", "Confirmed", "Preparing", "Completed", "Cancelled"];
 
 async function handleCreateServiceBooking(request, env) {
