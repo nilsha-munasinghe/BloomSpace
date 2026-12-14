@@ -50,3 +50,8 @@ export function createThemedStyles(styles, enabled) {
   });
   return result;
 }
+
+// Theme a colour used in a screen's inline style prop.
+export function themeInlineColor(value, property, enabled) {
+  return enabled ? themedColor(value, property) : value;
+}
