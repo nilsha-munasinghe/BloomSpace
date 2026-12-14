@@ -21,7 +21,7 @@ Last reviewed: 2026-12-14
 - The current UI is light-theme only; a complete dark-mode switch has not been implemented.
 
 
-- Reusable modal components (2026-12-14): flower photo selection/identification UI is in `mobile/src/components/IdentifyFlowerModal.js`, and plant-care guidance is in `mobile/src/components/FlowerCareGuideModal.js`. App-level state, image-picker actions, identification request handling, and care-guide visibility remain owned by `mobile/App.js`.
+- Reusable modal components (2026-12-14): flower photo selection/identification UI is in `mobile/src/components/IdentifyFlowerModal.js`, and plant-care guidance is in `mobile/src/components/FlowerCareGuideModal.js`, and care reminder setup is in `mobile/src/components/CareReminderModal.js`. App-level state, image-picker actions, identification request handling, and care-guide visibility remain owned by `mobile/App.js`.
 
 ## Backend and database
 
