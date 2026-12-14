@@ -13,8 +13,16 @@ function luminance(hex) {
   return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
 }
 
+function luminanceFromRgba(value) {
+  const parts = value.match(/[\\d.]+/g);
+  if (!parts || parts.length < 3) return 1;
+  return (Number(parts[0]) + Number(parts[1]) + Number(parts[2])) / (3 * 255);
+}
+
 function themedColor(value, property) {
-  if (typeof value !== 'string' || !value.startsWith('#') || value.length < 7) return value;
+  if (typeof value !== 'string') return value;
+  if (property === 'backgroundColor' && value.startsWith('rgba(') && luminanceFromRgba(value) > 0.7) return DARK_SURFACE_SOFT;
+  if (!value.startsWith('#') || value.length < 7) return value;
   const lightness = luminance(value);
   if (property === 'backgroundColor' && lightness > 0.72) return DARK_SURFACE;
   if (property === 'backgroundColor' && lightness > 0.42) return DARK_SURFACE_SOFT;
@@ -34,7 +42,7 @@ export function createThemedStyles(styles, enabled) {
     }
     const themed = {};
     Object.entries(style).forEach(([property, value]) => {
-      themed[property] = ['backgroundColor', 'borderColor', 'color'].includes(property)
+      themed[property] = (property === 'backgroundColor' || property === 'color' || property.toLowerCase().includes('border') && property.toLowerCase().includes('color'))
         ? themedColor(value, property)
         : value;
     });
