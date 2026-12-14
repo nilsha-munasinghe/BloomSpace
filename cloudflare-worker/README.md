@@ -138,7 +138,7 @@ Restart Expo after changing the environment file.
 
 Apply `migrations/0003_bloomspace_service_bookings.sql` to the Neon database before using floral service booking requests.
 
-- `POST /api/service-bookings`: signed-in customer submits a custom bouquet, birthday, wedding, party backdrop, hotel flowers, or other event request.
+- `POST /api/service-bookings`: signed-in customer submits a custom bouquet, birthday, graduation, wedding, wreath, flower package, party backdrop, hotel flowers, or other event request.
 - `GET /api/service-bookings`: signed-in customer lists their own requests.
 - `GET /api/admin/service-bookings`: admin lists all requests.
 - `POST /api/admin/service-bookings/status`: admin updates a request status.
