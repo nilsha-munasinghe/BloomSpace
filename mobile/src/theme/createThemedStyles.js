@@ -14,7 +14,7 @@ function luminance(hex) {
 }
 
 function luminanceFromRgba(value) {
-  const parts = value.match(/[\\d.]+/g);
+  const parts = value.match(/[\d.]+/g);
   if (!parts || parts.length < 3) return 1;
   return (Number(parts[0]) + Number(parts[1]) + Number(parts[2])) / (3 * 255);
 }
