@@ -28,9 +28,9 @@ export default function ServicesScreen({
                         ['Party backdrop', '🎉'], ['Hotel flowers', '🏨'], ['Other event', '🌷'],
                       ].map(([value, icon]) => (
                         <TouchableOpacity key={value} onPress={() => setBookingForm((current) => ({ ...current, serviceType: value }))}
-                          style={{ width: '48%', borderRadius: 11, padding: 10, backgroundColor: bookingForm.serviceType === value ? '#875D64' : '#F8E8E2', borderWidth: 1, borderColor: bookingForm.serviceType === value ? '#875D64' : '#F0DDD6' }}>
+                          style={{ width: '48%', borderRadius: 11, padding: 10, backgroundColor: bookingForm.serviceType === value ? themeInlineColor('#875D64', 'backgroundColor', isDarkMode) : themeInlineColor('#F8E8E2', 'backgroundColor', isDarkMode), borderWidth: 1, borderColor: bookingForm.serviceType === value ? themeInlineColor('#875D64', 'borderColor', isDarkMode) : themeInlineColor('#F0DDD6', 'borderColor', isDarkMode) }}>
                           <Text style={{ fontSize: 17 }}>{icon}</Text>
-                          <Text style={{ color: bookingForm.serviceType === value ? '#FFFFFF' : '#875D64', fontSize: 9, fontWeight: '800', marginTop: 5 }}>{value}</Text>
+                          <Text style={{ color: bookingForm.serviceType === value ? themeInlineColor('#FFFFFF', 'color', isDarkMode) : themeInlineColor('#875D64', 'color', isDarkMode), fontSize: 9, fontWeight: '800', marginTop: 5 }}>{value}</Text>
                         </TouchableOpacity>
                       ))}
                     </View>
