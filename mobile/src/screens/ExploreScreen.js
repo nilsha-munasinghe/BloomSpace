@@ -3,7 +3,7 @@ import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import FlowerCard from '../components/FlowerCard';
 
 // Searchable ornamental flower catalogue.
-export default function ExploreScreen({ search, setSearch, selectedCategory, setSelectedCategory, visibleFlowers, favorites, openFlowerDetails, toggleFavorite, openIdentify }) {
+export default function ExploreScreen({ search, setSearch, selectedCategory, setSelectedCategory, visibleFlowers, favorites, openFlowerDetails, toggleFavorite, openIdentify, styles }) {
   return (
       <>
                   <View style={styles.exploreFigmaHeader}>
