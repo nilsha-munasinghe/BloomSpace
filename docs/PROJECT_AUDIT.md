@@ -66,3 +66,11 @@ Last reviewed: 2026-12-14
 - The Expo app may contain public service URLs only. Database credentials and private provider keys must remain server-side.
 - Admin authorization must be enforced by the Worker, not merely by hiding admin UI controls in the app.
 - Treat a feature as complete only after its end-to-end flow has been tested; a visible screen or successful deployment alone is not proof that the full feature works.
+
+## UI architecture progress
+
+- Extracted the animated floral background into `mobile/src/components/FloatingFlowerBackground.js`.
+- The root app now composes the reusable background component instead of keeping its animation logic and positioning styles inside `App.js`.
+- Animation cleanup remains in the component effect so the looping animations stop when the component unmounts.
+- Existing flower image URLs, positions, and animation timing were preserved during this refactor.
+- The mobile validation workflow is running for this change; do not treat the refactor as validated until that run completes successfully.
