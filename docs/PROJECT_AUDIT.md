@@ -8,6 +8,8 @@ Last reviewed: 2026-12-14
 - Neon Managed Auth email/password sign-up, sign-in, session restoration, and sign-out are wired in `mobile/src/lib/auth-client.js` and `mobile/App.js`.
 - The sign-in modal is the initial screen; protected data requests use the shared helper in `mobile/src/lib/api-client.js`.
 - Flower catalogue, categories, search, flower details, favourites, camera/gallery selection, weather guidance, and local care reminders are present.
+- API rate limiting: migration `0004_api_rate_limits.sql` creates the `api_rate_limits` table used by the flower-identification endpoint. It was tested on a temporary Neon branch, applied to production on 2026-12-14 with user approval, and verified through `information_schema`.
+- The rate-limit key is now generated with Cloudflare Web Crypto SHA-256 rather than relying on PostgreSQL's `digest()` extension; Worker deployment run `49277425133` succeeded, including health and database-readiness smoke tests.
 - Flower identification calls `POST /api/identify`. The Worker now verifies the Neon Auth session before processing a photo; the mobile app sends the session cookie. It still requires a private Pl@ntNet API key configured on the Worker.
 - Cart and checkout screens submit order requests to `POST /api/orders`. The app does not process online payments.
 - Customer order history is loaded from `GET /api/orders`.
