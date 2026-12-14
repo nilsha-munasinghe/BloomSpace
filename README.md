@@ -103,6 +103,26 @@ These are public client configuration values, not secrets.
 - The Profile screen includes a working light/dark botanical theme switch. The selected theme is saved locally with AsyncStorage and restored on the next app launch.
 - Shared screen styles, Profile, Services, Orders, Admin, the status bar, and bottom navigation respond to the selected theme. Light mode remains the default for first-time installs.
 
+### Android APK build with Expo EAS
+
+The repository includes an internal Android APK profile named `preview`. A one-time Expo account login and EAS project link are required before the first cloud build.
+
+From a terminal:
+
+```bash
+cd mobile
+npm install
+npx eas-cli login
+npx eas-cli build:configure
+npm run build:android:preview
+```
+
+- The `preview` profile produces an installable Android APK for testing.
+- Use `npm run build:android:production` only when preparing the production Android App Bundle for store distribution.
+- During `build:configure`, EAS may ask to create or link the Expo project and add its project ID to the app configuration. Keep that generated project ID in `mobile/app.json` under `expo.extra.eas.projectId`.
+- Do not commit Expo access tokens or other credentials. If using CI later, store the Expo token as a protected GitHub Actions secret named `EXPO_TOKEN`.
+- A successful JavaScript export in GitHub Actions is not an APK. The APK exists only after the EAS cloud build finishes successfully.
+
 ## Known limitations before release
 
 - Checkout currently submits an order request. It does not charge a card or process an online payment. Final pricing and payment are confirmed by the business.
