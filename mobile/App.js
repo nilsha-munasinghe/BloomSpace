@@ -1056,7 +1056,7 @@ export default function App() {
           <CameraScreen selectedImage={selectedImage} openIdentify={openIdentify} identifyFlower={identifyFlower} identifyLoading={identifyLoading} renderIdentificationResult={renderIdentificationResult} styles={styles} />
         ) : (
           <ProfileScreen authUser={authUser} adminAccess={adminAccess} setActiveTab={setActiveTab} openAuth={openAuth} signOut={signOut} />
-        }
+        )}
       </ScrollView>
 
 
