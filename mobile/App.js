@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { authClient } from './src/lib/auth-client';
 import { authenticatedApiFetch } from './src/lib/api-client';
+import BottomNavigation from './src/components/BottomNavigation';
 import {
   Alert,
   Animated,
@@ -2476,33 +2477,11 @@ export default function App() {
         </ImageBackground>
       </Modal>
 
-      <View style={styles.bottomBar}>
-        {[
-          { name: 'Home', icon: '⌂' },
-          { name: 'Explore', icon: '✿' },
-          { name: 'Camera', icon: '▣' },
-          { name: 'Favorites', icon: '♡' },
-          { name: 'Cart', icon: '🧺' },
-          { name: 'Orders', icon: '▤' },
-          { name: 'Profile', icon: '○' },
-        ].map((item) => {
-          const selected = activeTab === item.name;
-          return (
-            <TouchableOpacity
-              key={item.name}
-              style={styles.navItem}
-              onPress={() => selectTab(item.name)}
-            >
-              <Text style={[styles.navIcon, selected && styles.navIconSelected]}>
-                {item.icon}
-              </Text>
-              <Text style={[styles.navLabel, selected && styles.navLabelSelected]}>
-                {item.name}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      <BottomNavigation
+        activeTab={activeTab}
+        onSelect={selectTab}
+        cartCount={cartItems.reduce((total, item) => total + item.quantity, 0)}
+      />
     </View>
   );
 }
