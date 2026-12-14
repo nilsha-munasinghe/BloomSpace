@@ -88,3 +88,5 @@ Last reviewed: 2026-12-14
 - Extracted the Explore catalogue tile into `mobile/src/components/FlowerCard.js`; the card receives flower data, favourite state, and callbacks as props.
 - The reusable card preserves flower detail navigation and favourite toggling, and adds accessible labels for both actions.
 - The Explore screen now maps catalogue items through the shared component rather than maintaining its own card markup and styles.
+
+- Flower detail modal extraction (2026-12-14): the flower image, botanical details, care guidance, favourite action, quantity selector, basket action, and care-reminder entry point now live in `mobile/src/components/FlowerDetailsModal.js`. `App.js` continues to own the selected flower and related application state.
