@@ -31,9 +31,6 @@
     "ios": {
       "bundleIdentifier": "com.bloomspace.mobile",
       "supportsTablet": true
-    },
-    "extra": {
-      "eas": {}
     }
   }
 }
