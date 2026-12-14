@@ -69,6 +69,8 @@ Last reviewed: 2026-12-14
 
 ## UI architecture progress
 
+- Extracted the floral-services booking UI into `mobile/src/screens/ServicesScreen.js`. The app root still owns booking state, authentication callbacks, submission logic, and loaded booking data; the screen receives these through explicit props, preserving the existing API flow.
+
 - Extracted the animated floral background into `mobile/src/components/FloatingFlowerBackground.js`.
 - The root app now composes the reusable background component instead of keeping its animation logic and positioning styles inside `App.js`.
 - Animation cleanup remains in the component effect so the looping animations stop when the component unmounts.
