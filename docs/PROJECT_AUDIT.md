@@ -92,3 +92,5 @@ Last reviewed: 2026-12-14
 - Flower detail modal extraction (2026-12-14): the flower image, botanical details, care guidance, favourite action, quantity selector, basket action, and care-reminder entry point now live in `mobile/src/components/FlowerDetailsModal.js`. `App.js` continues to own the selected flower and related application state.
 
 - Mobile validation run `49284418290` completed successfully on 2026-12-14 after the flower detail modal extraction. Dependency compatibility, Expo configuration, and Android JavaScript bundle export all passed.
+
+- Authentication UI extraction (2026-12-14): the Neon Auth sign-in/sign-up modal now lives in `mobile/src/components/AuthModal.js`; `App.js` retains authentication state, form submission, and session behavior.
