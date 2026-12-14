@@ -2,7 +2,7 @@ import React from 'react';
 import { Image, ImageBackground, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 // BloomSpace home screen with flower discovery, occasions, weather and care shortcuts.
-export default function HomeScreen({ setActiveTab, cartItems, visibleFlowers, search, setSearch, favorites, openFlowerDetails, toggleFavorite, openIdentify, weather, weatherCity, setWeatherCity, weatherLoading, weatherError }) {
+export default function HomeScreen({ setActiveTab, cartItems, visibleFlowers, search, setSearch, favorites, openFlowerDetails, toggleFavorite, openIdentify, weather, weatherCity, setWeatherCity, weatherLoading, weatherError, styles }) {
   return (
       <View style={styles.homeScene}>
                   <View pointerEvents="none" style={styles.homeBotanicalTopLeft}>
