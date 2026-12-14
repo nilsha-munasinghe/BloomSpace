@@ -64,9 +64,13 @@ async function withDatabase(env, callback) {
 
 async function isRateLimited(db, request, action, limit) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(`${action}:${ip}`));
+  const keyHash = Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
   const result = await db.query(
     `INSERT INTO api_rate_limits (key_hash, window_started_at, request_count)
-     VALUES (encode(digest($1, 'sha256'), 'hex'), NOW(), 1)
+     VALUES ($1, NOW(), 1)
      ON CONFLICT (key_hash) DO UPDATE SET
        window_started_at = CASE
          WHEN api_rate_limits.window_started_at <= NOW() - INTERVAL '15 minutes' THEN NOW()
@@ -77,7 +81,7 @@ async function isRateLimited(db, request, action, limit) {
          ELSE api_rate_limits.request_count + 1
        END
      RETURNING request_count`,
-    [`${action}:${ip}`],
+    [keyHash],
   );
   return Number(result.rows[0].request_count) > limit;
 }
