@@ -68,6 +68,7 @@ Last reviewed: 2026-12-14
 - Treat a feature as complete only after its end-to-end flow has been tested; a visible screen or successful deployment alone is not proof that the full feature works.
 
 ## UI architecture progress
+- Extracted the primary Home and Explore experiences into `mobile/src/screens/HomeScreen.js` and `ExploreScreen.js`. The Home screen retains occasion shortcuts, flower discovery, weather/care information, and service links; Explore retains catalogue filtering, search, favourites, and flower-detail navigation.
 - Extracted the customer cart and checkout interfaces into `mobile/src/screens/CartScreen.js` and `CheckoutScreen.js`. Cart item state, quantity updates, delivery/payment preferences, and order submission remain in the app root.
 - Extracted the customer order-history, flower-identification, profile, and admin-management screens into `mobile/src/screens/OrdersScreen.js`, `CameraScreen.js`, `ProfileScreen.js`, and `AdminScreen.js`. Their API calls, state, authentication, and navigation remain connected through explicit props or the existing shared API client.
 - Extracted flower identification UI into `mobile/src/screens/CameraScreen.js` and the customer account/profile UI into `mobile/src/screens/ProfileScreen.js`. Camera selection, identification actions/results, account state, sign-in, sign-out, and navigation remain controlled by the app root.
