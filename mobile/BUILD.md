@@ -11,10 +11,10 @@ BloomSpace is an Expo / React Native application. The Cloudflare Worker is a sep
 
 ## Required public build environment
 
-Set these values in the Expo / EAS project environment before building:
+These public service URLs are already configured as safe defaults in the app. You can override them in the Expo / EAS project environment if the deployment URL changes:
 
-- `EXPO_PUBLIC_NEON_AUTH_URL`: the Neon Managed Auth base URL.
-- `EXPO_PUBLIC_API_URL`: the deployed HTTPS URL of the BloomSpace Cloudflare Worker, without a trailing slash.
+- `EXPO_PUBLIC_NEON_AUTH_URL`: the BloomSpace Neon Managed Auth base URL.
+- `EXPO_PUBLIC_API_URL`: `https://bloomspace-api.nilshamunasinghe.workers.dev` (deployed Cloudflare Worker URL, without a trailing slash).
 
 These are public app configuration values. Never add database passwords, Hyperdrive connection strings, JWT secrets, or the Pl@ntNet API key to Expo environment variables.
 
@@ -49,4 +49,4 @@ For iOS, use the production profile with `--platform ios`; Apple signing and dis
 
 ## Current limitation
 
-A build has not yet been run. The deployed Worker URL and Expo EAS project ID are still required before a complete cloud build can be produced. The app should be tested on a device after the backend has been deployed and the EAS environment has been configured.
+A build has not yet been run. The Expo EAS project ID is still required before a complete cloud build can be produced. The deployed Worker URL is configured as the app default. The app should be tested on a device after the backend has been deployed and the EAS environment has been configured.
