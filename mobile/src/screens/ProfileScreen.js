@@ -41,7 +41,7 @@ export default function ProfileScreen({ authUser, adminAccess, setActiveTab, ope
                     </TouchableOpacity>
                   </View>
       
-                  <View style={{ backgroundColor: 'rgba(255,251,248,0.96)', borderRadius: 17, borderWidth: 1, borderColor: themeColor('#F0DDD6', 'borderColor'), paddingVertical: 5, paddingHorizontal: 13, marginBottom: 17 }}>
+                  <View style={{ backgroundColor: themeColor('rgba(255,251,248,0.96)', 'backgroundColor'), borderRadius: 17, borderWidth: 1, borderColor: themeColor('#F0DDD6', 'borderColor'), paddingVertical: 5, paddingHorizontal: 13, marginBottom: 17 }}>
                     {[
                       ...(adminAccess ? [{ icon: '🛠️', label: 'Admin order management', action: () => setActiveTab('Admin') }] : []),
                       { icon: '📦', label: 'My orders', action: () => setActiveTab('Orders') },
@@ -57,7 +57,7 @@ export default function ProfileScreen({ authUser, adminAccess, setActiveTab, ope
                     ))}
                   </View>
       
-                  <View style={{ backgroundColor: 'rgba(255,251,248,0.96)', borderRadius: 17, borderWidth: 1, borderColor: themeColor('#F0DDD6', 'borderColor'), padding: 15, flexDirection: 'row', alignItems: 'center', marginBottom: 17 }}>
+                  <View style={{ backgroundColor: themeColor('rgba(255,251,248,0.96)', 'backgroundColor'), borderRadius: 17, borderWidth: 1, borderColor: themeColor('#F0DDD6', 'borderColor'), padding: 15, flexDirection: 'row', alignItems: 'center', marginBottom: 17 }}>
                     <View style={{ width: 36, height: 36, borderRadius: 19, backgroundColor: themeColor('#F8EBD2', 'backgroundColor'), alignItems: 'center', justifyContent: 'center', marginRight: 11 }}>
                       <Text style={{ fontSize: 17 }}>🌙</Text>
                     </View>
@@ -70,7 +70,7 @@ export default function ProfileScreen({ authUser, adminAccess, setActiveTab, ope
                     </TouchableOpacity>
                   </View>
       
-                  <View style={{ backgroundColor: 'rgba(255,251,248,0.96)', borderRadius: 17, borderWidth: 1, borderColor: themeColor('#F0DDD6', 'borderColor'), paddingHorizontal: 13, marginBottom: 17 }}>
+                  <View style={{ backgroundColor: themeColor('rgba(255,251,248,0.96)', 'backgroundColor'), borderRadius: 17, borderWidth: 1, borderColor: themeColor('#F0DDD6', 'borderColor'), paddingHorizontal: 13, marginBottom: 17 }}>
                     <TouchableOpacity onPress={() => Alert.alert('Help & support', 'Please contact the BloomSpace team for help with your flower requests. Support messaging will be added in a future update.')} style={{ minHeight: 54, flexDirection: 'row', alignItems: 'center' }}>
                       <Text style={{ color: themeColor('#B4777F', 'color'), fontSize: 19, width: 35 }}>💬</Text>
                       <Text style={{ color: themeColor('#76565B', 'color'), fontSize: 11, fontWeight: '700', flex: 1 }}>Help & support</Text>
