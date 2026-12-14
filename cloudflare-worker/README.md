@@ -132,3 +132,16 @@ Restart Expo after changing the environment file.
 - The Free plan has daily usage limits. If a limit is reached, the affected requests may stop working until the quota resets.
 - Order request, admin order management, and admin flower catalogue routes/screens are committed. Apply migrations `0001_bloomspace_orders.sql` and `0002_bloomspace_catalogue.sql` in Neon, configure `NEON_AUTH_BASE_URL`, set `BLOOMSPACE_ADMIN_EMAILS` to the admin account email, and deploy the Worker before using these features. Runtime testing is still pending.
 - Admin flower management currently accepts an HTTPS image URL. Direct image uploads will need a later Object Storage integration.
+
+
+## Floral service bookings
+
+Apply `migrations/0003_bloomspace_service_bookings.sql` to the Neon database before using floral service booking requests.
+
+- `POST /api/service-bookings`: signed-in customer submits a custom bouquet, birthday, wedding, party backdrop, hotel flowers, or other event request.
+- `GET /api/service-bookings`: signed-in customer lists their own requests.
+- `GET /api/admin/service-bookings`: admin lists all requests.
+- `POST /api/admin/service-bookings/status`: admin updates a request status.
+
+Requests are enquiries only. The app does not take payment or confirm event availability automatically.
+
