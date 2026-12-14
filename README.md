@@ -95,6 +95,14 @@ The public service URLs are set as safe defaults in the app. An optional `mobile
 
 These are public client configuration values, not secrets.
 
+
+### Mobile design system
+
+- Main screens are separated under `mobile/src/screens/`, while shared UI components live under `mobile/src/components/`.
+- Shared design tokens are in `mobile/src/theme/tokens.js`.
+- The Profile screen includes a working light/dark botanical theme switch. The selected theme is saved locally with AsyncStorage and restored on the next app launch.
+- Shared screen styles, Profile, Services, Orders, Admin, the status bar, and bottom navigation respond to the selected theme. Light mode remains the default for first-time installs.
+
 ## Known limitations before release
 
 - Checkout currently submits an order request. It does not charge a card or process an online payment. Final pricing and payment are confirmed by the business.
