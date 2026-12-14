@@ -1072,15 +1072,16 @@ export default function App() {
             openAuth={openAuth}
             serviceBookingsLoading={serviceBookingsLoading}
             serviceBookings={serviceBookings}
+            isDarkMode={isDarkMode}
           />
         ) : activeTab === 'Cart' ? (
           <CartScreen cartItems={cartItems} setActiveTab={setActiveTab} openFlowerDetails={openFlowerDetails} updateCartQuantity={updateCartQuantity} styles={styles} />
         ) : activeTab === 'Checkout' ? (
           <CheckoutScreen cartItems={cartItems} setActiveTab={setActiveTab} checkoutAddress={checkoutAddress} setCheckoutAddress={setCheckoutAddress} checkoutPhone={checkoutPhone} setCheckoutPhone={setCheckoutPhone} deliveryMethod={deliveryMethod} setDeliveryMethod={setDeliveryMethod} paymentMethod={paymentMethod} setPaymentMethod={setPaymentMethod} checkoutNote={checkoutNote} setCheckoutNote={setCheckoutNote} submitOrderRequest={submitOrderRequest} styles={styles} />
         ) : activeTab === 'Orders' ? (
-          <OrdersScreen orders={orders} ordersLoading={ordersLoading} setActiveTab={setActiveTab} />
+          <OrdersScreen orders={orders} ordersLoading={ordersLoading} setActiveTab={setActiveTab} isDarkMode={isDarkMode} />
         ) : activeTab === 'Admin' && adminAccess ? (
-          <AdminScreen setActiveTab={setActiveTab} adminBookings={adminBookings} adminSavingBookingId={adminSavingBookingId} updateAdminBookingStatus={updateAdminBookingStatus} startNewAdminFlower={startNewAdminFlower} adminFlowerFormVisible={adminFlowerFormVisible} adminEditingFlowerId={adminEditingFlowerId} adminFlowerForm={adminFlowerForm} setAdminFlowerForm={setAdminFlowerForm} adminSavingFlower={adminSavingFlower} saveAdminFlower={saveAdminFlower} setAdminFlowerFormVisible={setAdminFlowerFormVisible} adminFlowers={adminFlowers} editAdminFlower={editAdminFlower} removeAdminFlower={removeAdminFlower} adminOrdersLoading={adminOrdersLoading} adminOrders={adminOrders} adminSavingOrderId={adminSavingOrderId} updateAdminOrderStatus={updateAdminOrderStatus} />
+          <AdminScreen setActiveTab={setActiveTab} adminBookings={adminBookings} adminSavingBookingId={adminSavingBookingId} updateAdminBookingStatus={updateAdminBookingStatus} startNewAdminFlower={startNewAdminFlower} adminFlowerFormVisible={adminFlowerFormVisible} adminEditingFlowerId={adminEditingFlowerId} adminFlowerForm={adminFlowerForm} setAdminFlowerForm={setAdminFlowerForm} adminSavingFlower={adminSavingFlower} saveAdminFlower={saveAdminFlower} setAdminFlowerFormVisible={setAdminFlowerFormVisible} adminFlowers={adminFlowers} editAdminFlower={editAdminFlower} removeAdminFlower={removeAdminFlower} adminOrdersLoading={adminOrdersLoading} adminOrders={adminOrders} adminSavingOrderId={adminSavingOrderId} updateAdminOrderStatus={updateAdminOrderStatus} isDarkMode={isDarkMode} />
         ) : activeTab === 'Favorites' ? (
           <FavoritesScreen favorites={favorites} visibleFlowers={visibleFlowers} openFlowerDetails={openFlowerDetails} toggleFavorite={toggleFavorite} setActiveTab={setActiveTab} styles={styles} />
         ) : activeTab === 'Camera' ? (
