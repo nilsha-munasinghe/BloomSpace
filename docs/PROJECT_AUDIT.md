@@ -20,6 +20,9 @@ Last reviewed: 2026-12-14
 - Admin features include flower catalogue management, order management, and service-booking status management.
 - The current UI is light-theme only; a complete dark-mode switch has not been implemented.
 
+
+- Reusable modal components (2026-12-14): flower photo selection/identification UI is in `mobile/src/components/IdentifyFlowerModal.js`, and plant-care guidance is in `mobile/src/components/FlowerCareGuideModal.js`. App-level state, image-picker actions, identification request handling, and care-guide visibility remain owned by `mobile/App.js`.
+
 ## Backend and database
 
 - The Cloudflare Worker is in `cloudflare-worker/src/index.js` and is deployed by GitHub Actions.
