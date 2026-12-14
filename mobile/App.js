@@ -13,6 +13,7 @@ import AuthModal from './src/components/AuthModal';
 import IdentifyFlowerModal from './src/components/IdentifyFlowerModal';
 import FlowerCareGuideModal from './src/components/FlowerCareGuideModal';
 import CareReminderModal from './src/components/CareReminderModal';
+import { createThemedStyles } from './src/theme/createThemedStyles';
 import ServicesScreen from './src/screens/ServicesScreen';
 import FavoritesScreen from './src/screens/FavoritesScreen';
 import OrdersScreen from './src/screens/OrdersScreen';
@@ -159,6 +160,9 @@ const categories = [
 
 
 export default function App() {
+  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [themeLoaded, setThemeLoaded] = useState(false);
+  const styles = useMemo(() => createThemedStyles(baseStyles, isDarkMode), [isDarkMode]);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [favorites, setFavorites] = useState([]);
@@ -596,6 +600,28 @@ export default function App() {
 
   useEffect(() => {
     let isMounted = true;
+    AsyncStorage.getItem('bloomspace_theme')
+      .then((savedTheme) => {
+        if (isMounted) setIsDarkMode(savedTheme === 'dark');
+      })
+      .catch(() => {
+        // Keep the light botanical theme if local preferences cannot be read.
+      })
+      .finally(() => {
+        if (isMounted) setThemeLoaded(true);
+      });
+    return () => { isMounted = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!themeLoaded) return;
+    AsyncStorage.setItem('bloomspace_theme', isDarkMode ? 'dark' : 'light').catch(() => {
+      // The selected theme remains active for this session if storage is unavailable.
+    });
+  }, [isDarkMode, themeLoaded]);
+
+  useEffect(() => {
+    let isMounted = true;
     const restoreSession = async () => {
       try {
         const result = await authClient.getSession();
@@ -1026,7 +1052,7 @@ export default function App() {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF0E9" />
+      <StatusBar barStyle={isDarkMode ? "light-content" : "dark-content"} backgroundColor={isDarkMode ? "#211B22" : "#FFF0E9"} />
       <FloatingFlowerBackground />
       <ScrollView style={styles.pageScroll}
         showsVerticalScrollIndicator={false}
@@ -1060,7 +1086,7 @@ export default function App() {
         ) : activeTab === 'Camera' ? (
           <CameraScreen selectedImage={selectedImage} openIdentify={openIdentify} identifyFlower={identifyFlower} identifyLoading={identifyLoading} renderIdentificationResult={renderIdentificationResult} styles={styles} />
         ) : (
-          <ProfileScreen authUser={authUser} adminAccess={adminAccess} setActiveTab={setActiveTab} openAuth={openAuth} signOut={signOut} />
+          <ProfileScreen authUser={authUser} adminAccess={adminAccess} setActiveTab={setActiveTab} openAuth={openAuth} signOut={signOut} isDarkMode={isDarkMode} onToggleDarkMode={() => setIsDarkMode((current) => !current)} />
         )}
       </ScrollView>
 
@@ -1190,7 +1216,7 @@ export default function App() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#FFF8FB', position: 'relative' },
   pageScroll: { zIndex: 1 },
   authSignedInCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FCEAF1', borderRadius: 17, padding: 14, marginBottom: 18 },
