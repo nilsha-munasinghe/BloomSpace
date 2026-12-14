@@ -1208,6 +1208,7 @@ export default function App() {
       <AuthModal authVisible={authVisible} setAuthVisible={setAuthVisible} authUser={authUser} authMode={authMode} setAuthMode={setAuthMode} authName={authName} setAuthName={setAuthName} authEmail={authEmail} setAuthEmail={setAuthEmail} authPassword={authPassword} setAuthPassword={setAuthPassword} authPasswordVisible={authPasswordVisible} setAuthPasswordVisible={setAuthPasswordVisible} authError={authError} authLoading={authLoading} submitAuthForm={submitAuthForm} styles={styles} />
 
       <BottomNavigation
+        isDarkMode={isDarkMode}
         activeTab={activeTab}
         onSelect={selectTab}
         cartCount={cartItems.reduce((total, item) => total + item.quantity, 0)}
