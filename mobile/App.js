@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { isValidEventDate, isValidPhoneNumber } from './src/lib/validation.mjs';
 import * as ImagePicker from 'expo-image-picker';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -39,19 +40,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-
-// Validate customer contact and event details before sending them to the API.
-const isValidPhoneNumber = (value) => {
-  const digits = String(value || '').replace(/\D/g, '');
-  return digits.length >= 7 && digits.length <= 15;
-};
-
-const isValidEventDate = (value) => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || '').trim())) return false;
-  const [year, month, day] = value.split('-').map(Number);
-  const date = new Date(year, month - 1, day);
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-};
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
