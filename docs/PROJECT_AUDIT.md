@@ -48,6 +48,7 @@ Last reviewed: 2026-12-14
 ## Automated validation (2026-12-14)
 
 - Mobile validation run `49283010175` completed successfully after the screen-component refactor. Dependency compatibility, Expo configuration, and Android JavaScript bundle export all passed.
+- Mobile validation run `49291636973` (run #75) completed successfully after the weather refresh fix. Dependency installation, Expo dependency compatibility, Expo public configuration, and Android JavaScript bundle export all passed. This is a build/configuration check, not a substitute for device-based end-to-end testing.
 
 - Mobile validation run `49275253207` completed successfully.
 - Mobile validation run `49275758902` completed successfully; dependency compatibility, Expo configuration, and Android bundle export all passed.
