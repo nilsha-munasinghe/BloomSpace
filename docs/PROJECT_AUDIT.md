@@ -13,12 +13,14 @@ Last reviewed: 2026-12-14
 - API rate limiting: migration `0004_api_rate_limits.sql` creates the `api_rate_limits` table used by the flower-identification endpoint. It was tested on a temporary Neon branch, applied to production on 2026-12-14 with user approval, and verified through `information_schema`.
 - The rate-limit key is now generated with Cloudflare Web Crypto SHA-256 rather than relying on PostgreSQL's `digest()` extension; Worker deployment run `49277425133` succeeded, including health and database-readiness smoke tests.
 - Flower identification calls `POST /api/identify`. The Worker now verifies the Neon Auth session before processing a photo; the mobile app sends the session cookie. It still requires a private Pl@ntNet API key configured on the Worker.
+- Flower identification history and plant-care reminders are stored locally with AsyncStorage. On native devices, care reminders request notification permission and schedule local daily or weekly notifications; web saves the reminder in-app but does not send device notifications.
+- Weather lookup uses Open-Meteo geocoding and forecast endpoints directly from the mobile app. Refreshing a forecast clears the previous result first so a failed lookup cannot display stale weather as if it belonged to the newly entered city.
 - Cart and checkout screens submit order requests to `POST /api/orders`. The app does not process online payments.
 - Customer order history is loaded from `GET /api/orders`.
 - Floral-service request screens submit and list bookings through the Worker API.
 - An admin area exists in `mobile/src/screens/AdminScreen.js` and is rendered by `mobile/App.js`; the Worker checks the signed-in email against the server-side `BLOOMSPACE_ADMIN_EMAILS` allowlist before returning admin data or accepting admin changes.
 - Admin features include flower catalogue management, order management, and service-booking status management.
-- The current UI is light-theme only; a complete dark-mode switch has not been implemented.
+- The app supports a persistent light/dark botanical theme. Light mode is the first-install default; the user's selection is saved in AsyncStorage and restored on launch.
 
 
 - Reusable modal components (2026-12-14): flower photo selection/identification UI is in `mobile/src/components/IdentifyFlowerModal.js`, and plant-care guidance is in `mobile/src/components/FlowerCareGuideModal.js`, and care reminder setup is in `mobile/src/components/CareReminderModal.js`. App-level state, image-picker actions, identification request handling, and care-guide visibility remain owned by `mobile/App.js`.
