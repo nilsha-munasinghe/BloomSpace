@@ -266,6 +266,15 @@ export default function App() {
   const [cartItems, setCartItems] = useState([]);
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [serviceBookings, setServiceBookings] = useState([]);
+  const [serviceBookingsLoading, setServiceBookingsLoading] = useState(false);
+  const [adminBookings, setAdminBookings] = useState([]);
+  const [adminSavingBookingId, setAdminSavingBookingId] = useState(null);
+  const [bookingSubmitting, setBookingSubmitting] = useState(false);
+  const [bookingForm, setBookingForm] = useState({
+    serviceType: 'Custom bouquet', eventDate: '', venue: '', phone: '',
+    guestCount: '1', colourTheme: '', note: '',
+  });
   const [adminAccess, setAdminAccess] = useState(false);
   const [adminOrders, setAdminOrders] = useState([]);
   const [adminOrdersLoading, setAdminOrdersLoading] = useState(false);
@@ -359,6 +368,52 @@ export default function App() {
       Alert.alert('Request submitted 🌷', 'Your order request has been saved. BloomSpace will confirm availability, final prices and payment details.');
     } catch (error) {
       Alert.alert('Could not submit order', error.message || 'Please check your connection and try again.');
+    }
+  };
+
+  const submitServiceBooking = async () => {
+    if (!authUser) {
+      openAuth('login');
+      return;
+    }
+    if (!bookingForm.eventDate.trim() || !bookingForm.venue.trim() || !bookingForm.phone.trim()) {
+      Alert.alert('A few details are missing', 'Please enter the event date, venue and contact number.');
+      return;
+    }
+    setBookingSubmitting(true);
+    try {
+      const result = await authenticatedApiFetch('/api/service-bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...bookingForm,
+          guestCount: Number(bookingForm.guestCount || 1),
+        }),
+      });
+      if (!result.booking) throw new Error('Your booking request could not be confirmed.');
+      setServiceBookings((current) => [result.booking, ...current]);
+      setBookingForm({ serviceType: 'Custom bouquet', eventDate: '', venue: '', phone: '', guestCount: '1', colourTheme: '', note: '' });
+      Alert.alert('Request received 🌷', 'Your floral service request has been saved. BloomSpace will contact you to discuss availability and pricing.');
+    } catch (error) {
+      Alert.alert('Could not send request', error.message || 'Please try again.');
+    } finally {
+      setBookingSubmitting(false);
+    }
+  };
+
+  const updateAdminBookingStatus = async (bookingNumber, status) => {
+    setAdminSavingBookingId(bookingNumber);
+    try {
+      await authenticatedApiFetch('/api/admin/service-bookings/status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookingNumber, status }),
+      });
+      setAdminBookings((current) => current.map((booking) => booking.id === bookingNumber ? { ...booking, status } : booking));
+    } catch (error) {
+      Alert.alert('Could not update booking', error.message || 'Please try again.');
+    } finally {
+      setAdminSavingBookingId(null);
     }
   };
 
@@ -661,6 +716,21 @@ export default function App() {
 
   useEffect(() => {
     let isMounted = true;
+    if (!authUser || activeTab !== 'Services') return () => { isMounted = false; };
+    setServiceBookingsLoading(true);
+    authenticatedApiFetch('/api/service-bookings')
+      .then((result) => {
+        if (isMounted && Array.isArray(result.bookings)) setServiceBookings(result.bookings);
+      })
+      .catch((error) => {
+        if (isMounted) Alert.alert('Your bookings could not be loaded', error.message || 'Please try again.');
+      })
+      .finally(() => { if (isMounted) setServiceBookingsLoading(false); });
+    return () => { isMounted = false; };
+  }, [authUser, activeTab]);
+
+  useEffect(() => {
+    let isMounted = true;
     if (!adminAccess || activeTab !== 'Admin') return () => { isMounted = false; };
     const loadAdminOrders = async () => {
       setAdminOrdersLoading(true);
@@ -674,6 +744,13 @@ export default function App() {
       }
     };
     loadAdminOrders();
+    authenticatedApiFetch('/api/admin/service-bookings')
+      .then((result) => {
+        if (isMounted && Array.isArray(result.bookings)) setAdminBookings(result.bookings);
+      })
+      .catch((error) => {
+        if (isMounted) Alert.alert('Service bookings unavailable', error.message || 'Please try again.');
+      });
     authenticatedApiFetch('/api/admin/flowers')
       .then((result) => {
         if (isMounted && Array.isArray(result.flowers)) setAdminFlowers(result.flowers);
@@ -1216,7 +1293,7 @@ export default function App() {
                   ['🏨', 'Hotel flower supplies', 'Bring beauty to every stay'],
                   ['🌷', 'Special events', 'Floral styling with care'],
                 ].map(([icon, title, subtitle], index) => (
-                  <TouchableOpacity key={title} style={[styles.homeNewServiceCard, { backgroundColor: index % 3 === 0 ? '#FBE5E0' : index % 3 === 1 ? '#F5E9E5' : '#EAF0E5' }]} onPress={() => setActiveTab('Explore')}>
+                  <TouchableOpacity key={title} style={[styles.homeNewServiceCard, { backgroundColor: index % 3 === 0 ? '#FBE5E0' : index % 3 === 1 ? '#F5E9E5' : '#EAF0E5' }]} onPress={() => setActiveTab('Services')}>
                     <Text style={styles.homeNewServiceIcon}>{icon}</Text>
                     <Text style={styles.homeNewServiceTitle}>{title}</Text>
                     <Text style={styles.homeNewServiceSubtitle}>{subtitle}</Text>
@@ -1351,6 +1428,65 @@ export default function App() {
               <Text style={styles.exploreFigmaFooterText}>Discover, learn and care for the flowers you love.</Text>
             </View>
           </>
+        ) : activeTab === 'Services' ? (
+          <View style={{ backgroundColor: '#FFF0E9', marginHorizontal: -20, paddingHorizontal: 18, paddingTop: 18, paddingBottom: 30, minHeight: 600 }}>
+            <Text style={{ color: '#B17F82', fontSize: 9, letterSpacing: 1.6, fontWeight: '800' }}>BLOOMSPACE FLORAL STUDIO</Text>
+            <Text style={{ color: '#714F57', fontSize: 27, fontWeight: '700', fontFamily: 'serif', marginTop: 6 }}>Plan something beautiful</Text>
+            <Text style={{ color: '#A18483', fontSize: 10, lineHeight: 16, marginTop: 7, marginBottom: 16 }}>Request a custom bouquet, celebration flowers, a party backdrop or regular hotel floral supplies.</Text>
+            <View style={{ backgroundColor: '#FFFBF8', borderRadius: 17, borderWidth: 1, borderColor: '#F0DDD6', padding: 15 }}>
+              <Text style={{ color: '#76565B', fontSize: 13, fontWeight: '800', marginBottom: 10 }}>Choose your service</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
+                {[
+                  ['Custom bouquet', '💐'], ['Birthday', '🎂'], ['Wedding', '💍'],
+                  ['Party backdrop', '🎉'], ['Hotel flowers', '🏨'], ['Other event', '🌷'],
+                ].map(([value, icon]) => (
+                  <TouchableOpacity key={value} onPress={() => setBookingForm((current) => ({ ...current, serviceType: value }))}
+                    style={{ width: '48%', borderRadius: 11, padding: 10, backgroundColor: bookingForm.serviceType === value ? '#875D64' : '#F8E8E2', borderWidth: 1, borderColor: bookingForm.serviceType === value ? '#875D64' : '#F0DDD6' }}>
+                    <Text style={{ fontSize: 17 }}>{icon}</Text>
+                    <Text style={{ color: bookingForm.serviceType === value ? '#FFFFFF' : '#875D64', fontSize: 9, fontWeight: '800', marginTop: 5 }}>{value}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <Text style={{ color: '#76565B', fontSize: 12, fontWeight: '800', marginTop: 18, marginBottom: 7 }}>Event details</Text>
+              {[
+                ['eventDate', 'Event date (YYYY-MM-DD)'],
+                ['venue', 'Venue / delivery location'],
+                ['phone', 'Contact number'],
+                ['guestCount', 'Guest count (if applicable)'],
+                ['colourTheme', 'Preferred colours / theme'],
+                ['note', 'Tell us what you have in mind'],
+              ].map(([key, placeholder]) => (
+                <TextInput key={key} value={bookingForm[key]} onChangeText={(value) => setBookingForm((current) => ({ ...current, [key]: value }))}
+                  placeholder={placeholder} placeholderTextColor="#B99A9A"
+                  keyboardType={key === 'guestCount' || key === 'phone' ? 'phone-pad' : 'default'}
+                  multiline={key === 'note'} autoCapitalize="sentences"
+                  style={{ borderWidth: 1, borderColor: '#EBD8D2', borderRadius: 10, paddingHorizontal: 11, paddingVertical: 11, color: '#76565B', fontSize: 10, marginTop: 8, minHeight: key === 'note' ? 76 : 43, textAlignVertical: 'top', backgroundColor: '#FFFFFF' }} />
+              ))}
+              <TouchableOpacity onPress={submitServiceBooking} disabled={bookingSubmitting}
+                style={{ backgroundColor: '#875D64', borderRadius: 11, paddingVertical: 14, alignItems: 'center', marginTop: 14, opacity: bookingSubmitting ? 0.6 : 1 }}>
+                <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '800' }}>{bookingSubmitting ? 'Sending request…' : 'Send booking request  →'}</Text>
+              </TouchableOpacity>
+              <Text style={{ color: '#A18483', fontSize: 8, lineHeight: 13, marginTop: 9 }}>This is a request only. Availability and final pricing will be confirmed by BloomSpace before anything is booked or charged.</Text>
+            </View>
+            <View style={{ marginTop: 22 }}>
+              <Text style={{ color: '#714F57', fontSize: 18, fontWeight: '700', fontFamily: 'serif', marginBottom: 10 }}>My service requests</Text>
+              {!authUser ? (
+                <TouchableOpacity onPress={() => openAuth('login')} style={{ backgroundColor: '#FFFBF8', borderRadius: 13, padding: 15 }}>
+                  <Text style={{ color: '#875D64', fontSize: 10, fontWeight: '800' }}>Sign in to save and view your requests →</Text>
+                </TouchableOpacity>
+              ) : serviceBookingsLoading ? (
+                <Text style={{ color: '#A18483', fontSize: 10 }}>Loading your requests…</Text>
+              ) : serviceBookings.length === 0 ? (
+                <Text style={{ color: '#A18483', fontSize: 10 }}>Your service requests will appear here.</Text>
+              ) : serviceBookings.map((booking) => (
+                <View key={booking.id} style={{ backgroundColor: '#FFFBF8', borderRadius: 13, padding: 13, marginBottom: 9, borderWidth: 1, borderColor: '#F0DDD6' }}>
+                  <Text style={{ color: '#76565B', fontSize: 10, fontWeight: '800' }}>{booking.serviceType} · {booking.id}</Text>
+                  <Text style={{ color: '#A18483', fontSize: 9, marginTop: 5 }}>{booking.eventDate} · {booking.venue}</Text>
+                  <Text style={{ color: '#A66F78', fontSize: 9, fontWeight: '800', marginTop: 6 }}>{booking.status}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
         ) : activeTab === 'Cart' ? (
           <View style={styles.cartScene}>
             <View pointerEvents="none" style={styles.cartBotanicalTopLeft}><Text style={styles.cartBranch}>╲</Text><Text style={styles.cartLeaf}>🌿 🍃</Text><Text style={styles.cartPetal}>🌸</Text></View>
@@ -1619,6 +1755,30 @@ export default function App() {
               </TouchableOpacity>
             </View>
             <Text style={{ color: '#A18483', fontSize: 10, lineHeight: 16, marginBottom: 15 }}>Review customer requests and update each order as it moves forward.</Text>
+            <View style={{ backgroundColor: '#FFFBF8', borderRadius: 16, borderWidth: 1, borderColor: '#F0DDD6', padding: 14, marginBottom: 13 }}>
+              <Text style={{ color: '#714F57', fontSize: 18, fontWeight: '700', fontFamily: 'serif' }}>Floral service requests</Text>
+              <Text style={{ color: '#A18483', fontSize: 9, lineHeight: 15, marginTop: 4, marginBottom: 10 }}>Review event, bouquet and hotel supply enquiries, then update their progress.</Text>
+              {adminBookings.length === 0 ? <Text style={{ color: '#A18483', fontSize: 9 }}>No service requests yet.</Text> : adminBookings.map((booking) => (
+                <View key={booking.id} style={{ borderTopWidth: 1, borderTopColor: '#F1E4DE', paddingTop: 10, marginTop: 7 }}>
+                  <Text style={{ color: '#76565B', fontSize: 10, fontWeight: '800' }}>{booking.serviceType} · {booking.id}</Text>
+                  <Text style={{ color: '#A18483', fontSize: 9, lineHeight: 15, marginTop: 4 }}>{booking.eventDate} · {booking.venue}</Text>
+                  <Text style={{ color: '#A18483', fontSize: 9 }}>Phone: {booking.phone} · Guests: {booking.guestCount}</Text>
+                  {booking.colourTheme ? <Text style={{ color: '#A18483', fontSize: 9 }}>Theme: {booking.colourTheme}</Text> : null}
+                  {booking.note ? <Text style={{ color: '#A18483', fontSize: 9, marginTop: 3 }}>Note: {booking.note}</Text> : null}
+                  <Text style={{ color: '#A66F78', fontSize: 9, fontWeight: '800', marginTop: 6 }}>STATUS: {booking.status}</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 7 }}>
+                    {['Contacting customer', 'Quote sent', 'Confirmed', 'Preparing', 'Completed', 'Cancelled'].map((status) => (
+                      <TouchableOpacity key={status} disabled={adminSavingBookingId === booking.id || booking.status === status}
+                        onPress={() => updateAdminBookingStatus(booking.id, status)}
+                        style={{ borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7, backgroundColor: booking.status === status ? '#E7D8D2' : '#F8E5DF', opacity: adminSavingBookingId === booking.id ? 0.5 : 1 }}>
+                        <Text style={{ color: '#95656B', fontSize: 7, fontWeight: '800' }}>{status}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+              ))}
+            </View>
+
             <View style={{ backgroundColor: '#FFFBF8', borderRadius: 16, borderWidth: 1, borderColor: '#F0DDD6', padding: 14, marginTop: 12 }}>
               <Text style={{ color: '#714F57', fontSize: 18, fontWeight: '700', fontFamily: 'serif' }}>Flower catalogue</Text>
               <Text style={{ color: '#A18483', fontSize: 9, lineHeight: 15, marginTop: 4, marginBottom: 12 }}>Add new flowers, update their care details, or hide flowers from customers.</Text>
