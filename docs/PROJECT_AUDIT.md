@@ -43,6 +43,7 @@ Last reviewed: 2026-12-14
 ## Automated validation (2026-12-14)
 
 - Mobile validation run `49275253207` completed successfully.
+- Mobile validation run `49275758902` also completed successfully after the Neon Auth endpoint correction; dependency compatibility, Expo configuration, and Android bundle export all passed.
 - CI installed the mobile dependencies, passed `npx expo install --check`, validated the Expo public configuration, and successfully exported the Android JavaScript bundle.
 - Worker deployment run `49275316075` completed successfully, including JavaScript syntax validation and deployed health/database readiness smoke tests.
 - These automated checks do not replace end-to-end sign-in, customer-flow, and device testing.
