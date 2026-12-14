@@ -1,7 +1,7 @@
 // Shared API helper for requests that require a signed-in BloomSpace user.
 import { authClient } from './auth-client';
 
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://bloomspace-api.nilshamunasinghe.workers.dev';
 
 export async function authenticatedApiFetch(path, options = {}) {
   if (!API_BASE_URL) {
