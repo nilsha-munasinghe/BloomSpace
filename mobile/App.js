@@ -7,6 +7,7 @@ import { authClient } from './src/lib/auth-client';
 import { authenticatedApiFetch } from './src/lib/api-client';
 import BottomNavigation from './src/components/BottomNavigation';
 import FloatingFlowerBackground from './src/components/FloatingFlowerBackground';
+import FlowerCard from './src/components/FlowerCard';
 import {
   Alert,
   Animated,
@@ -1298,34 +1299,15 @@ export default function App() {
               </View>
             ) : (
               <View style={styles.exploreFigmaGrid}>
-                {visibleFlowers.map((flower) => {
-                  const isFavorite = favorites.includes(flower.id);
-                  return (
-                    <View key={flower.id} style={styles.exploreFigmaCard}>
-                      <TouchableOpacity
-                        activeOpacity={0.9}
-                        style={styles.exploreFigmaImageWrap}
-                        onPress={() => openFlowerDetails(flower)}
-                      >
-                        <Image source={{ uri: flower.image }} style={styles.exploreFigmaImage} />
-                        <TouchableOpacity
-                          style={[styles.exploreFigmaHeart, isFavorite && styles.exploreFigmaHeartActive]}
-                          onPress={() => toggleFavorite(flower.id)}
-                        >
-                          <Text style={[styles.exploreFigmaHeartText, isFavorite && styles.exploreFigmaHeartTextActive]}>
-                            {isFavorite ? '♥' : '♡'}
-                          </Text>
-                        </TouchableOpacity>
-                      </TouchableOpacity>
-                      <TouchableOpacity onPress={() => openFlowerDetails(flower)} style={styles.exploreFigmaCardCopy}>
-                        <Text style={styles.exploreFigmaCardKicker}>{flower.category.toUpperCase()} FLOWER</Text>
-                        <Text style={styles.exploreFigmaFlowerName}>{flower.name}</Text>
-                        <Text style={styles.exploreFigmaFlowerSubtitle}>{flower.subtitle}</Text>
-                        <Text style={styles.exploreFigmaDiscover}>Discover flower  ›</Text>
-                      </TouchableOpacity>
-                    </View>
-                  );
-                })}
+                {visibleFlowers.map((flower) => (
+                  <FlowerCard
+                    key={flower.id}
+                    flower={flower}
+                    isFavorite={favorites.includes(flower.id)}
+                    onPress={() => openFlowerDetails(flower)}
+                    onToggleFavorite={() => toggleFavorite(flower.id)}
+                  />
+                ))}
               </View>
             )}
 
@@ -2989,18 +2971,6 @@ const styles = StyleSheet.create({
   exploreFigmaCollectionHeading: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 14 },
   exploreFigmaCount: { color: '#9A777B', fontSize: 8, letterSpacing: 1, fontWeight: '800', backgroundColor: '#FBE3EC', borderRadius: 9, overflow: 'hidden', paddingHorizontal: 9, paddingVertical: 7 },
   exploreFigmaGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 14 },
-  exploreFigmaCard: { width: '48.5%', marginBottom: 19 },
-  exploreFigmaImageWrap: { height: 165, borderRadius: 17, overflow: 'hidden', position: 'relative', backgroundColor: '#F4EAF0' },
-  exploreFigmaImage: { width: '100%', height: '100%' },
-  exploreFigmaHeart: { position: 'absolute', top: 9, right: 9, width: 31, height: 31, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' },
-  exploreFigmaHeartActive: { backgroundColor: '#FFF0F0' },
-  exploreFigmaHeartText: { color: '#9C718A', fontSize: 18 },
-  exploreFigmaHeartTextActive: { color: '#D77F9C' },
-  exploreFigmaCardCopy: { paddingTop: 9, paddingHorizontal: 2 },
-  exploreFigmaCardKicker: { color: '#9A777B', fontSize: 7, letterSpacing: 1, fontWeight: '700', marginBottom: 4 },
-  exploreFigmaFlowerName: { color: '#754F68', fontSize: 14, fontWeight: '600', fontFamily: 'serif' },
-  exploreFigmaFlowerSubtitle: { color: '#A88E9E', fontSize: 8, marginTop: 4 },
-  exploreFigmaDiscover: { color: '#754F68', fontSize: 9, fontWeight: '700', marginTop: 7 },
   exploreFigmaReset: { backgroundColor: '#754F68', borderRadius: 10, paddingHorizontal: 15, paddingVertical: 10, marginTop: 13 },
   exploreFigmaResetText: { color: '#FFFFFF', fontSize: 10, fontWeight: '700' },
   exploreFigmaBotanist: { backgroundColor: '#754F68', borderRadius: 21, padding: 18, flexDirection: 'row', alignItems: 'center', overflow: 'hidden', marginTop: 8, marginBottom: 22 },
