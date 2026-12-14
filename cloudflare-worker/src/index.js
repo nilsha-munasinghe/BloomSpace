@@ -160,6 +160,90 @@ async function handleNeonSession(request, env) {
   return { data: { authenticated: true, user }, status: 200 };
 }
 
+const SERVICE_TYPES = ["Custom bouquet", "Birthday", "Wedding", "Party backdrop", "Hotel flowers", "Other event"];
+const SERVICE_STATUSES = ["Request received", "Contacting customer", "Quote sent", "Confirmed", "Preparing", "Completed", "Cancelled"];
+
+async function handleCreateServiceBooking(request, env) {
+  const user = await neonAuthenticatedUser(request, env);
+  if (!user) return { data: { message: "Please sign in before sending a booking request." }, status: 401 };
+
+  const body = await readJson(request);
+  const serviceType = typeof body.serviceType === "string" ? body.serviceType.trim() : "";
+  const eventDate = typeof body.eventDate === "string" ? body.eventDate.trim() : "";
+  const venue = typeof body.venue === "string" ? body.venue.trim() : "";
+  const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+  const colourTheme = typeof body.colourTheme === "string" ? body.colourTheme.trim().slice(0, 120) : "";
+  const note = typeof body.note === "string" ? body.note.trim().slice(0, 1500) : "";
+  const guestCount = Number(body.guestCount || 1);
+  const parsedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(eventDate) ? new Date(eventDate + "T00:00:00Z") : null;
+
+  if (!SERVICE_TYPES.includes(serviceType)) return { data: { message: "Please choose a valid floral service." }, status: 400 };
+  if (!parsedDate || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== eventDate ||
+      eventDate < new Date().toISOString().slice(0, 10)) {
+    return { data: { message: "Please choose a valid future event date in YYYY-MM-DD format." }, status: 400 };
+  }
+  if (venue.length < 3 || venue.length > 1000) return { data: { message: "Please enter the event venue or delivery location." }, status: 400 };
+  if (phone.length < 7 || phone.length > 40) return { data: { message: "Please enter a valid contact number." }, status: 400 };
+  if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 10000) return { data: { message: "Please enter a valid guest count." }, status: 400 };
+
+  return withDatabase(env, async (db) => {
+    const bookingNumber = "BF-" + Date.now().toString(36).toUpperCase() + "-" + crypto.randomUUID().slice(0, 6).toUpperCase();
+    const result = await db.query(
+      `INSERT INTO bloomspace_service_bookings
+        (booking_number, user_id, service_type, event_date, venue, contact_phone, guest_count, colour_theme, customer_note)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+       RETURNING booking_number, service_type, event_date, venue, contact_phone, guest_count, colour_theme, customer_note, status, created_at`,
+      [bookingNumber, user.id, serviceType, eventDate, venue, phone, guestCount, colourTheme, note],
+    );
+    return { data: { booking: serviceBookingFromRow(result.rows[0]) }, status: 201 };
+  });
+}
+
+function serviceBookingFromRow(row) {
+  return {
+    id: row.booking_number,
+    serviceType: row.service_type,
+    eventDate: row.event_date,
+    venue: row.venue,
+    phone: row.contact_phone,
+    guestCount: row.guest_count,
+    colourTheme: row.colour_theme,
+    note: row.customer_note,
+    status: row.status,
+    createdAt: row.created_at,
+  };
+}
+
+async function handleListServiceBookings(request, env, admin = false) {
+  const user = admin ? await getAdminUser(request, env) : { user: await neonAuthenticatedUser(request, env), status: 401, message: "Please sign in to view your bookings." };
+  if (!user.user) return { data: { message: user.message || "Please sign in to continue." }, status: user.status };
+  return withDatabase(env, async (db) => {
+    const result = admin
+      ? await db.query(`SELECT booking_number, service_type, event_date, venue, contact_phone, guest_count, colour_theme, customer_note, status, created_at FROM bloomspace_service_bookings ORDER BY created_at DESC LIMIT 200`)
+      : await db.query(`SELECT booking_number, service_type, event_date, venue, contact_phone, guest_count, colour_theme, customer_note, status, created_at FROM bloomspace_service_bookings WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100`, [user.user.id]);
+    return { data: { bookings: result.rows.map(serviceBookingFromRow) }, status: 200 };
+  });
+}
+
+async function handleAdminUpdateServiceBooking(request, env) {
+  const access = await getAdminUser(request, env);
+  if (!access.user) return { data: { message: access.message }, status: access.status };
+  const body = await readJson(request);
+  const bookingNumber = typeof body.bookingNumber === "string" ? body.bookingNumber.trim() : "";
+  const status = typeof body.status === "string" ? body.status.trim() : "";
+  if (!/^BF-[A-Z0-9-]{5,35}$/i.test(bookingNumber) || !SERVICE_STATUSES.includes(status)) {
+    return { data: { message: "Please provide a valid booking number and status." }, status: 400 };
+  }
+  return withDatabase(env, async (db) => {
+    const result = await db.query(
+      "UPDATE bloomspace_service_bookings SET status=$1 WHERE booking_number=$2 RETURNING booking_number, status",
+      [status, bookingNumber],
+    );
+    if (!result.rowCount) return { data: { message: "Booking not found." }, status: 404 };
+    return { data: { booking: { id: result.rows[0].booking_number, status: result.rows[0].status } }, status: 200 };
+  });
+}
+
 async function handleCreateOrder(request, env) {
   const user = await neonAuthenticatedUser(request, env);
   if (!user) {
@@ -728,6 +812,26 @@ export default {
 
       if (request.method === "GET" && path === "/api/auth/me") {
         const result = await handleMe(request, env);
+        return respond(request, env, result.data, result.status);
+      }
+
+      if (request.method === "POST" && path === "/api/service-bookings") {
+        const result = await handleCreateServiceBooking(request, env);
+        return respond(request, env, result.data, result.status);
+      }
+
+      if (request.method === "GET" && path === "/api/service-bookings") {
+        const result = await handleListServiceBookings(request, env);
+        return respond(request, env, result.data, result.status);
+      }
+
+      if (request.method === "GET" && path === "/api/admin/service-bookings") {
+        const result = await handleListServiceBookings(request, env, true);
+        return respond(request, env, result.data, result.status);
+      }
+
+      if (request.method === "POST" && path === "/api/admin/service-bookings/status") {
+        const result = await handleAdminUpdateServiceBooking(request, env);
         return respond(request, env, result.data, result.status);
       }
 
