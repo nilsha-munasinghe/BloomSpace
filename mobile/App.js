@@ -1028,9 +1028,9 @@ export default function App() {
         contentContainerStyle={styles.scrollContent}
       >
         {activeTab === 'Home' ? (
-          <HomeScreen setActiveTab={setActiveTab} cartItems={cartItems} visibleFlowers={visibleFlowers} search={search} setSearch={setSearch} favorites={favorites} openFlowerDetails={openFlowerDetails} toggleFavorite={toggleFavorite} openIdentify={openIdentify} weather={weather} weatherCity={weatherCity} setWeatherCity={setWeatherCity} weatherLoading={weatherLoading} weatherError={weatherError} />
+          <HomeScreen setActiveTab={setActiveTab} cartItems={cartItems} visibleFlowers={visibleFlowers} search={search} setSearch={setSearch} favorites={favorites} openFlowerDetails={openFlowerDetails} toggleFavorite={toggleFavorite} openIdentify={openIdentify} weather={weather} weatherCity={weatherCity} setWeatherCity={setWeatherCity} weatherLoading={weatherLoading} weatherError={weatherError} styles={styles} />
         ) : activeTab === 'Explore' ? (
-          <ExploreScreen search={search} setSearch={setSearch} selectedCategory={selectedCategory} setSelectedCategory={setSelectedCategory} visibleFlowers={visibleFlowers} favorites={favorites} openFlowerDetails={openFlowerDetails} toggleFavorite={toggleFavorite} openIdentify={openIdentify} />
+          <ExploreScreen search={search} setSearch={setSearch} selectedCategory={selectedCategory} setSelectedCategory={setSelectedCategory} visibleFlowers={visibleFlowers} favorites={favorites} openFlowerDetails={openFlowerDetails} toggleFavorite={toggleFavorite} openIdentify={openIdentify} styles={styles} />
         ) : activeTab === 'Services' ? (
           <ServicesScreen
             authUser={authUser}
