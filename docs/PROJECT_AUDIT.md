@@ -36,6 +36,10 @@ Last reviewed: 2026-12-14
 - The Worker is configured with the Neon Hyperdrive binding `HYPERDRIVE`.
 - GitHub Actions run `49275316075` completed successfully on 2026-12-14. Its post-deployment smoke test checked `GET /api/health` and `GET /api/ready`; both returned the expected success markers, including a connected database readiness response. This verifies Worker health and the Hyperdrive database connection, but not every authenticated business route.
 
+## Auth configuration review (2026-12-14)
+
+- Neon Auth's live production `base_url` was read from the Neon project configuration and compared with the Expo client default. The Expo default endpoint had a hostname typo; it was corrected in `mobile/src/lib/auth-client.js` on 2026-12-14.
+
 ## Automated validation (2026-12-14)
 
 - Mobile validation run `49275253207` completed successfully.
