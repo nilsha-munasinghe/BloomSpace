@@ -68,6 +68,7 @@ Last reviewed: 2026-12-14
 - Treat a feature as complete only after its end-to-end flow has been tested; a visible screen or successful deployment alone is not proof that the full feature works.
 
 ## UI architecture progress
+- Extracted the saved-flower collection UI into `mobile/src/screens/FavoritesScreen.js`. Favourite records, flower detail navigation, remove-favourite action, and tab navigation remain owned by the app root and are passed into the screen.
 
 - Extracted the floral-services booking UI into `mobile/src/screens/ServicesScreen.js`. The app root still owns booking state, authentication callbacks, submission logic, and loaded booking data; the screen receives these through explicit props, preserving the existing API flow.
 
