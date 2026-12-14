@@ -1,8 +1,9 @@
 import React from 'react';
 import { Alert, Image, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { authenticatedApiFetch } from '../lib/api-client';
 
 // Admin tools for floral service requests, flower catalogue, and customer orders.
-export default function AdminScreen({ setActiveTab, adminBookings, adminSavingBookingId, updateAdminBookingStatus, startNewAdminFlower, adminFlowerFormVisible, adminEditingFlowerId, adminFlowerForm, setAdminFlowerForm, adminSavingFlower, saveAdminFlower, setAdminFlowerFormVisible, adminFlowers, editAdminFlower, removeAdminFlower, adminOrdersLoading, adminOrders, adminSavingOrderId, updateAdminOrderStatus, refreshAdminOrders }) {
+export default function AdminScreen({ setActiveTab, adminBookings, adminSavingBookingId, updateAdminBookingStatus, startNewAdminFlower, adminFlowerFormVisible, adminEditingFlowerId, adminFlowerForm, setAdminFlowerForm, adminSavingFlower, saveAdminFlower, setAdminFlowerFormVisible, adminFlowers, editAdminFlower, removeAdminFlower, adminOrdersLoading, adminOrders, adminSavingOrderId, updateAdminOrderStatus }) {
   return (
       <View style={{ backgroundColor: '#FFF0E9', marginHorizontal: -20, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 28, minHeight: 560 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
