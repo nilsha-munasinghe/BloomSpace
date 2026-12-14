@@ -5,6 +5,10 @@ BloomSpace is a flower discovery, shopping-request, and floral-service booking a
 ## Project structure
 
 - `mobile/` — React Native application built with Expo.
+  - `mobile/src/components/` — reusable interface components such as bottom navigation.
+  - `mobile/src/navigation/` — central navigation item configuration.
+  - `mobile/src/theme/` — shared design tokens (colour, spacing, and corner-radius values).
+  - `mobile/src/lib/` — authentication and API client helpers.
 - `cloudflare-worker/` — Cloudflare Worker API.
 - `cloudflare-worker/migrations/` — PostgreSQL schema migrations for orders, flowers, floral-service bookings, and API rate limits.
 - `docs/` — project notes and audit documentation.
@@ -21,6 +25,12 @@ BloomSpace is a flower discovery, shopping-request, and floral-service booking a
 - Shopping basket and order-request submission.
 - Floral-service booking requests for bouquets, birthdays, graduations, weddings, wreaths, flower packages, party backdrops, hotel flowers, and other events.
 - Admin tools for managing flower catalogue entries, orders, and service bookings when the signed-in email is included in the server-side admin allowlist.
+
+## Mobile architecture and design system
+
+The mobile app keeps its existing flower-shop features while gradually moving shared UI and configuration into focused folders. The bottom navigation is a reusable component, and its labels/icons are defined centrally so navigation can be updated without editing the screen layout. Shared design tokens are provided for consistent colours, spacing, and rounded corners across future screens.
+
+The visual direction uses a soft botanical palette with warm neutral surfaces, muted rose accents, readable screen headings, and consistent rounded cards. The TaskNova reference is used for interaction clarity and project organisation; BloomSpace retains its own floral identity and business workflows.
 
 ## Backend and database
 
