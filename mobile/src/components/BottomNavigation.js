@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 8,
   },
-  item: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center' },
+  item: { flex: 1, minWidth: 0, minHeight: 54, alignItems: 'center', justifyContent: 'center' },
   iconWrap: {
     width: 34,
     height: 30,
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
   iconWrapSelected: { backgroundColor: '#F9E8ED' },
   icon: { color: '#9B8C92', fontSize: 20, lineHeight: 25 },
   iconSelected: { color: '#875D70' },
-  label: { color: '#9B8C92', fontSize: 8, fontWeight: '600', marginTop: 2 },
+  label: { color: '#9B8C92', fontSize: 9, fontWeight: '600', marginTop: 2 },
   labelSelected: { color: '#875D70', fontWeight: '800' },
   activeIndicator: { width: 13, height: 3, borderRadius: 2, backgroundColor: '#C9879D', marginTop: 4 },
   indicatorSpace: { height: 7, marginTop: 0 },
