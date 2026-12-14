@@ -79,6 +79,5 @@ export default function ProfileScreen({ authUser, adminAccess, setActiveTab, ope
                   )}
                   <Text style={{ color: '#B17F82', fontSize: 8, letterSpacing: 1.2, textAlign: 'center', marginTop: 20 }}>BLOOMSPACE  •  GROW SOMETHING BEAUTIFUL ✿</Text>
                 </View>
-              )
   );
 }
