@@ -586,6 +586,7 @@ export default function App() {
     }
     setWeatherLoading(true);
     setWeatherError('');
+    setWeather(null);
     try {
       const geoResponse = await fetch(
         'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(city) + '&count=1&language=en&format=json'
@@ -610,6 +611,7 @@ export default function App() {
         units: weatherData.current_units,
       });
     } catch (error) {
+      setWeather(null);
       setWeatherError('Weather could not be loaded right now. Please check your internet connection and try again.');
     } finally {
       setWeatherLoading(false);
