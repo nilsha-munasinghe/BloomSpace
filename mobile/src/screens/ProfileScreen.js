@@ -28,7 +28,7 @@ export default function ProfileScreen({ authUser, adminAccess, setActiveTab, ope
                   <Text style={{ color: themeColor('#B17F82', 'color'), fontSize: 8, letterSpacing: 1.7, fontWeight: '800', marginBottom: 7 }}>A SPACE THAT GROWS WITH YOU</Text>
                   <Text style={{ color: themeColor('#714F57', 'color'), fontSize: 29, lineHeight: 36, fontWeight: '700', fontFamily: 'serif', marginBottom: 16 }}>Your space</Text>
       
-                  <View style={{ backgroundColor: 'rgba(255,251,248,0.96)', borderRadius: 17, borderWidth: 1, borderColor: themeColor('#F0DDD6', 'borderColor'), padding: 15, flexDirection: 'row', alignItems: 'center', marginBottom: 18 }}>
+                  <View style={{ backgroundColor: themeColor('rgba(255,251,248,0.96)', 'backgroundColor'), borderRadius: 17, borderWidth: 1, borderColor: themeColor('#F0DDD6', 'borderColor'), padding: 15, flexDirection: 'row', alignItems: 'center', marginBottom: 18 }}>
                     <View style={{ width: 54, height: 54, borderRadius: 28, backgroundColor: themeColor('#F8E2DE', 'backgroundColor'), alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
                       <Text style={{ color: themeColor('#A66F78', 'color'), fontSize: 23, fontWeight: '700' }}>{authUser ? (authUser.fullName || 'B').trim().charAt(0).toUpperCase() : '🌸'}</Text>
                     </View>
@@ -65,8 +65,8 @@ export default function ProfileScreen({ authUser, adminAccess, setActiveTab, ope
                       <Text style={{ color: themeColor('#76565B', 'color'), fontSize: 11, fontWeight: '700' }}>Dark mode</Text>
                       <Text style={{ color: themeColor('#A18483', 'color'), fontSize: 9, marginTop: 4 }}>{isDarkMode ? 'Dark botanical theme is on' : 'A softer view for evening browsing'}</Text>
                     </View>
-                    <TouchableOpacity onPress={onToggleDarkMode} style={{ width: 42, height: 24, borderRadius: 14, backgroundColor: themeColor('#E9D9D5', 'backgroundColor'), justifyContent: 'center', paddingHorizontal: 3 }}>
-                      <View style={{ width: 18, height: 18, borderRadius: 10, backgroundColor: themeColor('#FFFFFF', 'backgroundColor') }} />
+                    <TouchableOpacity onPress={onToggleDarkMode} accessibilityRole="switch" accessibilityState={{ checked: isDarkMode }} accessibilityLabel="Toggle dark mode" style={{ width: 42, height: 24, borderRadius: 14, backgroundColor: themeColor('#E9D9D5', 'backgroundColor'), justifyContent: 'center', paddingHorizontal: 3 }}>
+                      <View style={{ width: 18, height: 18, borderRadius: 10, backgroundColor: '#FFFFFF', alignSelf: isDarkMode ? 'flex-end' : 'flex-start' }} />
                     </TouchableOpacity>
                   </View>
       
@@ -79,7 +79,7 @@ export default function ProfileScreen({ authUser, adminAccess, setActiveTab, ope
                   </View>
       
                   {authUser ? (
-                    <TouchableOpacity onPress={signOut} style={{ minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: themeColor('#E7C8C5', 'borderColor'), alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,251,248,0.7)' }}>
+                    <TouchableOpacity onPress={signOut} style={{ minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: themeColor('#E7C8C5', 'borderColor'), alignItems: 'center', justifyContent: 'center', backgroundColor: themeColor('rgba(255,251,248,0.7)', 'backgroundColor') }}>
                       <Text style={{ color: themeColor('#B66F78', 'color'), fontSize: 11, fontWeight: '800' }}>Sign out</Text>
                     </TouchableOpacity>
                   ) : (
