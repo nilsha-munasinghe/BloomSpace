@@ -708,6 +708,11 @@ async function handleMe(request, env) {
 }
 
 async function handleIdentify(request, env) {
+  const user = await neonAuthenticatedUser(request, env);
+  if (!user) {
+    return { data: { message: "Please sign in before identifying a flower." }, status: 401 };
+  }
+
   if (!env.PLANTNET_API_KEY) {
     return {
       data: {
