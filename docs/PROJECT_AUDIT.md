@@ -8,7 +8,7 @@ Last reviewed: 2026-12-14
 - Neon Managed Auth email/password sign-up, sign-in, session restoration, and sign-out are wired in `mobile/src/lib/auth-client.js` and `mobile/App.js`.
 - The sign-in modal is the initial screen; protected data requests use the shared helper in `mobile/src/lib/api-client.js`.
 - Flower catalogue, categories, search, flower details, favourites, camera/gallery selection, weather guidance, and local care reminders are present.
-- Flower identification calls `POST /api/identify`. It requires a private Pl@ntNet API key configured on the Worker.
+- Flower identification calls `POST /api/identify`. The Worker now verifies the Neon Auth session before processing a photo; the mobile app sends the session cookie. It still requires a private Pl@ntNet API key configured on the Worker.
 - Cart and checkout screens submit order requests to `POST /api/orders`. The app does not process online payments.
 - Customer order history is loaded from `GET /api/orders`.
 - Floral-service request screens submit and list bookings through the Worker API.
@@ -39,14 +39,16 @@ Last reviewed: 2026-12-14
 ## Automated validation (2026-12-14)
 
 - Mobile validation run `49275253207` completed successfully.
-- Mobile validation run `49275758902` completed successfully; dependency compatibility, Expo configuration, and Android bundle export all passed. The live Neon Auth URL is confirmed as `https://ep-autumn-term-big1jbqm.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth` and must remain identical in the mobile client configuration.
+- Mobile validation run `49275758902` completed successfully; dependency compatibility, Expo configuration, and Android bundle export all passed.
+- Mobile validation run `49276797747` completed successfully after the Neon-session change to flower identification; dependency compatibility, Expo configuration, and Android bundle export all passed.
+- Worker deployment run `49276791157` completed successfully after flower-identification authentication was added; Worker syntax validation, deployment, and health/database readiness smoke tests all passed. The live Neon Auth URL is confirmed as `https://ep-autumn-term-big1jbqm.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth` and must remain identical in the mobile client configuration.
 - CI installed the mobile dependencies, passed `npx expo install --check`, validated the Expo public configuration, and successfully exported the Android JavaScript bundle.
 - Worker deployment run `49275316075` completed successfully, including JavaScript syntax validation and deployed health/database readiness smoke tests.
 - These automated checks do not replace end-to-end sign-in, customer-flow, and device testing.
 
 ## Known limitations and release blockers
 
-1. End-to-end mobile sign-up/sign-in and protected API requests still need device/emulator testing.
+1. End-to-end mobile sign-up/sign-in and protected API requests still need device/emulator testing. The latest CI verifies the Android JavaScript bundle builds, not a live device session.
 2. Authenticated business routes and full customer/admin flows still need end-to-end tests; the health and database readiness endpoints now pass in CI.
 3. Flower identification needs a valid private `PLANTNET_API_KEY` in Cloudflare Worker secrets.
 4. Checkout records an order request only. It does not charge a card or process an online payment; the business confirms final price and payment details.
