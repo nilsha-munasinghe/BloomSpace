@@ -1014,8 +1014,13 @@ export default function App() {
       });
 
       const baseUrl = API_BASE_URL.endsWith('/') ? API_BASE_URL.slice(0, -1) : API_BASE_URL;
+      const cookie = await authClient.getCookie();
+      if (!cookie) {
+        throw new Error('Please sign in again before identifying a flower.');
+      }
       const response = await fetch(baseUrl + '/api/identify', {
         method: 'POST',
+        headers: { Cookie: cookie },
         body: formData,
       });
       const data = await response.json();
