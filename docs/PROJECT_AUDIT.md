@@ -16,7 +16,7 @@ Last reviewed: 2026-12-14
 - Cart and checkout screens submit order requests to `POST /api/orders`. The app does not process online payments.
 - Customer order history is loaded from `GET /api/orders`.
 - Floral-service request screens submit and list bookings through the Worker API.
-- An admin area exists inside `mobile/App.js`; the Worker checks the signed-in email against the server-side `BLOOMSPACE_ADMIN_EMAILS` allowlist before returning admin data or accepting admin changes.
+- An admin area exists in `mobile/src/screens/AdminScreen.js` and is rendered by `mobile/App.js`; the Worker checks the signed-in email against the server-side `BLOOMSPACE_ADMIN_EMAILS` allowlist before returning admin data or accepting admin changes.
 - Admin features include flower catalogue management, order management, and service-booking status management.
 - The current UI is light-theme only; a complete dark-mode switch has not been implemented.
 
@@ -68,6 +68,7 @@ Last reviewed: 2026-12-14
 - Treat a feature as complete only after its end-to-end flow has been tested; a visible screen or successful deployment alone is not proof that the full feature works.
 
 ## UI architecture progress
+- Extracted the customer order-history, flower-identification, profile, and admin-management screens into `mobile/src/screens/OrdersScreen.js`, `CameraScreen.js`, `ProfileScreen.js`, and `AdminScreen.js`. Their API calls, state, authentication, and navigation remain connected through explicit props or the existing shared API client.
 - Extracted flower identification UI into `mobile/src/screens/CameraScreen.js` and the customer account/profile UI into `mobile/src/screens/ProfileScreen.js`. Camera selection, identification actions/results, account state, sign-in, sign-out, and navigation remain controlled by the app root.
 - Extracted customer order history and order-progress presentation into `mobile/src/screens/OrdersScreen.js`. Order loading state, saved order data, and navigation remain in the app root and are passed into the screen.
 - Extracted the saved-flower collection UI into `mobile/src/screens/FavoritesScreen.js`. Favourite records, flower detail navigation, remove-favourite action, and tab navigation remain owned by the app root and are passed into the screen.
