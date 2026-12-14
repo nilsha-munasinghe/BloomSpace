@@ -160,6 +160,7 @@ const categories = [
 
 
 export default function App() {
+  // Restore the customer's saved botanical colour preference on launch.
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [themeLoaded, setThemeLoaded] = useState(false);
   const styles = useMemo(() => createThemedStyles(baseStyles, isDarkMode), [isDarkMode]);
