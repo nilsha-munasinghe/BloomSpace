@@ -1437,7 +1437,8 @@ export default function App() {
               <Text style={{ color: '#76565B', fontSize: 13, fontWeight: '800', marginBottom: 10 }}>Choose your service</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
                 {[
-                  ['Custom bouquet', '💐'], ['Birthday', '🎂'], ['Wedding', '💍'],
+                  ['Custom bouquet', '💐'], ['Birthday', '🎂'], ['Graduation', '🎓'],
+                  ['Wedding', '💍'], ['Wreath', '🌿'], ['Flower package', '🎁'],
                   ['Party backdrop', '🎉'], ['Hotel flowers', '🏨'], ['Other event', '🌷'],
                 ].map(([value, icon]) => (
                   <TouchableOpacity key={value} onPress={() => setBookingForm((current) => ({ ...current, serviceType: value }))}
