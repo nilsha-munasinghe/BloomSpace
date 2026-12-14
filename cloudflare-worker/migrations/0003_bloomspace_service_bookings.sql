@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS bloomspace_service_bookings (
   booking_number VARCHAR(40) NOT NULL UNIQUE,
   user_id TEXT NOT NULL,
   service_type VARCHAR(40) NOT NULL CHECK (service_type IN (
-    'Custom bouquet', 'Birthday', 'Wedding', 'Party backdrop', 'Hotel flowers', 'Other event'
+    'Custom bouquet', 'Birthday', 'Graduation', 'Wedding', 'Wreath', 'Flower package', 'Party backdrop', 'Hotel flowers', 'Other event'
   )),
   event_date DATE NOT NULL,
   venue TEXT NOT NULL,
