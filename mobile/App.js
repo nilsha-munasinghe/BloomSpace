@@ -10,6 +10,8 @@ import FloatingFlowerBackground from './src/components/FloatingFlowerBackground'
 import FlowerCard from './src/components/FlowerCard';
 import FlowerDetailsModal from './src/components/FlowerDetailsModal';
 import AuthModal from './src/components/AuthModal';
+import IdentifyFlowerModal from './src/components/IdentifyFlowerModal';
+import FlowerCareGuideModal from './src/components/FlowerCareGuideModal';
 import ServicesScreen from './src/screens/ServicesScreen';
 import FavoritesScreen from './src/screens/FavoritesScreen';
 import OrdersScreen from './src/screens/OrdersScreen';
@@ -1066,80 +1068,17 @@ export default function App() {
       <FlowerDetailsModal selectedFlower={selectedFlower} setSelectedFlower={setSelectedFlower} favorites={favorites} toggleFavorite={toggleFavorite} styles={styles} detailQuantity={detailQuantity} setDetailQuantity={setDetailQuantity} addToCart={addToCart} openReminderModal={openReminderModal} />
 
 
-      <Modal
+      <IdentifyFlowerModal
         visible={identifyModalVisible}
-        animationType="slide"
-        transparent
-        onRequestClose={() => setIdentifyModalVisible(false)}
-      >
-        <View style={styles.modalBackdrop}>
-          <View style={styles.identifySheet}>
-            <View style={styles.detailHandle} />
-            <View style={styles.identifyModalHeader}>
-              <View style={styles.identifyModalTitleCopy}>
-                <Text style={styles.identifyModalTitle}>Identify a flower</Text>
-                <Text style={styles.identifyModalSubtitle}>Choose a photo to get started</Text>
-              </View>
-              <TouchableOpacity
-                style={styles.modalCloseButton}
-                onPress={() => setIdentifyModalVisible(false)}
-              >
-                <Text style={styles.modalCloseText}>✕</Text>
-              </TouchableOpacity>
-            </View>
-
-            {selectedImage ? (
-              <View style={styles.previewWrap}>
-                <Image source={{ uri: selectedImage }} style={styles.selectedPreview} />
-                <TouchableOpacity
-                  style={styles.removePhotoButton}
-                  onPress={() => setSelectedImage(null)}
-                >
-                  <Text style={styles.removePhotoText}>Remove photo  ✕</Text>
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <View style={styles.uploadPlaceholder}>
-                <Text style={styles.uploadPlaceholderIcon}>🌺</Text>
-                <Text style={styles.uploadPlaceholderTitle}>Your flower photo goes here</Text>
-                <Text style={styles.uploadPlaceholderText}>Take a new photo or choose one from your gallery</Text>
-              </View>
-            )}
-
-            <TouchableOpacity style={styles.cameraChoiceButton} onPress={() => chooseImage('camera')}>
-              <Text style={styles.cameraChoiceIcon}>📷</Text>
-              <View style={styles.choiceTextWrap}>
-                <Text style={styles.choiceTitle}>Take a photo</Text>
-                <Text style={styles.choiceSubtitle}>Use your device camera</Text>
-              </View>
-              <Text style={styles.choiceArrow}>›</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.galleryChoiceButton} onPress={() => chooseImage('gallery')}>
-              <Text style={styles.cameraChoiceIcon}>🖼️</Text>
-              <View style={styles.choiceTextWrap}>
-                <Text style={styles.choiceTitle}>Choose from gallery</Text>
-                <Text style={styles.choiceSubtitle}>Upload an existing flower photo</Text>
-              </View>
-              <Text style={styles.choiceArrow}>›</Text>
-            </TouchableOpacity>
-            {selectedImage ? (
-              <>
-                <TouchableOpacity style={styles.identifySubmitButton} onPress={identifyFlower} disabled={identifyLoading}>
-                  <Text style={styles.identifySubmitButtonText}>{identifyLoading ? 'Identifying...' : '✿  Identify this flower'}</Text>
-                </TouchableOpacity>
-                {renderIdentificationResult()}
-              </>
-            ) : null}
-
-            {selectedImage ? (
-              <View style={styles.comingSoonNote}>
-                <Text style={styles.comingSoonIcon}>✨</Text>
-                <Text style={styles.comingSoonText}>Photo selected! Tap “Identify this flower” to get AI suggestions after the backend is configured.</Text>
-              </View>
-            ) : null}
-          </View>
-        </View>
-      </Modal>
+        onClose={() => setIdentifyModalVisible(false)}
+        selectedImage={selectedImage}
+        setSelectedImage={setSelectedImage}
+        chooseImage={chooseImage}
+        identifyFlower={identifyFlower}
+        identifyLoading={identifyLoading}
+        renderIdentificationResult={renderIdentificationResult}
+        styles={styles}
+      />
 
 
       <Modal
@@ -1201,56 +1140,11 @@ export default function App() {
       </Modal>
 
 
-      <Modal
+      <FlowerCareGuideModal
         visible={careGuideVisible}
-        animationType="slide"
-        transparent
-        onRequestClose={() => setCareGuideVisible(false)}
-      >
-        <View style={styles.modalBackdrop}>
-          <View style={styles.careGuideSheet}>
-            <View style={styles.detailHandle} />
-            <View style={styles.identifyModalHeader}>
-              <View style={styles.identifyModalTitleCopy}>
-                <Text style={styles.identifyModalTitle}>A little plant care</Text>
-                <Text style={styles.identifyModalSubtitle}>Small habits for a happier garden 🌿</Text>
-              </View>
-              <TouchableOpacity style={styles.modalCloseButton} onPress={() => setCareGuideVisible(false)}>
-                <Text style={styles.modalCloseText}>✕</Text>
-              </TouchableOpacity>
-            </View>
-            <View style={styles.guideTipCard}>
-              <Text style={styles.guideTipIcon}>💧</Text>
-              <View style={styles.guideTipCopy}>
-                <Text style={styles.guideTipTitle}>Water with care</Text>
-                <Text style={styles.guideTipText}>Check the top layer of soil before watering. Different plants need different watering routines.</Text>
-              </View>
-            </View>
-            <View style={styles.guideTipCard}>
-              <Text style={styles.guideTipIcon}>☀️</Text>
-              <View style={styles.guideTipCopy}>
-                <Text style={styles.guideTipTitle}>Find the right light</Text>
-                <Text style={styles.guideTipText}>Place sun-loving flowers in bright spots. Keep plants that prefer indirect light away from harsh midday sun.</Text>
-              </View>
-            </View>
-            <View style={styles.guideTipCard}>
-              <Text style={styles.guideTipIcon}>🪴</Text>
-              <View style={styles.guideTipCopy}>
-                <Text style={styles.guideTipTitle}>Choose good drainage</Text>
-                <Text style={styles.guideTipText}>Use pots with drainage holes and a suitable potting mix to help prevent waterlogged roots.</Text>
-              </View>
-            </View>
-            <View style={styles.guideTipCard}>
-              <Text style={styles.guideTipIcon}>✂️</Text>
-              <View style={styles.guideTipCopy}>
-                <Text style={styles.guideTipTitle}>Keep plants tidy</Text>
-                <Text style={styles.guideTipText}>Remove faded flowers and damaged leaves with clean tools, and check regularly for pests.</Text>
-              </View>
-            </View>
-            <Text style={styles.guideDisclaimer}>Care needs can vary by flower variety, pot, soil and local conditions.</Text>
-          </View>
-        </View>
-      </Modal>
+        onClose={() => setCareGuideVisible(false)}
+        styles={styles}
+      />
 
 
       <Modal
