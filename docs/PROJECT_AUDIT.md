@@ -34,12 +34,19 @@ Last reviewed: 2026-12-14
 - Wrangler reported that `bloomspace-api` was uploaded and deployed.
 - Deployed Worker version reported by Wrangler: `533685d1-e00f-4271-a513-b5bf19cdb16c`.
 - The Worker is configured with the Neon Hyperdrive binding `HYPERDRIVE`.
-- A direct HTTP health/readiness response could not be independently retrieved during this review, so successful deployment is not treated as proof that every runtime route works.
+- GitHub Actions run `49275316075` completed successfully on 2026-12-14. Its post-deployment smoke test checked `GET /api/health` and `GET /api/ready`; both returned the expected success markers, including a connected database readiness response. This verifies Worker health and the Hyperdrive database connection, but not every authenticated business route.
+
+## Automated validation (2026-12-14)
+
+- Mobile validation run `49275253207` completed successfully.
+- CI installed the mobile dependencies, passed `npx expo install --check`, validated the Expo public configuration, and successfully exported the Android JavaScript bundle.
+- Worker deployment run `49275316075` completed successfully, including JavaScript syntax validation and deployed health/database readiness smoke tests.
+- These automated checks do not replace end-to-end sign-in, customer-flow, and device testing.
 
 ## Known limitations and release blockers
 
 1. End-to-end mobile sign-up/sign-in and protected API requests still need device/emulator testing.
-2. `/api/ready` should be checked against the deployed Worker to confirm the live Hyperdrive connection.
+2. Authenticated business routes and full customer/admin flows still need end-to-end tests; the health and database readiness endpoints now pass in CI.
 3. Flower identification needs a valid private `PLANTNET_API_KEY` in Cloudflare Worker secrets.
 4. Checkout records an order request only. It does not charge a card or process an online payment; the business confirms final price and payment details.
 5. Floral-service forms create booking requests, not automatic confirmations or quotations.
