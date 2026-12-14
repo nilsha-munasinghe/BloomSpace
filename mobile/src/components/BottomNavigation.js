@@ -3,9 +3,9 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { navigationItems } from '../navigation/navigationItems';
 
 // Shared bottom navigation used by every main BloomSpace screen.
-export default function BottomNavigation({ activeTab, onSelect, cartCount = 0 }) {
+export default function BottomNavigation({ activeTab, onSelect, cartCount = 0, isDarkMode = false }) {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, isDarkMode && { backgroundColor: "#211B22", borderTopColor: "#51434D" }]}>
       {navigationItems.map((item) => {
         const selected = activeTab === item.name;
         return (
@@ -17,15 +17,15 @@ export default function BottomNavigation({ activeTab, onSelect, cartCount = 0 })
             accessibilityLabel={item.label}
             accessibilityState={{ selected }}
           >
-            <View style={[styles.iconWrap, selected && styles.iconWrapSelected]}>
-              <Text style={[styles.icon, selected && styles.iconSelected]}>{item.icon}</Text>
+            <View style={[styles.iconWrap, selected && styles.iconWrapSelected, isDarkMode && selected && { backgroundColor: "#493743" }]}>
+              <Text style={[styles.icon, selected && styles.iconSelected, isDarkMode && { color: selected ? "#D79AB1" : "#BCAAB7" }]}>{item.icon}</Text>
               {item.name === 'Cart' && cartCount > 0 ? (
                 <View style={styles.cartBadge}>
                   <Text style={styles.cartBadgeText}>{cartCount > 9 ? '9+' : cartCount}</Text>
                 </View>
               ) : null}
             </View>
-            <Text style={[styles.label, selected && styles.labelSelected]} numberOfLines={1}>
+            <Text style={[styles.label, selected && styles.labelSelected, isDarkMode && { color: selected ? "#D79AB1" : "#BCAAB7" }]} numberOfLines={1}>
               {item.label}
             </Text>
             {selected ? <View style={styles.activeIndicator} /> : <View style={styles.indicatorSpace} />}
