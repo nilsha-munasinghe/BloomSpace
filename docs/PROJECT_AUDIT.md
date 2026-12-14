@@ -1,41 +1,54 @@
 # BloomSpace Project Audit
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-14
 
-## Existing application
+## Current application
 
-- Expo / React Native customer application in `mobile/`.
-- Neon Managed Auth email/password client is configured in `mobile/src/lib/auth-client.js`.
-- Sign-in and sign-up UI are in `mobile/App.js`; the sign-in modal is the initial screen.
-- Flower catalogue, categories, search, flower details, favourites, camera/gallery selection, weather care guidance, and care reminders are present in the mobile app.
-- Flower identification calls `POST /api/identify` and requires a configured Pl@ntNet API key on the server.
-- Cart, checkout, and order-request screens are present. At this audit, cart and order data are held in React state and are not persisted to the backend.
-- Payment choices are preferences only. The app does not collect or process payments.
-- Admin dashboard is not implemented.
-- Dark mode is not implemented.
+- Expo / React Native customer application is in `mobile/`.
+- Neon Managed Auth email/password sign-up, sign-in, session restoration, and sign-out are wired in `mobile/src/lib/auth-client.js` and `mobile/App.js`.
+- The sign-in modal is the initial screen; protected data requests use the shared helper in `mobile/src/lib/api-client.js`.
+- Flower catalogue, categories, search, flower details, favourites, camera/gallery selection, weather guidance, and local care reminders are present.
+- Flower identification calls `POST /api/identify`. It requires a private Pl@ntNet API key configured on the Worker.
+- Cart and checkout screens submit order requests to `POST /api/orders`. The app does not process online payments.
+- Customer order history is loaded from `GET /api/orders`.
+- Floral-service request screens submit and list bookings through the Worker API.
+- An admin area exists inside `mobile/App.js`; the Worker checks the signed-in email against the server-side `BLOOMSPACE_ADMIN_EMAILS` allowlist before returning admin data or accepting admin changes.
+- Admin features include flower catalogue management, order management, and service-booking status management.
+- The current UI is light-theme only; a complete dark-mode switch has not been implemented.
 
-## Backend and data findings
+## Backend and database
 
-- `cloudflare-worker/` contains a Worker API with health/readiness, legacy JWT register/login/me, and flower-identification routes.
-- The Worker expects a Hyperdrive binding and database schema for its legacy JWT account and rate-limit code.
-- `backend/` contains a separate Express API and a second legacy JWT authentication implementation.
-- The mobile app uses Neon Managed Auth, not either legacy JWT login route.
-- Keeping both legacy authentication implementations alongside Neon Auth creates unnecessary duplication. The target design should use Neon Managed Auth for customer identity and one server-side API path for protected application data.
-- The repository README describes `admin/` as planned, which matches the current tree: no admin application exists.
+- The Cloudflare Worker is in `cloudflare-worker/src/index.js` and is deployed by GitHub Actions.
+- The Worker uses Neon Managed Auth session verification for the mobile app and connects to Neon PostgreSQL through the `HYPERDRIVE` binding.
+- The repository still contains legacy JWT register/login/me handlers and a separate legacy Express API in `backend/`. The mobile app uses Neon Managed Auth; do not remove legacy code until its external dependencies have been checked.
+- The following tables were verified in the configured Neon database on 2026-12-14:
+  - `bloomspace_flowers` — 8 seeded flowers.
+  - `bloomspace_orders` — order requests.
+  - `bloomspace_order_items` — order line items.
+  - `bloomspace_service_bookings` — floral-service booking requests.
+- Current table counts at the time of verification: 8 flower records; 0 customer orders; 0 order items; 0 service bookings. Empty order/booking tables are expected before real customers submit requests.
 
-## Implementation plan
+## Deployment verification
 
-1. Stabilize the mobile app and Neon Auth session flow.
-2. Choose and document one backend API path; remove or clearly retire duplicate legacy authentication only after dependencies are checked.
-3. Design database tables for customer profiles, products, bouquets/services, orders, order items, and order status history. Link customer records to verified Neon Auth user IDs.
-4. Implement authenticated order and catalogue APIs with server-side authorization and validation.
-5. Connect mobile cart and orders to the API with loading, empty, success, and error states.
-6. Build an admin dashboard with role-based access and order/product/service management.
-7. Add payment integration only after a supported provider and merchant account are available. Until then, keep payment methods as non-payment preferences.
-8. Complete testing, setup documentation, and deployment checks.
+- GitHub Actions run `49196991123` completed successfully on 2026-12-14.
+- Wrangler reported that `bloomspace-api` was uploaded and deployed.
+- Deployed Worker version reported by Wrangler: `533685d1-e00f-4271-a513-b5bf19cdb16c`.
+- The Worker is configured with the Neon Hyperdrive binding `HYPERDRIVE`.
+- A direct HTTP health/readiness response could not be independently retrieved during this review, so successful deployment is not treated as proof that every runtime route works.
 
-## Important configuration rules
+## Known limitations and release blockers
 
-- Never commit `.env`, database connection strings, JWT secrets, or Pl@ntNet API keys.
-- The Expo app may contain only public client configuration. Database credentials and third-party private API keys must remain server-side.
-- A feature is considered complete only after its end-to-end flow has been tested; a visible screen alone is not proof of a working backend feature.
+1. End-to-end mobile sign-up/sign-in and protected API requests still need device/emulator testing.
+2. `/api/ready` should be checked against the deployed Worker to confirm the live Hyperdrive connection.
+3. Flower identification needs a valid private `PLANTNET_API_KEY` in Cloudflare Worker secrets.
+4. Checkout records an order request only. It does not charge a card or process an online payment; the business confirms final price and payment details.
+5. Floral-service forms create booking requests, not automatic confirmations or quotations.
+6. EAS has been configured in the repository, but the app has not been cloud-built. Expo account login and one-time EAS project linking are still required.
+7. Full testing of customer orders, admin authorization, flower editing, service booking, notifications, and error states remains outstanding.
+
+## Security and configuration rules
+
+- Never commit `.env`, database connection strings, API tokens, JWT secrets, or Pl@ntNet API keys.
+- The Expo app may contain public service URLs only. Database credentials and private provider keys must remain server-side.
+- Admin authorization must be enforced by the Worker, not merely by hiding admin UI controls in the app.
+- Treat a feature as complete only after its end-to-end flow has been tested; a visible screen or successful deployment alone is not proof that the full feature works.
