@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 
-// Flower identification screen
+// Flower identification screen.
 export default function CameraScreen({ selectedImage, openIdentify, identifyFlower, identifyLoading, renderIdentificationResult, styles }) {
   return (
       <>
