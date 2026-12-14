@@ -86,7 +86,7 @@ Last reviewed: 2026-12-14
 - The root app now composes the reusable background component instead of keeping its animation logic and positioning styles inside `App.js`.
 - Animation cleanup remains in the component effect so the looping animations stop when the component unmounts.
 - Existing flower image URLs, positions, and animation timing were preserved during this refactor.
-- The mobile validation workflow is running for this change; do not treat the refactor as validated until that run completes successfully.
+- The floating background extraction preserved the existing animation and cleanup behavior.
 
 - Extracted the Explore catalogue tile into `mobile/src/components/FlowerCard.js`; the card receives flower data, favourite state, and callbacks as props.
 - The reusable card preserves flower detail navigation and favourite toggling, and adds accessible labels for both actions.
@@ -99,3 +99,6 @@ Last reviewed: 2026-12-14
 - Authentication UI extraction (2026-12-14): the Neon Auth sign-in/sign-up modal now lives in `mobile/src/components/AuthModal.js`; `App.js` retains authentication state, form submission, and session behavior.
 
 - Mobile validation run `49284993992` completed successfully on 2026-12-14 after the Neon Auth modal extraction. Dependency installation, Expo compatibility, Expo configuration, and Android JavaScript bundle export passed.
+
+- Dark botanical theme implementation (2026-12-14): the Profile switch now changes the app theme instead of showing a placeholder alert. The preference is persisted in AsyncStorage and restored on launch; shared stylesheet colours, Profile, Services, Orders, Admin, status bar, and bottom navigation respond to the selected mode. Light mode remains the first-install default.
+- Added `mobile/src/theme/createThemedStyles.js` to apply shared dark palette transformations and support inline styles in screens with custom layouts.
