@@ -26,7 +26,7 @@ function themedColor(value, property) {
   const lightness = luminance(value);
   if (property === 'backgroundColor' && lightness > 0.72) return DARK_SURFACE;
   if (property === 'backgroundColor' && lightness > 0.42) return DARK_SURFACE_SOFT;
-  if (property === 'borderColor' && lightness > 0.35) return DARK_BORDER;
+  if (property.toLowerCase().includes('border') && property.toLowerCase().includes('color') && lightness > 0.35) return DARK_BORDER;
   if (property === 'color' && lightness > 0.58) return DARK_TEXT;
   if (property === 'color' && lightness > 0.32) return DARK_MUTED;
   return value;
