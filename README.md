@@ -1,20 +1,68 @@
 # BloomSpace
 
-A cross-platform flower shopping and floral decoration application.
+BloomSpace is a flower discovery, shopping-request, and floral-service booking app for ornamental flowers and decorations.
 
-## Project Structure
+## Project structure
 
-- `mobile/` - React Native customer application built with Expo.
-- `admin/` - React web admin dashboard (planned).
-- `backend/` - Express API for secure Pl@ntNet flower identification.
-- `functions/` - Firebase Cloud Functions (planned).
-- `docs/` - Project documentation.
+- `mobile/` — React Native application built with Expo.
+- `cloudflare-worker/` — Cloudflare Worker API.
+- `cloudflare-worker/migrations/` — PostgreSQL schema migrations for orders, flowers, and floral-service bookings.
+- `docs/` — project notes and audit documentation.
+- `backend/` — legacy Express API retained for reference; the mobile app is configured for the Cloudflare Worker API.
 
-## Mobile App Setup
+## Mobile app features
+
+- Neon Managed Auth email/password sign-up, sign-in, session restore, and sign-out.
+- Flower catalogue with categories, search, and care details.
+- Favourites and recent flower-identification history stored on the device.
+- Camera/gallery photo selection for flower identification.
+- Weather lookup and weather-based plant-care guidance using Open-Meteo.
+- Local plant-care reminders using Expo Notifications.
+- Shopping basket and order-request submission.
+- Floral-service booking requests for bouquets, birthdays, graduations, weddings, wreaths, flower packages, party backdrops, hotel flowers, and other events.
+- Admin tools for managing flower catalogue entries, orders, and service bookings when the signed-in email is included in the server-side admin allowlist.
+
+## Backend and database
+
+The mobile app uses the Cloudflare Worker at:
+
+`https://bloomspace-api.nilshamunasinghe.workers.dev`
+
+The Worker connects to Neon PostgreSQL through the Cloudflare Hyperdrive binding.
+
+Database tables expected by the current Worker are:
+
+- `bloomspace_flowers`
+- `bloomspace_orders`
+- `bloomspace_order_items`
+- `bloomspace_service_bookings`
+
+These tables have been verified in the configured Neon database. The flower catalogue currently contains eight seed entries.
+
+### Cloudflare Worker configuration
+
+The Worker requires the Hyperdrive binding `HYPERDRIVE`. Configure the following values in the Cloudflare Worker environment as applicable:
+
+- `NEON_AUTH_BASE_URL` — Neon Managed Auth base URL used by the Worker to verify sessions.
+- `BLOOMSPACE_ADMIN_EMAILS` — comma-separated allowlist of admin email addresses.
+- `PLANTNET_API_KEY` — private Pl@ntNet key; without it, flower identification returns a not-configured response.
+
+Keep private keys and database credentials in Cloudflare secrets or bindings. Never put them in the mobile app or commit them to GitHub.
+
+### GitHub Actions deployment
+
+The workflow at `.github/workflows/deploy-cloudflare-worker.yml` deploys the Worker when relevant files change on `main`. It requires these GitHub repository Actions secrets:
+
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+
+The workflow checks the Worker JavaScript syntax before deploying with Wrangler.
+
+## Mobile app setup
 
 1. Install Node.js LTS.
 2. Clone this repository.
-3. Open the `mobile` folder in a terminal.
+3. Open the `mobile/` folder in a terminal.
 4. Install dependencies:
 
    ```bash
@@ -27,23 +75,17 @@ A cross-platform flower shopping and floral decoration application.
    npx expo start
    ```
 
-The mobile app currently uses Expo SDK 57 and JavaScript.
+The public service URLs are set as safe defaults in the app. An optional `mobile/.env` can override them using the names in `mobile/.env.example`:
 
-## Current Mobile Features
+- `EXPO_PUBLIC_API_URL`
+- `EXPO_PUBLIC_NEON_AUTH_URL`
 
-- Flower catalogue, categories, search, and flower care details.
-- Camera and gallery photo selection.
-- Pl@ntNet identification API integration (requires a private API key and a deployed backend).
-- Live weather and weather-based plant care guidance.
-- Neon Managed Auth email/password registration, login, persistent sessions, and logout.
-- Local favourites and recent identification history saved on the device.
+These are public client configuration values, not secrets.
 
-## Backend Setup
+## Known limitations before release
 
-See [backend/README.md](backend/README.md) for local setup and Pl@ntNet API configuration.
-
-## Mobile Environment
-
-Copy `mobile/.env.example` to `mobile/.env`. Keep `EXPO_PUBLIC_NEON_AUTH_URL` set to the Neon Auth URL shown in the example, and set `EXPO_PUBLIC_API_URL` to your deployed BloomSpace Worker URL for flower identification. The Neon Auth URL is public configuration; never put database connection strings, server keys, JWT secrets, or Pl@ntNet API keys in the mobile app.
-
-After pulling the latest `main` branch, run `npm install` inside `mobile/` to install the Better Auth Expo client packages. Then restart Expo with `npx expo start --clear`.
+- Checkout currently submits an order request. It does not charge a card or process an online payment. Final pricing and payment are confirmed by the business.
+- Floral-service forms submit booking requests; they do not automatically confirm availability or calculate quotations.
+- Flower identification requires a valid private `PLANTNET_API_KEY` configured on the Worker.
+- Android/iOS store builds still require the one-time Expo EAS project setup and a successful device build/test.
+- Live login, order submission, booking submission, admin actions, and the mobile UI still need end-to-end testing on a device or emulator before release.
