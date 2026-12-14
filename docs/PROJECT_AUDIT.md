@@ -4,6 +4,8 @@ Last reviewed: 2026-12-14
 
 ## Current application
 
+- UI structure update (2026-12-14): bottom navigation has been extracted from `mobile/App.js` into `mobile/src/components/BottomNavigation.js`; navigation labels and icons live in `mobile/src/navigation/navigationItems.js`; shared visual tokens live in `mobile/src/theme/tokens.js`. Existing destinations and cart access are preserved.
+
 - Expo / React Native customer application is in `mobile/`.
 - Neon Managed Auth email/password sign-up, sign-in, session restoration, and sign-out are wired in `mobile/src/lib/auth-client.js` and `mobile/App.js`.
 - The sign-in modal is the initial screen; protected data requests use the shared helper in `mobile/src/lib/api-client.js`.
