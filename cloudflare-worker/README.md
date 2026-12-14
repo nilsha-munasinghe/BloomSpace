@@ -7,6 +7,10 @@ This Worker is the free-tier deployment target for the BloomSpace mobile API. It
 - `POST /api/auth/register`
 - `POST /api/auth/login`
 - `GET /api/auth/session` (validates the current Neon Managed Auth session cookie)
+- `POST /api/service-bookings` (creates a signed-in customer's floral service request)
+- `GET /api/service-bookings` (lists the signed-in customer's own service requests)
+- `GET /api/admin/service-bookings` (lists service requests for admins)
+- `POST /api/admin/service-bookings/status` (updates a service request status)
 - `GET /api/orders` (lists the signed-in customer's order requests)
 - `POST /api/orders` (saves a signed-in customer's order request)
 - `GET /api/admin/access` (checks whether the signed-in user is an admin)
@@ -74,16 +78,18 @@ The repository's `cloudflare-worker/wrangler.jsonc` already contains the `HYPERD
 
 Keep the binding inside the top-level JSON object. The ID is not the database password, but should still be treated as configuration information.
 
-## 5. Deploy from GitHub
+## 5. Deploy from GitHub Actions
 
-1. In Cloudflare, go to **Workers & Pages** and choose **Create application**.
-2. Choose **Workers** and connect to Git.
-3. Select `nilsha-munasinghe/BloomSpace` and the `main` branch.
-4. Set the project root directory to `cloudflare-worker`.
-5. Use `npm install` as the build command and `npm run deploy` as the deploy command if Cloudflare asks for them.
-6. Deploy the Worker.
+The repository includes `.github/workflows/deploy-cloudflare-worker.yml`. It deploys the Worker when files under `cloudflare-worker/` change on `main`, or when the workflow is started manually.
 
-If the Git integration screen uses different wording, keep the project root set to `cloudflare-worker` so it reads this folder's `wrangler.jsonc`.
+Before the first run, open the GitHub repository **Settings → Secrets and variables → Actions** and add these repository secrets:
+
+- `CLOUDFLARE_API_TOKEN`: a Cloudflare API token with permission to edit Workers and deploy the Worker.
+- `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID that owns `bloomspace-api`.
+
+Do not put either value in a source file or commit. The workflow runs `npm install` and `npx wrangler deploy` from `cloudflare-worker/`, using the existing `wrangler.jsonc` and Hyperdrive binding. Check the **Actions** tab for the deployment result. A successful GitHub Actions run means Wrangler deployed the Worker; then verify `/api/health` and `/api/ready` using the Worker URL.
+
+If the previous Cloudflare Git connection is still disconnected, this workflow provides a separate GitHub Actions deployment path once the two repository secrets are configured.
 
 ## 6. Add Worker variables and secrets
 
@@ -130,7 +136,7 @@ Restart Expo after changing the environment file.
 - The old Worker JWT login routes are transitional and must not be used for new mobile authentication.
 - Photo identification remains unavailable until a Pl@ntNet API key is configured.
 - The Free plan has daily usage limits. If a limit is reached, the affected requests may stop working until the quota resets.
-- Order request, admin order management, and admin flower catalogue routes/screens are committed. Apply migrations `0001_bloomspace_orders.sql` and `0002_bloomspace_catalogue.sql` in Neon, configure `NEON_AUTH_BASE_URL`, set `BLOOMSPACE_ADMIN_EMAILS` to the admin account email, and deploy the Worker before using these features. Runtime testing is still pending.
+- Floral service booking migration `0003_bloomspace_service_bookings.sql` has been applied to the production Neon database. The orders and flower catalogue migrations `0001_bloomspace_orders.sql` and `0002_bloomspace_catalogue.sql` are still pending in production. Apply those separately before enabling order and database-backed catalogue features. Configure `NEON_AUTH_BASE_URL`, set `BLOOMSPACE_ADMIN_EMAILS` to the admin account email, and deploy the Worker before using the API. Runtime testing is still pending.
 - Admin flower management currently accepts an HTTPS image URL. Direct image uploads will need a later Object Storage integration.
 
 
