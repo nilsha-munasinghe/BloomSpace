@@ -102,3 +102,5 @@ Last reviewed: 2026-12-14
 
 - Dark botanical theme implementation (2026-12-14): the Profile switch now changes the app theme instead of showing a placeholder alert. The preference is persisted in AsyncStorage and restored on launch; shared stylesheet colours, Profile, Services, Orders, Admin, status bar, and bottom navigation respond to the selected mode. Light mode remains the first-install default.
 - Added `mobile/src/theme/createThemedStyles.js` to apply shared dark palette transformations and support inline styles in screens with custom layouts.
+
+- Mobile validation run `49288278711` (run #65) completed successfully after the dark-theme integration: dependency installation, Expo compatibility, Expo configuration, and Android JavaScript bundle export all passed. Follow-up changes refined dark text contrast and border colours.
