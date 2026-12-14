@@ -6,7 +6,7 @@ BloomSpace is a flower discovery, shopping-request, and floral-service booking a
 
 - `mobile/` — React Native application built with Expo.
 - `cloudflare-worker/` — Cloudflare Worker API.
-- `cloudflare-worker/migrations/` — PostgreSQL schema migrations for orders, flowers, and floral-service bookings.
+- `cloudflare-worker/migrations/` — PostgreSQL schema migrations for orders, flowers, floral-service bookings, and API rate limits.
 - `docs/` — project notes and audit documentation.
 - `backend/` — legacy Express API retained for reference; the mobile app is configured for the Cloudflare Worker API.
 
@@ -36,6 +36,7 @@ Database tables expected by the current Worker are:
 - `bloomspace_orders`
 - `bloomspace_order_items`
 - `bloomspace_service_bookings`
+- `api_rate_limits`
 
 These tables have been verified in the configured Neon database. The flower catalogue currently contains eight seed entries.
 
@@ -46,6 +47,8 @@ The Worker requires the Hyperdrive binding `HYPERDRIVE`. Configure the following
 - `NEON_AUTH_BASE_URL` — Neon Managed Auth base URL used by the Worker to verify sessions.
 - `BLOOMSPACE_ADMIN_EMAILS` — comma-separated allowlist of admin email addresses.
 - `PLANTNET_API_KEY` — private Pl@ntNet key; without it, flower identification returns a not-configured response.
+
+The Worker uses the `api_rate_limits` table to limit repeated flower-identification requests by client IP.
 
 Keep private keys and database credentials in Cloudflare secrets or bindings. Never put them in the mobile app or commit them to GitHub.
 
