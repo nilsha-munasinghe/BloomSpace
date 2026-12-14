@@ -40,6 +40,19 @@ import {
   View,
 } from 'react-native';
 
+// Validate customer contact and event details before sending them to the API.
+const isValidPhoneNumber = (value) => {
+  const digits = String(value || '').replace(/\D/g, '');
+  return digits.length >= 7 && digits.length <= 15;
+};
+
+const isValidEventDate = (value) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || '').trim())) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+};
+
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
@@ -277,6 +290,10 @@ export default function App() {
       Alert.alert('A little more information', 'Please enter your delivery address and contact number.');
       return;
     }
+    if (!isValidPhoneNumber(checkoutPhone)) {
+      Alert.alert('Check your contact number', 'Please enter a valid phone number with 7 to 15 digits.');
+      return;
+    }
     if (cartItems.length === 0) return;
 
     try {
@@ -317,6 +334,19 @@ export default function App() {
       Alert.alert('A few details are missing', 'Please enter the event date, venue and contact number.');
       return;
     }
+    if (!isValidEventDate(bookingForm.eventDate.trim())) {
+      Alert.alert('Check the event date', 'Please use a real date in YYYY-MM-DD format, for example 2026-12-24.');
+      return;
+    }
+    if (!isValidPhoneNumber(bookingForm.phone)) {
+      Alert.alert('Check your contact number', 'Please enter a valid phone number with 7 to 15 digits.');
+      return;
+    }
+    const guestCount = Number(bookingForm.guestCount || 1);
+    if (!Number.isInteger(guestCount) || guestCount < 1) {
+      Alert.alert('Check the guest count', 'Please enter a whole number of at least 1, or leave it blank.');
+      return;
+    }
     setBookingSubmitting(true);
     try {
       const result = await authenticatedApiFetch('/api/service-bookings', {
@@ -324,7 +354,7 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...bookingForm,
-          guestCount: Number(bookingForm.guestCount || 1),
+          guestCount,
         }),
       });
       if (!result.booking) throw new Error('Your booking request could not be confirmed.');
