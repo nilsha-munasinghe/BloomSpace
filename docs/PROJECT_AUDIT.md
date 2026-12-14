@@ -74,3 +74,7 @@ Last reviewed: 2026-12-14
 - Animation cleanup remains in the component effect so the looping animations stop when the component unmounts.
 - Existing flower image URLs, positions, and animation timing were preserved during this refactor.
 - The mobile validation workflow is running for this change; do not treat the refactor as validated until that run completes successfully.
+
+- Extracted the Explore catalogue tile into `mobile/src/components/FlowerCard.js`; the card receives flower data, favourite state, and callbacks as props.
+- The reusable card preserves flower detail navigation and favourite toggling, and adds accessible labels for both actions.
+- The Explore screen now maps catalogue items through the shared component rather than maintaining its own card markup and styles.
