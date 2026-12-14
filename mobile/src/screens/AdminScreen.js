@@ -32,7 +32,7 @@ export default function AdminScreen({ setActiveTab, adminBookings, adminSavingBo
                           {['Contacting customer', 'Quote sent', 'Confirmed', 'Preparing', 'Completed', 'Cancelled'].map((status) => (
                             <TouchableOpacity key={status} disabled={adminSavingBookingId === booking.id || booking.status === status}
                               onPress={() => updateAdminBookingStatus(booking.id, status)}
-                              style={{ borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7, backgroundColor: booking.status === status ? '#E7D8D2' : '#F8E5DF', opacity: adminSavingBookingId === booking.id ? 0.5 : 1 }}>
+                              style={{ borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7, backgroundColor: booking.status === status ? themeInlineColor('#E7D8D2', 'backgroundColor', isDarkMode) : themeInlineColor('#F8E5DF', 'backgroundColor', isDarkMode), opacity: adminSavingBookingId === booking.id ? 0.5 : 1 }}>
                               <Text style={{ color: themeInlineColor('#95656B', 'color', isDarkMode), fontSize: 7, fontWeight: '800' }}>{status}</Text>
                             </TouchableOpacity>
                           ))}
