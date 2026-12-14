@@ -27,11 +27,11 @@ export default function OrdersScreen({ orders, ordersLoading, setActiveTab, isDa
                   </View>
       
                   {ordersLoading && orders.length === 0 ? (
-                    <View style={{ backgroundColor: 'rgba(255,251,248,0.95)', borderRadius: 17, padding: 24, alignItems: 'center' }}>
+                    <View style={{ backgroundColor: themeInlineColor('rgba(255,251,248,0.95)', 'backgroundColor', isDarkMode), borderRadius: 17, padding: 24, alignItems: 'center' }}>
                       <Text style={{ color: themeInlineColor('#76565B', 'color', isDarkMode), fontSize: 11 }}>Loading your saved orders…</Text>
                     </View>
                   ) : orders.length === 0 ? (
-                    <View style={{ backgroundColor: 'rgba(255,251,248,0.95)', borderRadius: 17, borderWidth: 1, borderColor: themeInlineColor('#F0DDD6', 'borderColor', isDarkMode), padding: 24, alignItems: 'center', marginTop: 8 }}>
+                    <View style={{ backgroundColor: themeInlineColor('rgba(255,251,248,0.95)', 'backgroundColor', isDarkMode), borderRadius: 17, borderWidth: 1, borderColor: themeInlineColor('#F0DDD6', 'borderColor', isDarkMode), padding: 24, alignItems: 'center', marginTop: 8 }}>
                       <Text style={{ fontSize: 42, marginBottom: 10 }}>📦</Text>
                       <Text style={{ color: themeInlineColor('#76565B', 'color', isDarkMode), fontSize: 17, fontWeight: '700', fontFamily: 'serif' }}>No orders yet</Text>
                       <Text style={{ color: themeInlineColor('#A18483', 'color', isDarkMode), fontSize: 10, textAlign: 'center', lineHeight: 16, marginTop: 7 }}>
@@ -42,7 +42,7 @@ export default function OrdersScreen({ orders, ordersLoading, setActiveTab, isDa
                       </TouchableOpacity>
                     </View>
                   ) : orders.map((order) => (
-                    <View key={order.id} style={{ backgroundColor: 'rgba(255,251,248,0.96)', borderRadius: 17, borderWidth: 1, borderColor: themeInlineColor('#F0DDD6', 'borderColor', isDarkMode), padding: 15, marginBottom: 15 }}>
+                    <View key={order.id} style={{ backgroundColor: themeInlineColor('rgba(255,251,248,0.96)', 'backgroundColor', isDarkMode), borderRadius: 17, borderWidth: 1, borderColor: themeInlineColor('#F0DDD6', 'borderColor', isDarkMode), padding: 15, marginBottom: 15 }}>
                       <View style={{ marginBottom: 15 }}>
                         <View style={{ alignSelf: 'flex-start', backgroundColor: themeInlineColor('#F8E5DF', 'backgroundColor', isDarkMode), borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 10 }}>
                           <Text style={{ color: themeInlineColor('#95656B', 'color', isDarkMode), fontSize: 8, fontWeight: '800' }}>{'●  ' + (order.status || 'REQUEST RECEIVED').toUpperCase()}</Text>
@@ -61,7 +61,7 @@ export default function OrdersScreen({ orders, ordersLoading, setActiveTab, isDa
                           </View>
                           <Text style={{ color: themeInlineColor('#B17F82', 'color', isDarkMode), fontSize: 8 }}>Done</Text>
                         </View>
-                        <View style={{ marginLeft: 14, height: 17, borderLeftWidth: 2, borderLeftColor: '#E8C9C5' }} />
+                        <View style={{ marginLeft: 14, height: 17, borderLeftWidth: 2, borderLeftColor: themeInlineColor('#E8C9C5', 'borderLeftColor', isDarkMode) }} />
                         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
                           <View style={{ width: 29, height: 29, borderRadius: 16, borderWidth: 1.5, borderColor: themeInlineColor('#D9B8B5', 'borderColor', isDarkMode), backgroundColor: themeInlineColor('#FFF8F4', 'backgroundColor', isDarkMode), alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: themeInlineColor('#B17F82', 'color', isDarkMode), fontSize: 12 }}>2</Text></View>
                           <View style={{ flex: 1, paddingTop: 2 }}>
@@ -70,7 +70,7 @@ export default function OrdersScreen({ orders, ordersLoading, setActiveTab, isDa
                           </View>
                           <Text style={{ color: themeInlineColor('#A18483', 'color', isDarkMode), fontSize: 8 }}>Pending</Text>
                         </View>
-                        <View style={{ marginLeft: 14, height: 17, borderLeftWidth: 2, borderLeftColor: '#E8C9C5' }} />
+                        <View style={{ marginLeft: 14, height: 17, borderLeftWidth: 2, borderLeftColor: themeInlineColor('#E8C9C5', 'borderLeftColor', isDarkMode) }} />
                         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
                           <View style={{ width: 29, height: 29, borderRadius: 16, borderWidth: 1.5, borderColor: themeInlineColor('#D9B8B5', 'borderColor', isDarkMode), backgroundColor: themeInlineColor('#FFF8F4', 'backgroundColor', isDarkMode), alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: themeInlineColor('#B17F82', 'color', isDarkMode), fontSize: 12 }}>3</Text></View>
                           <View style={{ flex: 1, paddingTop: 2 }}>
