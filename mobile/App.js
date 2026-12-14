@@ -130,7 +130,7 @@ const flowers = [
   },
 ];
 
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://bloomspace-api.nilshamunasinghe.workers.dev';
 
 const categories = [
   { name: 'All', icon: '✿' },
@@ -427,10 +427,6 @@ export default function App() {
   // Neon Auth stores the mobile session securely through the Expo client plugin.
   const submitAuthForm = async () => {
     const email = authEmail.trim().toLowerCase();
-    if (!process.env.EXPO_PUBLIC_NEON_AUTH_URL) {
-      setAuthError('Neon Auth URL is missing. Add EXPO_PUBLIC_NEON_AUTH_URL to mobile/.env.');
-      return;
-    }
     if (authMode === 'signup' && authName.trim().length < 2) {
       setAuthError('Please enter your name (at least 2 characters).');
       return;
