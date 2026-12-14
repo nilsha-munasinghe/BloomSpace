@@ -6,6 +6,7 @@ import * as SecureStore from 'expo-secure-store';
 import { authClient } from './src/lib/auth-client';
 import { authenticatedApiFetch } from './src/lib/api-client';
 import BottomNavigation from './src/components/BottomNavigation';
+import FloatingFlowerBackground from './src/components/FloatingFlowerBackground';
 import {
   Alert,
   Animated,
@@ -140,92 +141,6 @@ const categories = [
   { name: 'Tropical', icon: '🌺' },
 ];
 
-
-const AllPagesFlowerMotion = () => {
-  const floatValues = React.useRef(
-    Array.from({ length: 7 }, () => new Animated.Value(0))
-  ).current;
-
-  useEffect(() => {
-    const animations = floatValues.map((value, index) =>
-      Animated.loop(
-        Animated.sequence([
-          Animated.delay(index * 350),
-          Animated.timing(value, {
-            toValue: 1,
-            duration: 4200 + index * 260,
-            useNativeDriver: true,
-          }),
-          Animated.timing(value, {
-            toValue: 0,
-            duration: 4200 + index * 260,
-            useNativeDriver: true,
-          }),
-        ])
-      )
-    );
-    animations.forEach((animation) => animation.start());
-    return () => animations.forEach((animation) => animation.stop());
-  }, [floatValues]);
-
-  const flowerImages = [
-    flowers[0].image,
-    flowers[1].image,
-    flowers[3].image,
-    flowers[4].image,
-    flowers[5].image,
-    flowers[6].image,
-    flowers[7].image,
-  ];
-  const flowerPositions = [
-    styles.globalFlowerOne,
-    styles.globalFlowerTwo,
-    styles.globalFlowerThree,
-    styles.globalFlowerFour,
-    styles.globalFlowerFive,
-    styles.globalFlowerSix,
-    styles.globalFlowerSeven,
-  ];
-
-  return (
-    <View pointerEvents="none" style={styles.globalFlowerLayer}>
-      {flowerImages.map((uri, index) => {
-        const motion = floatValues[index];
-        return (
-          <Animated.Image
-            key={index}
-            source={{ uri }}
-            resizeMode="cover"
-            style={[
-              styles.globalFloatingFlower,
-              flowerPositions[index],
-              {
-                opacity: motion.interpolate({
-                  inputRange: [0, 0.5, 1],
-                  outputRange: [0.08, 0.2, 0.08],
-                }),
-                transform: [
-                  {
-                    translateY: motion.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [0, index % 2 === 0 ? -20 : 20],
-                    }),
-                  },
-                  {
-                    rotate: motion.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: ['-8deg', '8deg'],
-                    }),
-                  },
-                ],
-              },
-            ]}
-          />
-        );
-      })}
-    </View>
-  );
-};
 
 export default function App() {
   const [search, setSearch] = useState('');
@@ -1096,7 +1011,7 @@ export default function App() {
   return (
     <View style={styles.screen}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFF0E9" />
-      <AllPagesFlowerMotion />
+      <FloatingFlowerBackground />
       <ScrollView style={styles.pageScroll}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
@@ -2489,22 +2404,6 @@ export default function App() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#FFF8FB', position: 'relative' },
   pageScroll: { zIndex: 1 },
-  globalFlowerLayer: { ...StyleSheet.absoluteFillObject, zIndex: 0, overflow: 'hidden' },
-  globalFloatingFlower: {
-    position: 'absolute',
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.85)',
-  },
-  globalFlowerOne: { top: 72, right: 8 },
-  globalFlowerTwo: { top: 205, left: -22, width: 62, height: 62, borderRadius: 31 },
-  globalFlowerThree: { top: 355, right: -18, width: 58, height: 58, borderRadius: 29 },
-  globalFlowerFour: { top: 505, left: 12, width: 46, height: 46, borderRadius: 23 },
-  globalFlowerFive: { top: 650, right: 15, width: 52, height: 52, borderRadius: 26 },
-  globalFlowerSix: { top: 790, left: -20, width: 60, height: 60, borderRadius: 30 },
-  globalFlowerSeven: { top: 930, right: -18, width: 48, height: 48, borderRadius: 24 },
   authSignedInCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FCEAF1', borderRadius: 17, padding: 14, marginBottom: 18 },
   authSignedInBadge: { color: '#94677F', fontSize: 7, fontWeight: '800', letterSpacing: 0.7 },
   authEntryCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FCE8F0', borderRadius: 17, padding: 14, marginBottom: 18 },
