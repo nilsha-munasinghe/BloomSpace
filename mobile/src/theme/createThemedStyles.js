@@ -1,0 +1,44 @@
+// Apply a dark botanical palette to shared React Native style objects.
+const DARK_SURFACE = '#211B22';
+const DARK_SURFACE_SOFT = '#302630';
+const DARK_TEXT = '#F2EAF0';
+const DARK_MUTED = '#C0AEBB';
+const DARK_BORDER = '#51434D';
+
+function luminance(hex) {
+  const value = hex.replace('#', '').slice(0, 6);
+  if (value.length !== 6) return 1;
+  const channels = [0, 2, 4].map((index) => parseInt(value.slice(index, index + 2), 16) / 255);
+  const linear = channels.map((channel) => channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function themedColor(value, property) {
+  if (typeof value !== 'string' || !value.startsWith('#') || value.length < 7) return value;
+  const lightness = luminance(value);
+  if (property === 'backgroundColor' && lightness > 0.72) return DARK_SURFACE;
+  if (property === 'backgroundColor' && lightness > 0.42) return DARK_SURFACE_SOFT;
+  if (property === 'borderColor' && lightness > 0.35) return DARK_BORDER;
+  if (property === 'color' && lightness > 0.58) return DARK_TEXT;
+  if (property === 'color' && lightness > 0.32) return DARK_MUTED;
+  return value;
+}
+
+export function createThemedStyles(styles, enabled) {
+  if (!enabled) return styles;
+  const result = {};
+  Object.entries(styles).forEach(([name, style]) => {
+    if (!style || typeof style !== 'object' || Array.isArray(style)) {
+      result[name] = style;
+      return;
+    }
+    const themed = {};
+    Object.entries(style).forEach(([property, value]) => {
+      themed[property] = ['backgroundColor', 'borderColor', 'color'].includes(property)
+        ? themedColor(value, property)
+        : value;
+    });
+    result[name] = themed;
+  });
+  return result;
+}
