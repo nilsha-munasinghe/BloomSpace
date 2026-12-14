@@ -68,6 +68,7 @@ Last reviewed: 2026-12-14
 - Treat a feature as complete only after its end-to-end flow has been tested; a visible screen or successful deployment alone is not proof that the full feature works.
 
 ## UI architecture progress
+- Extracted flower identification UI into `mobile/src/screens/CameraScreen.js` and the customer account/profile UI into `mobile/src/screens/ProfileScreen.js`. Camera selection, identification actions/results, account state, sign-in, sign-out, and navigation remain controlled by the app root.
 - Extracted customer order history and order-progress presentation into `mobile/src/screens/OrdersScreen.js`. Order loading state, saved order data, and navigation remain in the app root and are passed into the screen.
 - Extracted the saved-flower collection UI into `mobile/src/screens/FavoritesScreen.js`. Favourite records, flower detail navigation, remove-favourite action, and tab navigation remain owned by the app root and are passed into the screen.
 
