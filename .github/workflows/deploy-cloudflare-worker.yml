@@ -39,3 +39,21 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Smoke-test deployed Worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          API_URL="https://bloomspace-api.nilshamunasinghe.workers.dev"
+          for attempt in {1..10}; do
+            if curl --fail --silent --show-error "$API_URL/api/health" | grep -q '"status":"ok"'; then
+              break
+            fi
+            if [ "$attempt" -eq 10 ]; then
+              echo "BloomSpace Worker health check did not pass."
+              exit 1
+            fi
+            sleep 3
+          done
+          curl --fail --silent --show-error "$API_URL/api/ready" | grep -q '"database":"connected"'
+          echo "BloomSpace Worker and database readiness checks passed."
