@@ -59,4 +59,11 @@ jobs:
             sleep 3
           done
           curl --fail --silent --show-error "$API_URL/api/ready" | grep -q '"database":"connected"'
-          echo "BloomSpace Worker and database readiness checks passed."
+          AUTH_STATUS="$(curl --silent --show-error --output /tmp/bloomspace-auth-check.json --write-out '%{http_code}' "$API_URL/api/auth/get-session")"
+          if [ "$AUTH_STATUS" != "200" ]; then
+            echo "Neon Auth proxy check failed with HTTP $AUTH_STATUS."
+            cat /tmp/bloomspace-auth-check.json
+            exit 1
+          fi
+          echo "Neon Auth proxy check passed (unauthenticated session response received)."
+          echo "BloomSpace Worker, database, and Neon Auth readiness checks passed."
