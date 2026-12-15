@@ -116,3 +116,94 @@ test("malformed JSON is rejected with a client error", async () => {
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), { message: "Please send valid JSON." });
 });
+
+
+test("JSON request size is limited even without a Content-Length header", async () => {
+  const largeBody = JSON.stringify({ value: "x".repeat(101 * 1024) });
+  const response = await call("/api/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: largeBody,
+  }, { JWT_SECRET: "test-secret-that-is-at-least-32-characters-long" });
+  assert.equal(response.status, 413);
+  assert.deepEqual(await response.json(), { message: "The request is too large." });
+});
+
+test("order requests reject unsupported payment preferences before database access", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    user: { id: "customer-1", email: "customer@example.test", name: "Customer" },
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+
+  try {
+    const response = await call("/api/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: "bloomspace.session_token=valid-test-cookie",
+      },
+      body: JSON.stringify({
+        address: "12 Flower Road",
+        phone: "0771234567",
+        paymentMethod: "Credit card",
+        deliveryMethod: "Home delivery",
+        items: [{ id: "rose", name: "Rose", quantity: 1 }],
+      }),
+    }, { NEON_AUTH_BASE_URL: "https://auth.example.test" });
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { message: "Please choose a supported payment preference." });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("service bookings reject impossible calendar dates before database access", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    user: { id: "customer-1", email: "customer@example.test", name: "Customer" },
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+
+  try {
+    const response = await call("/api/service-bookings", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: "bloomspace.session_token=valid-test-cookie",
+      },
+      body: JSON.stringify({
+        serviceType: "Birthday",
+        eventDate: "2026-02-30",
+        venue: "Colombo",
+        phone: "0771234567",
+        guestCount: 20,
+      }),
+    }, { NEON_AUTH_BASE_URL: "https://auth.example.test" });
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { message: "Please choose a valid future event date in YYYY-MM-DD format." });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("admin access is denied when the verified email is not on the allowlist", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    user: { id: "customer-1", email: "customer@example.test", name: "Customer" },
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+
+  try {
+    const response = await call("/api/admin/access", {
+      headers: { Cookie: "bloomspace.session_token=valid-test-cookie" },
+    }, {
+      NEON_AUTH_BASE_URL: "https://auth.example.test",
+      BLOOMSPACE_ADMIN_EMAILS: "admin@example.test",
+    });
+    assert.equal(response.status, 403);
+    assert.deepEqual(await response.json(), {
+      isAdmin: false,
+      message: "Admin access is not enabled for this account.",
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
