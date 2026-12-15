@@ -75,7 +75,7 @@ The workflow runs the Worker unit tests, checks JavaScript syntax, deploys with 
 
 GitHub Actions runs the mobile validation workflow when files under `mobile/` change. It installs dependencies, runs the mobile validation tests, checks Expo dependency compatibility, validates the Expo configuration, and exports the Android JavaScript bundle.
 
-The mobile validation tests cover phone numbers, event dates, email addresses, password length, display names, and floral-service guest counts. The Worker test suite covers health and routing, CORS restrictions, Neon session verification, authentication and admin allowlist requirements (including case-insensitive email matching), malformed/oversized JSON, and order/booking validation, and order-item verification against the active flower catalogue.
+The mobile validation tests cover phone numbers, event dates, email addresses, password length, display names, and floral-service guest counts. The Worker test suite covers health and routing, CORS restrictions, Neon session verification, authentication and admin allowlist requirements (including case-insensitive email matching), malformed/oversized JSON, order/booking validation, order-item verification against the active flower catalogue, and flower-identification authentication/configuration guardrails.
 
 Run the tests locally from each project folder:
 
@@ -149,6 +149,6 @@ See [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) for the implementatio
 
 - Checkout currently submits an order request. It does not charge a card or process an online payment. Final pricing and payment are confirmed by the business.
 - Floral-service forms submit booking requests; they do not automatically confirm availability or calculate quotations.
-- Flower identification requires a valid private `PLANTNET_API_KEY` configured on the Worker.
+- Flower identification requires a valid private `PLANTNET_API_KEY` configured on the Worker. See [the Pl@ntNet setup guide](cloudflare-worker/README.md#configure-flower-photo-identification-free-plan); the provider currently lists a free no-card tier with 500 identifications per day.
 - Android/iOS store builds still require the one-time Expo EAS project setup and a successful device build/test.
 - Live login, order submission, booking submission, admin actions, and the mobile UI still need end-to-end testing on a device or emulator before release.
