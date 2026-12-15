@@ -48,3 +48,6 @@ jobs:
 
       - name: Export Android JavaScript bundle
         run: npx expo export --platform android --output-dir /tmp/bloomspace-mobile-export
+
+      - name: Export web application bundle
+        run: npx expo export --platform web --output-dir /tmp/bloomspace-web-export
