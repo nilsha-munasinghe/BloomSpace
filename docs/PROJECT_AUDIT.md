@@ -8,7 +8,7 @@ Last reviewed: 2026-12-14
 
 - Expo / React Native customer application is in `mobile/`.
 - Neon Managed Auth email/password sign-up, sign-in, session restoration, and sign-out are wired in `mobile/src/lib/auth-client.js` and `mobile/App.js`.
-- The sign-in modal is the initial screen; protected data requests use the shared helper in `mobile/src/lib/api-client.js`.
+- On launch, the app restores the saved Neon Auth session before showing the sign-in modal; protected data requests use the shared helper in `mobile/src/lib/api-client.js`.
 - Flower catalogue, categories, search, flower details, favourites, camera/gallery selection, weather guidance, and local care reminders are present.
 - API rate limiting: migration `0004_api_rate_limits.sql` creates the `api_rate_limits` table used by the flower-identification endpoint. It was tested on a temporary Neon branch, applied to production on 2026-12-14 with user approval, and verified through `information_schema`.
 - The rate-limit key is now generated with Cloudflare Web Crypto SHA-256 rather than relying on PostgreSQL's `digest()` extension; Worker deployment run `49277425133` succeeded, including health and database-readiness smoke tests.
@@ -180,3 +180,11 @@ Last reviewed: 2026-12-14
 
 - Added a test for POST `/api/auth/sign-in/email` verifying JSON body forwarding, trusted Worker origin, and session `Set-Cookie` passthrough. The test caught a streaming RequestInit issue; the Worker proxy now sets `duplex: "half"` for body-bearing methods.
 - Latest Worker deployment [run 49430963528](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430963528) succeeded: 22/22 Worker tests, syntax, deploy, health, database readiness, and live Neon Auth proxy smoke test all passed.
+
+
+## Session restoration UX fix (2026-12-15)
+
+- Fixed the startup authentication flash: the sign-in modal no longer appears immediately while the app is checking a saved Neon Auth session.
+- The app now waits for session restoration; a returning signed-in user proceeds without briefly seeing the sign-in modal, while a user without a session is shown the sign-in screen after the check.
+- Mobile validation run [49432358216](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49432358216) completed successfully. Unit tests, Expo dependency compatibility, Expo configuration validation, Android bundle export, and web bundle export all passed.
+- This is a startup UX fix validated by CI; real Neon Auth account/session behavior still requires physical-device testing.
