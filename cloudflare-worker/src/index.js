@@ -30,7 +30,7 @@ function corsHeaders(request, env) {
   return {
     "Access-Control-Allow-Origin": allowed.length > 0 ? origin : "*",
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Authorization, Content-Type, Cookie",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type, Cookie, expo-origin",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
   };
