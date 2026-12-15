@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { isValidEventDate, isValidPhoneNumber } from './src/lib/validation.mjs';
+import { isValidEmail, isValidPassword, isValidDisplayName, isValidEventDate, isValidPhoneNumber } from './src/lib/validation.mjs';
 import * as ImagePicker from 'expo-image-picker';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -382,15 +382,15 @@ export default function App() {
   // Neon Auth stores the mobile session securely through the Expo client plugin.
   const submitAuthForm = async () => {
     const email = authEmail.trim().toLowerCase();
-    if (authMode === 'signup' && authName.trim().length < 2) {
+    if (authMode === 'signup' && !isValidDisplayName(authName)) {
       setAuthError('Please enter your name (at least 2 characters).');
       return;
     }
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!isValidEmail(email)) {
       setAuthError('Please enter a valid email address.');
       return;
     }
-    if (authPassword.length < 8) {
+    if (!isValidPassword(authPassword)) {
       setAuthError('Your password must contain at least 8 characters.');
       return;
     }
