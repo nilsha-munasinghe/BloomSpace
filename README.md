@@ -75,7 +75,7 @@ The workflow runs the Worker unit tests, checks JavaScript syntax, deploys with 
 
 GitHub Actions runs the mobile validation workflow when files under `mobile/` change. It installs dependencies, runs the mobile validation tests, checks Expo dependency compatibility, validates the Expo configuration, and exports the Android JavaScript bundle.
 
-The mobile validation tests cover phone numbers, event dates, email addresses, password length, and display names. The Worker test suite covers health and routing, CORS restrictions, Neon session verification, authentication requirements, and malformed JSON handling.
+The mobile validation tests cover phone numbers, event dates, email addresses, password length, display names, and floral-service guest counts. The Worker test suite covers health and routing, CORS restrictions, Neon session verification, authentication and admin allowlist requirements, malformed/oversized JSON, and order/booking validation.
 
 Run the tests locally from each project folder:
 
@@ -143,6 +143,8 @@ npm run build:android:preview
 - During `build:configure`, EAS may ask to create or link the Expo project and add its project ID to the app configuration. Keep that generated project ID in `mobile/app.json` under `expo.extra.eas.projectId`.
 - Do not commit Expo access tokens or other credentials. If using CI later, store the Expo token as a protected GitHub Actions secret named `EXPO_TOKEN`.
 - A successful JavaScript export in GitHub Actions is not an APK. The APK exists only after the EAS cloud build finishes successfully.
+
+See [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) for the full implementation inventory, automated validation results, and remaining release requirements.
 
 ## Known limitations before release
 
