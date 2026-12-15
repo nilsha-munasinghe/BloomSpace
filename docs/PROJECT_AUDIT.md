@@ -142,3 +142,11 @@ Last reviewed: 2026-12-14
 - Confirmed the `bloomspace-db` Neon project and `neondb` production branch are present; PostgreSQL 18 in Singapore.
 - Neon Auth is enabled with email/password sign-up and sign-in enabled. Email verification is currently not required, and the shared Neon email sender is configured. Trusted origins currently show an empty list and localhost is allowed; verify native sign-in and any future web/redirect origins during the real-device test before production distribution.
 - Read-only aggregate query confirmed the production schema tables are present: 8 seeded flower records, 0 orders, 0 order items, 0 service bookings, and 0 rate-limit rows at the time of this check. Empty transaction tables are expected before customer test submissions.
+
+
+## Order catalogue integrity and duplicate-fetch cleanup (2026-12-15)
+
+- Removed a duplicate Orders-tab data-loading effect. The existing loader now also clears customer and admin data when no user is signed in.
+- The Worker now checks every submitted flower ID against the active database catalogue before creating an order. It stores the canonical flower name, scientific name, and image URL from Neon rather than trusting client-supplied product details; unavailable and duplicate flower IDs are rejected.
+- Mobile validation after the duplicate-fetch cleanup: [GitHub Actions run 49428960974](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49428960974) — success.
+- Latest Worker deployment: [GitHub Actions run 49429227453](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429227453) — success, 19/19 tests, deployment, health, and database readiness passed.
