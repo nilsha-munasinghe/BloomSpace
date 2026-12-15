@@ -107,9 +107,28 @@ Only email addresses listed in this server-side variable receive admin access. D
 
 The Worker uses this URL for two purposes: it proxies Better Auth mobile routes under `/api/auth/*` to Neon Auth, and it validates the session cookie on the protected `GET /api/auth/session` endpoint. The proxy supplies the trusted HTTPS Worker origin, forwards session cookies, and passes Neon Auth responses back to the Expo client. The production Worker origin is present in the Neon Auth trusted-domain allowlist. The deployment workflow also checks the live `/api/auth/get-session` proxy endpoint.
 
-Add this secret when photo identification is ready:
+### Configure flower photo identification (free plan)
 
-- `PLANTNET_API_KEY`: private Pl@ntNet API key.
+BloomSpace uses the Pl@ntNet API to identify a flower from a photo. The Pl@ntNet Free plan is listed as €0, requires no credit card, and currently allows up to 500 identifications per day; its official pricing page says commercial use is allowed within that daily quota. Check the provider's current terms and quota before public launch:
+
+- Create a Pl@ntNet API account: https://my.plantnet.org/
+- Generate the private key: https://my.plantnet.org/settings/api-key
+- Official getting-started guide: https://my.plantnet.org/doc/getting-started/introduction
+- Official identification API guide: https://my.plantnet.org/doc/api/identify
+
+Then add the key only to the Cloudflare Worker:
+
+1. Open Cloudflare Dashboard → **Workers & Pages**.
+2. Select **bloomspace-api**.
+3. Open **Settings** → **Variables and Secrets**.
+4. Under **Secrets**, choose **Add** (or **Add variable** and select the secret type).
+5. Set the name to `PLANTNET_API_KEY`.
+6. Paste the private key as its value and save.
+7. Redeploy the Worker from GitHub Actions (or deploy the Worker again from the existing project).
+
+Do not put this key in `mobile/.env`, `EXPO_PUBLIC_*` variables, GitHub source files, screenshots, or chat messages. The Worker sends the photo to Pl@ntNet server-side, so the private key remains on the backend.
+
+The app sends one JPG/PNG photo with the `flower` organ type to Pl@ntNet's `/v2/identify/all` endpoint. BloomSpace also requires the customer to be signed in and applies its own rate limit. After setting the secret, test the Camera tab with a clear flower photo while signed in. The endpoint returns HTTP 503 until this secret is configured.
 
 The old `JWT_SECRET` is only used by the transitional legacy `/api/auth/register`, `/api/auth/login`, and `/api/auth/me` endpoints. The mobile app should use Neon Managed Auth instead. Do not create new accounts through the legacy endpoints; they are scheduled for removal after the mobile app has been connected to Neon JWTs.
 
