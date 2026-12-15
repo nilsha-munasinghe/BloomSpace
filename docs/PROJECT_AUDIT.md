@@ -196,3 +196,11 @@ Last reviewed: 2026-12-14
 - Worker deployment run [30](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49435089967) completed successfully. Unit tests, JavaScript syntax validation, deployment, and live health/database/Neon Auth smoke checks passed.
 - Added a setup guide for the Pl@ntNet Free plan and private Cloudflare Worker secret. The provider currently advertises 500 identifications/day without a credit card; confirm current terms before production use.
 - Actual photo recognition remains pending until the private API key is added and tested with a real signed-in device.
+
+
+## Neon Auth configuration re-check (2026-12-15)
+
+- Read the live Neon Auth configuration for the `bloomspace-db` production branch.
+- Email/password sign-up and sign-in are enabled; sign-up is allowed; email verification is not required by the current configuration.
+- The production Cloudflare Worker origin `https://bloomspace-api.nilshamunasinghe.workers.dev` is present in the Neon Auth trusted-origin list.
+- This confirms provider-side configuration only. It does not prove that a real mobile registration, login, session restoration, sign-out, order, or booking has been completed on a physical device.
