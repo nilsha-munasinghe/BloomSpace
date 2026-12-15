@@ -141,3 +141,14 @@ node --check src/index.js
 - [x] Worker deployment run [31](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49435163106) passed after the Neon Auth proxy request-body test fix. Worker unit tests, syntax check, deployment, health, database readiness, and Neon Auth proxy smoke checks passed.
 - [x] Earlier failures in Worker runs [25](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430049839) and [28](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430848245), and mobile runs [93](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429611905) and [94](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429617344), were followed by successful fixes and later passing runs. The historical failed runs remain visible in GitHub Actions; the latest successful runs are the release verification references.
 - [ ] Real-device and account-based checks listed above are still required; CI success does not prove a real user can complete every workflow.
+
+## Neon production configuration re-check (2026-12-15)
+
+- [x] Confirmed the `bloomspace-db` Neon project and its `production` branch are present and ready (PostgreSQL 18, Singapore region).
+- [x] Confirmed Neon Managed Better Auth is enabled on the production branch.
+- [x] Confirmed email/password sign-up and sign-in are enabled.
+- [x] Confirmed the Cloudflare Worker HTTPS origin is present in Neon Auth trusted origins.
+- [x] Confirmed the expected BloomSpace public database tables exist: `bloomspace_flowers`, `bloomspace_orders`, `bloomspace_order_items`, `bloomspace_service_bookings`, and `api_rate_limits`.
+- [ ] A successful configuration read is not a real user registration/login test. Complete the account/device checks above before release.
+- [ ] Cloudflare private Worker secrets cannot be read back or safely provisioned through the available repository connection. Verify `NEON_AUTH_BASE_URL` and `PLANTNET_API_KEY` in Cloudflare Worker settings; never commit or paste their values into GitHub.
+- [ ] A fresh EAS APK build still needs the Expo project link and an authenticated Expo build session. No Expo build connection is available in this workspace, so no new APK is claimed.
