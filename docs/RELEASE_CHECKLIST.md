@@ -7,7 +7,7 @@ This checklist separates automated checks from steps that require a real account
 ## Implemented in the repository
 
 - [x] Expo React Native customer app and botanical light/dark theme.
-- [x] Neon Managed Auth email/password client, secure Expo session storage, session restoration, and sign-out flow.
+- [x] Neon Managed Auth email/password client, secure Expo session storage, session restoration, and sign-out flow; native auth requests are routed through a trusted-origin Cloudflare Worker proxy.
 - [x] Cloudflare Worker API with Neon Auth session verification and Neon PostgreSQL through Hyperdrive.
 - [x] Flower catalogue, categories, search, favourites, flower details, and care guidance.
 - [x] Weather lookup and weather-aware care guidance.
@@ -26,7 +26,7 @@ This checklist separates automated checks from steps that require a real account
 - [x] Expo dependency compatibility check.
 - [x] Expo public configuration validation.
 - [x] Android JavaScript bundle export.
-- [x] Worker unit tests: 19 tests passing.
+- [x] Worker unit tests: 21 tests passing.
 - [x] Worker JavaScript syntax check.
 - [x] Cloudflare Worker deployment.
 - [x] Live Worker health endpoint.
@@ -36,7 +36,7 @@ A successful JavaScript bundle export is not an installable APK. A successful da
 
 ## Required before public release
 
-- [ ] Sign up a real test account in the mobile app and verify it appears in Neon Auth.
+- [ ] Sign up a real test account through the new Worker-to-Neon Auth proxy and verify it appears in Neon Auth. Proxy tests are mocked; live account flow remains unverified.
 - [ ] Sign in, close/reopen the app, confirm session restoration, then sign out on a real device (automated source/build checks pass; real account/device flow still needs testing).
 - [ ] Confirm a signed-in customer can load the flower catalogue.
 - [ ] Submit a test order and confirm it appears in the customer's Orders screen after leaving/reopening the tab and in the admin Orders screen.
@@ -97,3 +97,6 @@ node --check src/index.js
 - Latest Worker deployment after catalogue-integrity checks: [GitHub Actions run 49429227453](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429227453) — success, 19/19 tests, live health and database readiness passed.
 
 - Privacy and terms drafts prepared for review: [`PRIVACY_POLICY_DRAFT.md`](PRIVACY_POLICY_DRAFT.md) and [`TERMS_OF_USE_DRAFT.md`](TERMS_OF_USE_DRAFT.md). They are not final legal documents until the business details and policies are confirmed.
+
+- Native auth proxy deployment: [GitHub Actions run 49429668962](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429668962) — success, 21/21 tests, health and DB readiness passed.
+- Mobile auth-client bundle validation: [GitHub Actions run 49429637224](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429637224) — success, Android JavaScript bundle exported.
