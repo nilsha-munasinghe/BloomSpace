@@ -170,3 +170,7 @@ Last reviewed: 2026-12-14
 - Still outstanding: a real user's email/password sign-up, sign-in, secure session restore, sign-out, and protected order/booking flows on an Android device.
 
 - Expo app configuration now explicitly declares the existing account owner `nilsha`. The existing EAS project UUID is not present in the tracked app config; a fresh cloud build still requires the existing `@nilsha/bloomspace` project link in the build environment. Mobile CI after this config change passed: [run 49430383430](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430383430).
+
+## Browser build validation (2026-12-15)
+
+- Added a web bundle export to mobile CI so the shared Expo app's browser build (including the admin view for allowlisted users) is checked alongside Android. Latest run [49430616658](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430616658) passed Android and web exports, unit tests, Expo dependency compatibility, and Expo configuration validation.
