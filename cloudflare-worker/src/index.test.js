@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker from "./index.js";
+import worker, { canonicalizeOrderItems } from "./index.js";
 
 async function call(path, { method = "GET", headers = {}, body } = {}, env = {}) {
   return worker.fetch(new Request("https://bloomspace-api.test" + path, {
@@ -227,4 +227,39 @@ test("admin allowlist matches the verified email without case sensitivity", asyn
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+
+test("order items use the active catalogue's canonical flower details", () => {
+  const items = [
+    { id: "rose", name: "Fake Rose", scientificName: "Fake name", image: "https://evil.test/image.jpg", quantity: 2 },
+  ];
+  const flowers = [{
+    id: "rose",
+    name: "Garden Rose",
+    scientific_name: "Rosa",
+    image_url: "https://images.example.test/rose.jpg",
+  }];
+
+  assert.deepEqual(canonicalizeOrderItems(items, flowers), [{
+    id: "rose",
+    name: "Garden Rose",
+    scientificName: "Rosa",
+    image: "https://images.example.test/rose.jpg",
+    quantity: 2,
+  }]);
+});
+
+test("order items reject flowers that are missing or inactive in the catalogue", () => {
+  assert.equal(canonicalizeOrderItems([
+    { id: "removed-flower", quantity: 1 },
+  ], []), null);
+});
+
+test("order items reject duplicate flower IDs", () => {
+  const flowers = [{ id: "rose", name: "Garden Rose", scientific_name: "Rosa", image_url: "" }];
+  assert.equal(canonicalizeOrderItems([
+    { id: "rose", quantity: 1 },
+    { id: "rose", quantity: 2 },
+  ], flowers), null);
 });
