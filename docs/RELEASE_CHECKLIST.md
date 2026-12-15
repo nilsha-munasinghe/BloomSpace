@@ -82,3 +82,10 @@ npm install
 npm test
 node --check src/index.js
 ```
+
+
+## Latest verification links
+
+- Mobile build/validation after order-history and sign-out privacy changes: [GitHub Actions run 49428078199](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49428078199) — success.
+- Worker deployment after admin allowlist test addition: [GitHub Actions run 49428196609](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49428196609) — success, 16/16 tests, live health and database readiness passed.
+- Live Neon row-count snapshot: 8 flowers; 0 orders; 0 order items; 0 service bookings; 0 rate-limit rows. This is a point-in-time snapshot, not a permanent expected count.
