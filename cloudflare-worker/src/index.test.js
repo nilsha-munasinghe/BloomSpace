@@ -207,3 +207,24 @@ test("admin access is denied when the verified email is not on the allowlist", a
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("admin allowlist matches the verified email without case sensitivity", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    user: { id: "admin-1", email: "Admin@Example.test", name: "BloomSpace Admin" },
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+
+  try {
+    const response = await call("/api/admin/access", {
+      headers: { Cookie: "bloomspace.session_token=valid-admin-cookie" },
+    }, {
+      NEON_AUTH_BASE_URL: "https://auth.example.test",
+      BLOOMSPACE_ADMIN_EMAILS: "admin@example.test",
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { isAdmin: true });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
