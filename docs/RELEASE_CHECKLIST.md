@@ -37,6 +37,8 @@ A successful JavaScript bundle export is not an installable APK. A successful da
 
 ## Required before public release
 
+Follow [DEVICE_TEST_GUIDE.md](DEVICE_TEST_GUIDE.md) when carrying out the real Android account, session, customer, admin, and device-feature checks below.
+
 - [x] Confirm the deployed Worker can reach the live Neon Auth `/get-session` endpoint through the trusted-origin proxy without a session (HTTP 200 in deployment smoke test).
 - [ ] Sign up a real test account through the new Worker-to-Neon Auth proxy and verify it appears in Neon Auth.
 - [ ] Sign in, close/reopen the app, confirm session restoration, then sign out on a real device (automated source/build checks pass; real account/device flow still needs testing).
