@@ -95,7 +95,7 @@ If the previous Cloudflare Git connection is still disconnected, this workflow p
 
 In the deployed Worker, open **Settings → Variables and Secrets**.
 
-Add this variable (it is the public Neon Auth base URL, not a password):
+The public Neon Auth base URL is already declared in `wrangler.jsonc` and is applied by the GitHub deployment. If configuring the Worker manually, add this variable (it is a public URL, not a password):
 
 - `NEON_AUTH_BASE_URL`: `https://ep-autumn-term-big1jbqm.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth`
 
@@ -105,7 +105,7 @@ To enable the Admin dashboard, add this Worker variable:
 
 Only email addresses listed in this server-side variable receive admin access. Do not add an admin toggle or role flag in the mobile app. If this variable is empty, no account receives admin access. After changing Worker variables, redeploy or restart the Worker as required by the Cloudflare dashboard.
 
-The Worker uses this URL for two purposes: it proxies Better Auth mobile routes under `/api/auth/*` to Neon Auth, and it validates the session cookie on the protected `GET /api/auth/session` endpoint. The proxy supplies the trusted HTTPS Worker origin, forwards session cookies, and passes Neon Auth responses back to the Expo client. The production Worker origin must also be present in the Neon Auth trusted-domain allowlist.
+The Worker uses this URL for two purposes: it proxies Better Auth mobile routes under `/api/auth/*` to Neon Auth, and it validates the session cookie on the protected `GET /api/auth/session` endpoint. The proxy supplies the trusted HTTPS Worker origin, forwards session cookies, and passes Neon Auth responses back to the Expo client. The production Worker origin is present in the Neon Auth trusted-domain allowlist. The deployment workflow also checks the live `/api/auth/get-session` proxy endpoint.
 
 Add this secret when photo identification is ready:
 
