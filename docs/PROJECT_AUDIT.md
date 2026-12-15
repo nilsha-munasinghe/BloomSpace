@@ -188,3 +188,11 @@ Last reviewed: 2026-12-14
 - The app now waits for session restoration; a returning signed-in user proceeds without briefly seeing the sign-in modal, while a user without a session is shown the sign-in screen after the check.
 - Mobile validation run [49432358216](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49432358216) completed successfully. Unit tests, Expo dependency compatibility, Expo configuration validation, Android bundle export, and web bundle export all passed.
 - This is a startup UX fix validated by CI; real Neon Auth account/session behavior still requires physical-device testing.
+
+
+## Flower identification readiness checks (2026-12-15)
+
+- Added Worker tests confirming photo identification requires a valid Neon Auth session and returns a clear HTTP 503 response when `PLANTNET_API_KEY` is not configured.
+- Worker deployment run [30](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49435089967) completed successfully. Unit tests, JavaScript syntax validation, deployment, and live health/database/Neon Auth smoke checks passed.
+- Added a setup guide for the Pl@ntNet Free plan and private Cloudflare Worker secret. The provider currently advertises 500 identifications/day without a credit card; confirm current terms before production use.
+- Actual photo recognition remains pending until the private API key is added and tested with a real signed-in device.
