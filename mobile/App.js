@@ -655,7 +655,6 @@ export default function App() {
         if (isMounted) setIsDarkMode(savedTheme === 'dark');
       })
       .catch(() => {
-        // Keep the light botanical theme if local preferences cannot be read.
       })
       .finally(() => {
         if (isMounted) setThemeLoaded(true);
@@ -666,7 +665,6 @@ export default function App() {
   useEffect(() => {
     if (!themeLoaded) return;
     AsyncStorage.setItem('bloomspace_theme', isDarkMode ? 'dark' : 'light').catch(() => {
-      // The selected theme remains active for this session if storage is unavailable.
     });
   }, [isDarkMode, themeLoaded]);
 
