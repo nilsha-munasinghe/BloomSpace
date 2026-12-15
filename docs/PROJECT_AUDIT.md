@@ -110,3 +110,12 @@ Last reviewed: 2026-12-14
 - Added `mobile/src/theme/createThemedStyles.js` to apply shared dark palette transformations and support inline styles in screens with custom layouts.
 
 - Mobile validation run `49288278711` (run #65) completed successfully after the dark-theme integration: dependency installation, Expo compatibility, Expo configuration, and Android JavaScript bundle export all passed. Follow-up changes refined dark text contrast and border colours.
+
+
+## Latest full-project validation (2026-12-15)
+
+- Worker hardening: JSON request bodies are now limited by their actual UTF-8 byte length, including requests without a Content-Length header. This closes a size-limit bypass in the previous request parser.
+- Worker unit tests now cover 15 cases: health and routing, CORS allow/deny behavior, Neon session verification, missing authentication, admin allowlist denial, malformed and oversized JSON, unsupported order payment preferences, and invalid service dates.
+- Worker deployment run [49427110902](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49427110902) completed successfully. All 15 Worker tests passed, syntax validation passed, Wrangler deployment passed, and live health/database readiness smoke tests passed.
+- Mobile validation run [49426612332](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49426612332) completed successfully. All 5 mobile validation tests passed, Expo dependency compatibility passed, Expo configuration validation passed, and the Android JavaScript bundle exported successfully.
+- These checks confirm source/build and Worker readiness. They do not yet prove a real customer can sign in on a physical device and complete an order or booking, nor that a production APK has been built and installed.
