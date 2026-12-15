@@ -13,8 +13,7 @@ BloomSpace is an Expo / React Native application. The Cloudflare Worker is a sep
 
 These public service URLs are already configured as safe defaults in the app. You can override them in the Expo / EAS project environment if the deployment URL changes:
 
-- `EXPO_PUBLIC_NEON_AUTH_URL`: the BloomSpace Neon Managed Auth base URL.
-- `EXPO_PUBLIC_API_URL`: `https://bloomspace-api.nilshamunasinghe.workers.dev` (deployed Cloudflare Worker URL, without a trailing slash).
+- `EXPO_PUBLIC_API_URL`: `https://bloomspace-api.nilshamunasinghe.workers.dev` (the Cloudflare Worker URL; it also proxies mobile Neon Auth requests).
 
 These are public app configuration values. Never add database passwords, Hyperdrive connection strings, JWT secrets, or the Pl@ntNet API key to Expo environment variables.
 
