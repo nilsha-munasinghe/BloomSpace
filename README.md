@@ -112,7 +112,6 @@ A successful Android JavaScript bundle export is a code/build validation check, 
 The public service URLs are set as safe defaults in the app. An optional `mobile/.env` can override them using the names in `mobile/.env.example`:
 
 - `EXPO_PUBLIC_API_URL`
-- `EXPO_PUBLIC_NEON_AUTH_URL`
 
 These are public client configuration values, not secrets.
 
