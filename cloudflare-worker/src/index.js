@@ -788,7 +788,11 @@ async function handleIdentify(request, env) {
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders(request, env) });
+      const headers = corsHeaders(request, env);
+      if (request.headers.get("Origin") && !headers["Access-Control-Allow-Origin"]) {
+        return json({ message: "This origin is not allowed by the BloomSpace API." }, 403, headers);
+      }
+      return new Response(null, { status: 204, headers });
     }
 
     const url = new URL(request.url);
