@@ -164,6 +164,28 @@ async function handleNeonSession(request, env) {
   return { data: { authenticated: true, user }, status: 200 };
 }
 
+export function canonicalizeOrderItems(items, flowers) {
+  const catalogue = new Map(flowers.map((flower) => [flower.id, flower]));
+  const seen = new Set();
+  const canonicalItems = [];
+
+  for (const item of items) {
+    if (seen.has(item.id)) return null;
+    seen.add(item.id);
+    const flower = catalogue.get(item.id);
+    if (!flower) return null;
+    canonicalItems.push({
+      id: flower.id,
+      name: flower.name,
+      scientificName: flower.scientific_name || "",
+      image: flower.image_url || "",
+      quantity: item.quantity,
+    });
+  }
+
+  return canonicalItems;
+}
+
 const SERVICE_TYPES = ["Custom bouquet", "Birthday", "Graduation", "Wedding", "Wreath", "Flower package", "Party backdrop", "Hotel flowers", "Other event"];
 const SERVICE_STATUSES = ["Request received", "Contacting customer", "Quote sent", "Confirmed", "Preparing", "Completed", "Cancelled"];
 
@@ -290,10 +312,21 @@ async function handleCreateOrder(request, env) {
         !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
       return { data: { message: "One of the flower items in your basket is invalid." }, status: 400 };
     }
-    cleanItems.push({ id, name, scientificName, image, quantity });
+    cleanItems.push({ id: id.toLowerCase(), name, scientificName, image, quantity });
   }
 
   return withDatabase(env, async (db) => {
+    const catalogueResult = await db.query(
+      `SELECT id, name, scientific_name, image_url
+       FROM bloomspace_flowers
+       WHERE is_active = TRUE AND id = ANY($1::text[])`,
+      [cleanItems.map((item) => item.id)],
+    );
+    const canonicalItems = canonicalizeOrderItems(cleanItems, catalogueResult.rows);
+    if (!canonicalItems) {
+      return { data: { message: "Your basket contains a flower that is no longer available. Refresh the catalogue and try again." }, status: 400 };
+    }
+
     await db.query("BEGIN");
     try {
       const orderNumber = "BS-" + Date.now().toString(36).toUpperCase() +
@@ -307,7 +340,7 @@ async function handleCreateOrder(request, env) {
       );
       const order = inserted.rows[0];
 
-      for (const item of cleanItems) {
+      for (const item of canonicalItems) {
         await db.query(
           `INSERT INTO bloomspace_order_items
             (order_id, flower_id, flower_name, scientific_name, image_url, quantity)
@@ -320,7 +353,7 @@ async function handleCreateOrder(request, env) {
         data: {
           order: {
             id: order.order_number,
-            items: cleanItems.map((item) => ({
+            items: canonicalItems.map((item) => ({
               id: item.id, name: item.name, scientificName: item.scientificName,
               image: item.image, quantity: item.quantity,
             })),
