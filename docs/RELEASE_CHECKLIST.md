@@ -104,3 +104,6 @@ node --check src/index.js
 
 - Latest Worker deployment with live Neon Auth proxy smoke test: [GitHub Actions run 49430166844](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430166844) — success, 21/21 tests; Worker health, Neon database readiness, and unauthenticated Neon Auth proxy check passed.
 - Latest mobile bundle validation: [GitHub Actions run 49430019886](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430019886) — success.
+
+- Expo account owner `nilsha` is now explicitly set in `mobile/app.json`; the existing project link must be present in the build environment before EAS can create a fresh APK.
+- Latest mobile validation after the Expo owner configuration: [GitHub Actions run 49430383430](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430383430) — success, Android JS bundle export passed.
