@@ -11,3 +11,12 @@ export const isValidEventDate = (value) => {
   const date = new Date(`${dateText}T00:00:00.000Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === dateText;
 };
+
+export const isValidEmail = (value) => {
+  const email = String(value ?? '').trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+};
+
+export const isValidPassword = (value) => String(value ?? '').length >= 8;
+
+export const isValidDisplayName = (value) => String(value ?? '').trim().length >= 2;
