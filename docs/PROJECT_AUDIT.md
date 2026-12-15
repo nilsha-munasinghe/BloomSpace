@@ -140,7 +140,7 @@ Last reviewed: 2026-12-14
 ## Live Neon configuration and data check (2026-12-15)
 
 - Confirmed the `bloomspace-db` Neon project and `neondb` production branch are present; PostgreSQL 18 in Singapore.
-- Neon Auth is enabled with email/password sign-up and sign-in enabled. Email verification is currently not required, and the shared Neon email sender is configured. Trusted origins currently show an empty list and localhost is allowed; verify native sign-in and any future web/redirect origins during the real-device test before production distribution.
+- Neon Auth is enabled with email/password sign-up and sign-in enabled. Email verification is currently not required, and the shared Neon email sender is configured. The production Cloudflare Worker HTTPS origin is now in the Neon Auth trusted-domain allowlist; native sign-up/sign-in still needs a real account/device test.
 - Read-only aggregate query confirmed the production schema tables are present: 8 seeded flower records, 0 orders, 0 order items, 0 service bookings, and 0 rate-limit rows at the time of this check. Empty transaction tables are expected before customer test submissions.
 
 
@@ -159,3 +159,12 @@ Last reviewed: 2026-12-14
 - Worker deployment [run 49429668962](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429668962) completed successfully: 21/21 tests, syntax check, deployment, live health, and database readiness passed.
 - Mobile validation [run 49429637224](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429637224) completed successfully: 6/6 unit tests, Expo dependency/configuration checks, and Android JS bundle export passed.
 - **Still requires a real sign-up/sign-in/session/logout test on a device.** The automated proxy tests use mocked upstream responses; they do not prove a live Neon Auth account flow.
+
+
+## Live Neon Auth proxy smoke test and Worker configuration (2026-12-15)
+
+- The first live proxy smoke test exposed a missing `NEON_AUTH_BASE_URL` Worker variable (HTTP 503). Added the public Neon Auth base URL to `cloudflare-worker/wrangler.jsonc` under `vars`, so the normal GitHub deployment now provisions it consistently. No private credentials were added to the repository.
+- Added a deployment smoke test that calls the real Worker `/api/auth/get-session` endpoint without a cookie and requires HTTP 200 from Neon Auth. This verifies the deployed Worker-to-Neon Auth route and trusted-origin configuration, without creating a customer account.
+- Latest deployment [run 49430166844](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430166844) passed: 21/21 Worker tests, deploy, Worker health, Neon database readiness, and live unauthenticated Neon Auth proxy smoke test.
+- Latest mobile bundle validation [run 49430019886](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430019886) passed, including Android JS bundle export.
+- Still outstanding: a real user's email/password sign-up, sign-in, secure session restore, sign-out, and protected order/booking flows on an Android device.
