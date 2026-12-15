@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isValidEventDate, isValidPhoneNumber } from './validation.mjs';
+import { isValidDisplayName, isValidEmail, isValidEventDate, isValidPassword, isValidPhoneNumber } from './validation.mjs';
 
 test('phone numbers accept 7 to 15 digits, including formatted numbers', () => {
   assert.equal(isValidPhoneNumber('077 123 4567'), true);
