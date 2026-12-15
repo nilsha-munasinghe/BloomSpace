@@ -263,3 +263,49 @@ test("order items reject duplicate flower IDs", () => {
     { id: "rose", quantity: 2 },
   ], flowers), null);
 });
+
+
+test("native Neon Auth requests are proxied with the trusted Worker origin", async () => {
+  const originalFetch = globalThis.fetch;
+  let captured;
+  globalThis.fetch = async (request) => {
+    captured = request;
+    return new Response(JSON.stringify({ user: null }), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "Set-Cookie": "bloomspace.session_token=test-cookie; Path=/; HttpOnly; Secure",
+      },
+    });
+  };
+
+  try {
+    const response = await call("/api/auth/get-session?disableCookieCache=true", {
+      method: "GET",
+      headers: { "expo-origin": "bloomspace://", Cookie: "bloomspace.session_token=old-cookie" },
+    }, { NEON_AUTH_BASE_URL: "https://auth.example.test/neondb/auth" });
+
+    assert.equal(response.status, 200);
+    assert.equal(captured.url, "https://auth.example.test/neondb/auth/get-session?disableCookieCache=true");
+    assert.equal(captured.headers.get("Origin"), "https://bloomspace-api.test");
+    assert.equal(captured.headers.get("expo-origin"), null);
+    assert.equal(captured.headers.get("Cookie"), "bloomspace.session_token=old-cookie");
+    assert.match(response.headers.get("Set-Cookie") || "", /bloomspace\.session_token=test-cookie/);
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.deepEqual(await response.json(), { user: null });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Neon Auth proxy reports missing server configuration", async () => {
+  const response = await call("/api/auth/sign-in/email", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "customer@example.test", password: "example-password" }),
+  });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), {
+    message: "Neon Auth verification is not configured on the server.",
+  });
+});
