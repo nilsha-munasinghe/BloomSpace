@@ -181,7 +181,8 @@ export default function App() {
   const [identificationError, setIdentificationError] = useState('');
   const [careGuideVisible, setCareGuideVisible] = useState(false);
   const [profileVisible, setProfileVisible] = useState(false);
-  const [authVisible, setAuthVisible] = useState(true);
+  // Wait for the saved Neon Auth session before deciding whether to show sign-in.
+  const [authVisible, setAuthVisible] = useState(false);
   const [authMode, setAuthMode] = useState('login');
   const [authName, setAuthName] = useState('');
   const [authEmail, setAuthEmail] = useState('');
@@ -675,16 +676,20 @@ export default function App() {
     const restoreSession = async () => {
       try {
         const result = await authClient.getSession();
-        if (isMounted && result.data?.user) {
+        if (!isMounted) return;
+        if (result.data?.user) {
           setAuthUser({
             id: result.data.user.id,
             fullName: result.data.user.name || result.data.user.email,
             email: result.data.user.email,
           });
           setAuthVisible(false);
+        } else {
+          setAuthVisible(true);
         }
       } catch (_error) {
-        // Preserve the token during temporary network outages.
+        // Keep the sign-in screen available if session restoration fails.
+        if (isMounted) setAuthVisible(true);
       }
     };
     restoreSession();
