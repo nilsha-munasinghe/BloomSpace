@@ -161,7 +161,6 @@ const categories = [
 
 
 export default function App() {
-  // Restore the customer's saved botanical colour preference on launch.
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [themeLoaded, setThemeLoaded] = useState(false);
   const styles = useMemo(() => createThemedStyles(baseStyles, isDarkMode), [isDarkMode]);
@@ -1664,7 +1663,6 @@ const baseStyles = StyleSheet.create({
   navLabel: { color: '#8B958F', fontSize: 9, marginTop: 3 },
   navLabelSelected: { color: '#754F68', fontWeight: '800' },
 
-  // Figma-inspired BloomSpace home screen styles.
   figmaHomeHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 25 },
   figmaBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   figmaBrandMark: { width: 40, height: 40, borderRadius: 22, borderWidth: 1, borderColor: '#B8CBC0', backgroundColor: '#EEF3EC', alignItems: 'center', justifyContent: 'center' },
@@ -1747,7 +1745,6 @@ const baseStyles = StyleSheet.create({
   figmaFooterText: { color: '#78827C', fontSize: 9, textAlign: 'center', marginTop: 7 },
 
 
-  // Peach-pink botanical home screen.
   homeScene: { position: 'relative', overflow: 'hidden', backgroundColor: '#FFF0E9', marginHorizontal: -20, paddingHorizontal: 20, paddingTop: 8 },
   homeNewContent: { position: 'relative', zIndex: 2, paddingBottom: 16 },
   homeBotanicalTopLeft: { position: 'absolute', top: 5, left: -12, zIndex: 0, opacity: 0.46, transform: [{ rotate: '-18deg' }] },
@@ -1847,7 +1844,6 @@ const baseStyles = StyleSheet.create({
   homeNewFooterText: { color: '#A18483', fontSize: 8, textAlign: 'center', marginTop: 6 },
   homeNewFooterBrand: { color: '#B17F82', fontSize: 7, letterSpacing: 1.1, fontWeight: '800', marginTop: 12 },
 
-  // Figma-inspired Explore screen styles.
   exploreFigmaHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22, paddingTop: 5 },
   exploreFigmaEyebrow: { color: '#9A777B', fontSize: 8, letterSpacing: 1.8, fontWeight: '800', marginBottom: 8 },
   exploreFigmaTitle: { color: '#754F68', fontSize: 27, lineHeight: 33, fontFamily: 'serif', fontWeight: '600' },
@@ -1885,7 +1881,6 @@ const baseStyles = StyleSheet.create({
   exploreFigmaFooterText: { color: '#78827C', fontSize: 9, textAlign: 'center', marginTop: 6 },
 
 
-  // Soft peach-pink botanical shopping cart.
   cartScene: { position: 'relative', overflow: 'hidden', backgroundColor: '#FFF0E9', marginHorizontal: -20, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 22, minHeight: 560 },
   cartContent: { position: 'relative', zIndex: 2, paddingBottom: 12 },
   cartBotanicalTopLeft: { position: 'absolute', top: 4, left: -12, zIndex: 0, opacity: 0.48 },
@@ -1940,7 +1935,6 @@ const baseStyles = StyleSheet.create({
   cartEmptyTitle: { color: '#76565B', fontSize: 17, fontWeight: '700', fontFamily: 'serif' },
   cartEmptyText: { color: '#A18483', fontSize: 10, textAlign: 'center', lineHeight: 16, marginTop: 7 },
 
-  // Soft botanical checkout screen.
   checkoutScene: { position: 'relative', overflow: 'hidden', backgroundColor: '#FFF0E9', marginHorizontal: -20, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 20, minHeight: 600 },
   checkoutContent: { position: 'relative', zIndex: 2, paddingBottom: 12 },
   checkoutBotanicalTop: { position: 'absolute', top: 65, right: -10, opacity: 0.45 },
