@@ -1,4 +1,3 @@
--- BloomSpace initial PostgreSQL schema
 -- Run this file once against your PostgreSQL database.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
