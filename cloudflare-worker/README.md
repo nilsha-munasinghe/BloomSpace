@@ -105,7 +105,7 @@ To enable the Admin dashboard, add this Worker variable:
 
 Only email addresses listed in this server-side variable receive admin access. Do not add an admin toggle or role flag in the mobile app. If this variable is empty, no account receives admin access. After changing Worker variables, redeploy or restart the Worker as required by the Cloudflare dashboard.
 
-The Worker uses this URL to call Neon Auth's `get-session` endpoint and validate the session cookie on `GET /api/auth/session`. The Expo app sends its securely stored session cookie to the Worker; the Worker asks Neon Auth to validate it.
+The Worker uses this URL for two purposes: it proxies Better Auth mobile routes under `/api/auth/*` to Neon Auth, and it validates the session cookie on the protected `GET /api/auth/session` endpoint. The proxy supplies the trusted HTTPS Worker origin, forwards session cookies, and passes Neon Auth responses back to the Expo client. The production Worker origin must also be present in the Neon Auth trusted-domain allowlist.
 
 Add this secret when photo identification is ready:
 
@@ -132,6 +132,7 @@ Restart Expo after changing the environment file.
 
 ## Notes
 
+- Mobile Better Auth requests use the Worker proxy at `/api/auth/*`; the Worker forwards them to Neon Auth using the trusted Worker HTTPS origin.
 - The Worker validates the Neon Managed Auth session cookie through Neon Auth's `get-session` endpoint at `GET /api/auth/session`.
 - The old Worker JWT login routes are transitional and must not be used for new mobile authentication.
 - Photo identification remains unavailable until a Pl@ntNet API key is configured.
