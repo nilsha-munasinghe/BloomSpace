@@ -135,3 +135,10 @@ Last reviewed: 2026-12-14
 - On sign-out, the app clears in-memory order, booking, admin, basket, checkout-address, contact, and booking-form data so personal details are not left on a shared device for the next account.
 - Mobile validation run [49428078199](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49428078199) completed successfully after the order-history and sign-out changes. All 6 mobile unit tests, Expo compatibility/configuration checks, and Android JavaScript bundle export passed.
 - Worker deployment run [49428196609](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49428196609) completed successfully. All 16 Worker tests passed, syntax validation passed, deployment passed, and live Worker/database readiness smoke tests passed. The added test verifies that the admin email allowlist is case-insensitive.
+
+
+## Live Neon configuration and data check (2026-12-15)
+
+- Confirmed the `bloomspace-db` Neon project and `neondb` production branch are present; PostgreSQL 18 in Singapore.
+- Neon Auth is enabled with email/password sign-up and sign-in enabled. Email verification is currently not required, and the shared Neon email sender is configured. Trusted origins currently show an empty list and localhost is allowed; verify native sign-in and any future web/redirect origins during the real-device test before production distribution.
+- Read-only aggregate query confirmed the production schema tables are present: 8 seeded flower records, 0 orders, 0 order items, 0 service bookings, and 0 rate-limit rows at the time of this check. Empty transaction tables are expected before customer test submissions.
