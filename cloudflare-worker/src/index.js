@@ -1,4 +1,3 @@
-// BloomSpace API Worker entry point.
 import { Client } from "pg";
 import { SignJWT, jwtVerify } from "jose";
 
