@@ -20,7 +20,7 @@ These are public app configuration values. Never add database passwords, Hyperdr
 
 ## One-time EAS project linking
 
-The repository is prepared with `mobile/eas.json`, but it still needs to be linked to an Expo account so EAS can assign a project ID. This is an account-specific step and cannot be completed from GitHub alone.
+The repository includes the EAS `preview` APK and `production` App Bundle profiles. An earlier Android preview build completed successfully under the Expo project `@nilsha/bloomspace` and EAS created the Android signing keystore. The later attempt to install that build on the local emulator failed because Android SDK / ADB was not configured; this was an emulator setup issue, not an EAS build failure. EAS account linking is therefore already established in the original development environment, although a fresh clone may need `eas init` if its local project link is missing.
 
 From the `mobile` directory, after signing in to the Expo account:
 
@@ -29,7 +29,7 @@ npx eas-cli@latest login
 npx eas-cli@latest init
 ```
 
-Follow the prompts to link this existing app. Keep the app slug as `bloomspace`.
+Follow the prompts to link the existing Expo project `@nilsha/bloomspace`. Keep the app slug as `bloomspace`. Do not create a second Expo project if the existing project is offered.
 
 ## Build commands
 
@@ -49,4 +49,4 @@ For iOS, use the production profile with `--platform ios`; Apple signing and dis
 
 ## Current limitation
 
-A build has not yet been run. The Expo EAS project ID is still required before a complete cloud build can be produced. The deployed Worker URL is configured as the app default. The app should be tested on a device after the backend has been deployed and the EAS environment has been configured.
+A previous EAS preview build exists, but it predates the latest GitHub code changes. Run a fresh preview build after pulling the latest `main` branch. The emulator install was not completed because ADB was unavailable; the APK can still be installed directly on a physical Android phone. A fresh build and real-device testing are still required before release.
