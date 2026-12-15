@@ -27,7 +27,7 @@ This checklist separates automated checks from steps that require a real account
 - [x] Expo public configuration validation.
 - [x] Android JavaScript bundle export.
 - [x] Web application bundle export (same Expo app can be used for the browser-based admin view).
-- [x] Worker unit tests: 21 tests passing.
+- [x] Worker unit tests: 22 tests passing.
 - [x] Worker JavaScript syntax check.
 - [x] Cloudflare Worker deployment.
 - [x] Live Worker health endpoint.
@@ -110,3 +110,5 @@ node --check src/index.js
 - Latest mobile validation after the Expo owner configuration: [GitHub Actions run 49430383430](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430383430) — success, Android JS bundle export passed.
 
 - Latest mobile validation including both Android and web bundle exports: [GitHub Actions run 49430616658](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430616658) — both exports passed.
+
+- Latest Worker deployment with sign-in POST proxy coverage: [GitHub Actions run 49430963528](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430963528) — success, 22/22 tests, live Neon Auth proxy smoke test passed.
