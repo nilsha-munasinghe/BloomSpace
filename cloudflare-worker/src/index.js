@@ -178,6 +178,7 @@ async function proxyNeonAuth(request, env, path) {
     method,
     headers,
     body: method === "GET" || method === "HEAD" ? undefined : request.body,
+    duplex: method === "GET" || method === "HEAD" ? undefined : "half",
     redirect: "manual",
   });
   const upstreamResponse = await fetch(upstreamRequest);
