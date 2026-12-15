@@ -1,0 +1,83 @@
+# BloomSpace Release Checklist
+
+Last updated: 2026-12-15
+
+This checklist separates automated checks from steps that require a real account, a private provider key, or a physical Android device.
+
+## Implemented in the repository
+
+- [x] Expo React Native customer app and botanical light/dark theme.
+- [x] Neon Managed Auth email/password client, secure Expo session storage, session restoration, and sign-out flow.
+- [x] Cloudflare Worker API with Neon Auth session verification and Neon PostgreSQL through Hyperdrive.
+- [x] Flower catalogue, categories, search, favourites, flower details, and care guidance.
+- [x] Weather lookup and weather-aware care guidance.
+- [x] Local care reminders using Expo Notifications.
+- [x] Camera/gallery flower-photo selection and Pl@ntNet API integration code.
+- [x] Basket, order-request submission, customer order history, and admin order status management.
+- [x] Floral-service enquiries for bouquets, birthdays, graduations, weddings, wreaths, flower packages, party backdrops, hotel flowers, and other events.
+- [x] Admin flower catalogue and service-booking management with server-side email allowlist authorization.
+- [x] Server-side validation for order and booking requests, CORS restrictions, rate limiting for flower identification, and bounded JSON request bodies.
+- [x] GitHub Actions for mobile validation and Cloudflare Worker tests/deployment.
+
+## Automated checks completed
+
+- [x] Mobile unit tests: 6 tests passing (phone, dates, email, password, display name, guest count).
+- [x] Expo dependency compatibility check.
+- [x] Expo public configuration validation.
+- [x] Android JavaScript bundle export.
+- [x] Worker unit tests: 15 tests passing.
+- [x] Worker JavaScript syntax check.
+- [x] Cloudflare Worker deployment.
+- [x] Live Worker health endpoint.
+- [x] Live Neon/Hyperdrive database readiness endpoint.
+
+A successful JavaScript bundle export is not an installable APK. A successful database readiness endpoint verifies connectivity, not every authenticated business workflow.
+
+## Required before public release
+
+- [ ] Sign up a real test account in the mobile app and verify it appears in Neon Auth.
+- [ ] Sign in, close/reopen the app, confirm session restoration, then sign out.
+- [ ] Confirm a signed-in customer can load the flower catalogue.
+- [ ] Submit a test order and confirm it appears in the customer's Orders screen and the admin Orders screen.
+- [ ] Submit a test floral-service booking and confirm customer/admin views and status updates.
+- [ ] Confirm a non-admin account receives no admin access; confirm the intended admin email is in the Cloudflare BLOOMSPACE_ADMIN_EMAILS variable.
+- [ ] Add a valid private PLANTNET_API_KEY to Cloudflare Worker secrets and test identification with a real flower photo.
+- [ ] Build a fresh Android preview APK with EAS and install it on a physical Android phone.
+- [ ] Test camera/gallery permissions, notifications, weather lookup, navigation, theme persistence, and error/offline states on a device.
+- [ ] Review app icon, splash screen, privacy policy, support contact, and store listing assets before distribution.
+
+## Payment and service limitations
+
+- Checkout currently creates an order request and stores a payment preference (Cash on delivery or Bank transfer). It does not charge a card, transfer funds, or verify a bank payment.
+- Adding online card payments requires choosing a payment provider, completing merchant onboarding, and storing private provider credentials server-side. Do not add payment credentials to the mobile app or GitHub.
+- Floral-service bookings are enquiries. Availability, quotations, and final confirmation are handled by the business.
+- Flower catalogue images are currently HTTPS image URLs. Customer-uploaded image storage is not implemented; flower identification sends the selected image to Pl@ntNet through the Worker.
+
+## Private configuration
+
+Keep these values in the relevant service settings, not in committed source files:
+
+- Cloudflare Worker: NEON_AUTH_BASE_URL, BLOOMSPACE_ADMIN_EMAILS, and PLANTNET_API_KEY when identification is enabled.
+- GitHub Actions: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+- Expo EAS: use the owner's Expo login/project connection for cloud builds. Do not commit Expo access tokens.
+
+## Local commands
+
+From the mobile/ directory:
+
+```bash
+npm install
+npm test
+npx expo install --check
+npx expo config --type public
+npx expo export --platform android
+npm run build:android:preview
+```
+
+From the cloudflare-worker/ directory:
+
+```bash
+npm install
+npm test
+node --check src/index.js
+```
