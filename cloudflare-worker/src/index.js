@@ -608,7 +608,13 @@ async function readJson(request) {
   if (contentLength > 100 * 1024) {
     throw new Error("REQUEST_TOO_LARGE");
   }
-  return request.json();
+
+  // Enforce the limit on the actual body, even when Content-Length is absent.
+  const body = await request.text();
+  if (encoder.encode(body).byteLength > 100 * 1024) {
+    throw new Error("REQUEST_TOO_LARGE");
+  }
+  return JSON.parse(body);
 }
 
 async function handleRegister(request, env) {
