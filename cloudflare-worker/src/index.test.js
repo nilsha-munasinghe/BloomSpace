@@ -83,6 +83,30 @@ test("admin access is denied when no Neon Auth session is supplied", async () =>
   });
 });
 
+test("Neon session endpoint returns the verified user profile", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, "https://auth.example.test/get-session");
+    assert.equal(options.headers.Cookie, "bloomspace.session_token=valid-test-cookie");
+    return new Response(JSON.stringify({
+      user: { id: "user-123", email: "flower@example.test", name: "Flower Customer" },
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const response = await call("/api/auth/session", {
+      headers: { Cookie: "bloomspace.session_token=valid-test-cookie" },
+    }, { NEON_AUTH_BASE_URL: "https://auth.example.test" });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      authenticated: true,
+      user: { id: "user-123", email: "flower@example.test", name: "Flower Customer" },
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("malformed JSON is rejected with a client error", async () => {
   const response = await call("/api/auth/register", {
     method: "POST",
