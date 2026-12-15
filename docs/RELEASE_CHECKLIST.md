@@ -36,7 +36,8 @@ A successful JavaScript bundle export is not an installable APK. A successful da
 
 ## Required before public release
 
-- [ ] Sign up a real test account through the new Worker-to-Neon Auth proxy and verify it appears in Neon Auth. Proxy tests are mocked; live account flow remains unverified.
+- [x] Confirm the deployed Worker can reach the live Neon Auth `/get-session` endpoint through the trusted-origin proxy without a session (HTTP 200 in deployment smoke test).
+- [ ] Sign up a real test account through the new Worker-to-Neon Auth proxy and verify it appears in Neon Auth.
 - [ ] Sign in, close/reopen the app, confirm session restoration, then sign out on a real device (automated source/build checks pass; real account/device flow still needs testing).
 - [ ] Confirm a signed-in customer can load the flower catalogue.
 - [ ] Submit a test order and confirm it appears in the customer's Orders screen after leaving/reopening the tab and in the admin Orders screen.
@@ -100,3 +101,6 @@ node --check src/index.js
 
 - Native auth proxy deployment: [GitHub Actions run 49429668962](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429668962) — success, 21/21 tests, health and DB readiness passed.
 - Mobile auth-client bundle validation: [GitHub Actions run 49429637224](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429637224) — success, Android JavaScript bundle exported.
+
+- Latest Worker deployment with live Neon Auth proxy smoke test: [GitHub Actions run 49430166844](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430166844) — success, 21/21 tests; Worker health, Neon database readiness, and unauthenticated Neon Auth proxy check passed.
+- Latest mobile bundle validation: [GitHub Actions run 49430019886](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430019886) — success.
