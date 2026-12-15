@@ -156,6 +156,45 @@ async function neonAuthenticatedUser(request, env) {
   };
 }
 
+// Proxy mobile Better Auth requests through the Worker so native clients
+// use a trusted HTTPS origin without exposing Neon Auth configuration in the app.
+async function proxyNeonAuth(request, env, path) {
+  const baseUrl = env.NEON_AUTH_BASE_URL;
+  if (!baseUrl) {
+    return json({ message: "Neon Auth verification is not configured on the server." }, 503);
+  }
+
+  const authPath = path.slice("/api/auth".length) || "/";
+  const upstreamUrl = new URL(
+    baseUrl.replace(/\/$/, "") + authPath + new URL(request.url).search,
+  );
+  const headers = new Headers(request.headers);
+  headers.set("Origin", new URL(request.url).origin);
+  headers.delete("expo-origin");
+  headers.delete("host");
+
+  const method = request.method.toUpperCase();
+  const upstreamRequest = new Request(upstreamUrl, {
+    method,
+    headers,
+    body: method === "GET" || method === "HEAD" ? undefined : request.body,
+    redirect: "manual",
+  });
+  const upstreamResponse = await fetch(upstreamRequest);
+  const responseHeaders = new Headers(upstreamResponse.headers);
+  const cors = corsHeaders(request, env);
+  for (const [name, value] of Object.entries(cors)) {
+    responseHeaders.set(name, value);
+  }
+  responseHeaders.set("Cache-Control", "no-store");
+
+  return new Response(upstreamResponse.body, {
+    status: upstreamResponse.status,
+    statusText: upstreamResponse.statusText,
+    headers: responseHeaders,
+  });
+}
+
 async function handleNeonSession(request, env) {
   const user = await neonAuthenticatedUser(request, env);
   if (!user) {
@@ -850,6 +889,16 @@ export default {
       if (request.method === "GET" && path === "/api/auth/session") {
         const result = await handleNeonSession(request, env);
         return respond(request, env, result.data, result.status);
+      }
+
+      if (path.startsWith("/api/auth/") &&
+          !["/api/auth/register", "/api/auth/login", "/api/auth/me"].includes(path) &&
+          ["GET", "POST", "PUT", "PATCH", "DELETE"].includes(request.method)) {
+        const headers = corsHeaders(request, env);
+        if (request.headers.get("Origin") && !headers["Access-Control-Allow-Origin"]) {
+          return json({ message: "This origin is not allowed by the BloomSpace API." }, 403, headers);
+        }
+        return proxyNeonAuth(request, env, path);
       }
 
       if (request.method === "POST" && path === "/api/auth/register") {
