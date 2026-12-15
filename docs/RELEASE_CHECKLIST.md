@@ -26,6 +26,8 @@ This checklist separates automated checks from steps that require a real account
 - [x] Expo dependency compatibility check.
 - [x] Expo public configuration validation.
 - [x] Android JavaScript bundle export.
+- [x] Web application bundle export.
+- [x] Startup session restoration UX fix validated in mobile CI (run [100](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49432358216)).
 - [x] Web application bundle export (same Expo app can be used for the browser-based admin view).
 - [x] Worker unit tests: 22 tests passing.
 - [x] Worker JavaScript syntax check.
@@ -114,3 +116,11 @@ node --check src/index.js
 - Latest mobile validation including both Android and web bundle exports: [GitHub Actions run 49430616658](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430616658) — both exports passed.
 
 - Latest Worker deployment with sign-in POST proxy coverage: [GitHub Actions run 49430963528](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430963528) — success, 22/22 tests, live Neon Auth proxy smoke test passed.
+
+
+## Latest validation status (2026-12-15)
+
+- Mobile CI run [100](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49432358216): **success** for commit `bf24b4c`; mobile tests, Expo dependency check, Expo config validation, Android bundle export, and web bundle export passed.
+- Worker deployment run [29](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430963528): **success**; 22 Worker tests, syntax validation, deployment, live health check, database readiness, and unauthenticated Neon Auth proxy smoke test passed.
+- Documentation-only audit update: commit `9e7aefb`.
+- These automated checks do not replace real Neon Auth registration/login, authenticated order/booking workflows, Pl@ntNet key configuration, a fresh EAS APK build, or physical-device testing. Those remain release blockers and are intentionally not marked complete.
