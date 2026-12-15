@@ -48,7 +48,7 @@ Last reviewed: 2026-12-14
 ## Automated validation (2026-12-14)
 
 - Mobile validation run `49293175387` completed successfully after the form-validation unit tests were added. The workflow ran `npm test`, checked Expo dependency compatibility, validated the Expo configuration, and exported the Android JavaScript bundle.
-- Android EAS build preparation: `mobile/eas.json` already defines an internal APK `preview` profile and a production Android App Bundle profile. Added npm scripts and documented the one-time Expo login/project-linking steps. No APK has been generated yet; the Expo account/project linking step still requires the project owner's Expo session.
+- Android EAS build preparation: `mobile/eas.json` defines an internal APK `preview` profile and a production Android App Bundle profile. An earlier preview APK build completed successfully under `@nilsha/bloomspace` and EAS created the Android signing keystore. The attempt to install it on the local emulator failed because ADB was not configured; this was not a build failure. The APK predates the latest code changes, so a fresh build and physical-device test are still required.
 
 - Mobile validation run `49283010175` completed successfully after the screen-component refactor. Dependency compatibility, Expo configuration, and Android JavaScript bundle export all passed.
 - Mobile validation run `49291636973` (run #75) completed successfully after the weather refresh fix. Dependency installation, Expo dependency compatibility, Expo public configuration, and Android JavaScript bundle export all passed. This is a build/configuration check, not a substitute for device-based end-to-end testing.
@@ -68,7 +68,7 @@ Last reviewed: 2026-12-14
 3. Flower identification needs a valid private `PLANTNET_API_KEY` in Cloudflare Worker secrets.
 4. Checkout records an order request only. It does not charge a card or process an online payment; the business confirms final price and payment details.
 5. Floral-service forms create booking requests, not automatic confirmations or quotations.
-6. EAS has been configured in the repository, but the app has not been cloud-built. Expo account login and one-time EAS project linking are still required.
+6. A previous EAS preview APK was built successfully, but it predates the latest code changes. A fresh EAS build and physical-device installation/test are still required. The local emulator remains optional and was previously blocked by missing ADB setup.
 7. Full testing of customer orders, admin authorization, flower editing, service booking, notifications, and error states remains outstanding.
 
 ## Security and configuration rules
