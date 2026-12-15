@@ -87,7 +87,7 @@ Before the first run, open the GitHub repository **Settings → Secrets and vari
 - `CLOUDFLARE_API_TOKEN`: a Cloudflare API token with permission to edit Workers and deploy the Worker.
 - `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID that owns `bloomspace-api`.
 
-Do not put either value in a source file or commit. The workflow runs `npm install` and `npx wrangler deploy` from `cloudflare-worker/`, using the existing `wrangler.jsonc` and Hyperdrive binding. Check the **Actions** tab for the deployment result. A successful GitHub Actions run means Wrangler deployed the Worker; then verify `/api/health` and `/api/ready` using the Worker URL.
+Do not put either value in a source file or commit. The workflow runs `npm install`, the Worker unit-test suite, a JavaScript syntax check, and `npx wrangler deploy` from `cloudflare-worker/`, using the existing `wrangler.jsonc` and Hyperdrive binding. It then smoke-tests `/api/health` and `/api/ready`. Check the **Actions** tab for the deployment result.
 
 If the previous Cloudflare Git connection is still disconnected, this workflow provides a separate GitHub Actions deployment path once the two repository secrets are configured.
 
@@ -136,7 +136,7 @@ Restart Expo after changing the environment file.
 - The old Worker JWT login routes are transitional and must not be used for new mobile authentication.
 - Photo identification remains unavailable until a Pl@ntNet API key is configured.
 - The Free plan has daily usage limits. If a limit is reached, the affected requests may stop working until the quota resets.
-- Floral service booking migration `0003_bloomspace_service_bookings.sql` has been applied to the production Neon database. The orders and flower catalogue migrations `0001_bloomspace_orders.sql` and `0002_bloomspace_catalogue.sql` are still pending in production. Apply those separately before enabling order and database-backed catalogue features. Configure `NEON_AUTH_BASE_URL`, set `BLOOMSPACE_ADMIN_EMAILS` to the admin account email, and deploy the Worker before using the API. Runtime testing is still pending.
+- The four database migrations (`0001_bloomspace_orders.sql`, `0002_bloomspace_catalogue.sql`, `0003_bloomspace_service_bookings.sql`, and `0004_api_rate_limits.sql`) have been applied to the configured production Neon database. The live `/api/ready` smoke test confirms that the Worker can connect through Hyperdrive. The test does not replace authenticated end-to-end testing of each customer and admin route.
 - Admin flower management currently accepts an HTTPS image URL. Direct image uploads will need a later Object Storage integration.
 
 
