@@ -69,7 +69,28 @@ The workflow at `.github/workflows/deploy-cloudflare-worker.yml` deploys the Wor
 - `CLOUDFLARE_API_TOKEN`
 - `CLOUDFLARE_ACCOUNT_ID`
 
-The workflow checks the Worker JavaScript syntax before deploying with Wrangler.
+The workflow runs the Worker unit tests, checks JavaScript syntax, deploys with Wrangler, and smoke-tests the live API health and Neon database readiness endpoints.
+
+### Automated validation
+
+GitHub Actions runs the mobile validation workflow when files under `mobile/` change. It installs dependencies, runs the mobile validation tests, checks Expo dependency compatibility, validates the Expo configuration, and exports the Android JavaScript bundle.
+
+The mobile validation tests cover phone numbers, event dates, email addresses, password length, and display names. The Worker test suite covers health and routing, CORS restrictions, Neon session verification, authentication requirements, and malformed JSON handling.
+
+Run the tests locally from each project folder:
+
+```bash
+# Mobile tests
+cd mobile
+npm test
+
+# Worker tests
+cd ../cloudflare-worker
+npm install
+npm test
+```
+
+A successful Android JavaScript bundle export is a code/build validation check, not a substitute for an EAS APK build or real-device testing.
 
 ## Mobile app setup
 
