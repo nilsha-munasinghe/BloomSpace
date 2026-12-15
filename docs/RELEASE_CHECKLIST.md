@@ -134,3 +134,10 @@ node --check src/index.js
 - [x] Added instructions for obtaining the Pl@ntNet private key and storing it as a Cloudflare Worker secret.
 - [ ] Add the private `PLANTNET_API_KEY` to Cloudflare and verify a real photo identification request.
 - [ ] Complete a fresh EAS Android APK build and physical-device end-to-end testing.
+
+## Latest CI follow-up (2026-12-15)
+
+- [x] Mobile validation run [100](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49432358216) passed after the Neon Auth client URL correction. Android and web bundle exports both passed.
+- [x] Worker deployment run [31](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49435163106) passed after the Neon Auth proxy request-body test fix. Worker unit tests, syntax check, deployment, health, database readiness, and Neon Auth proxy smoke checks passed.
+- [x] Earlier failures in Worker runs [25](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430049839) and [28](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430848245), and mobile runs [93](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429611905) and [94](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429617344), were followed by successful fixes and later passing runs. The historical failed runs remain visible in GitHub Actions; the latest successful runs are the release verification references.
+- [ ] Real-device and account-based checks listed above are still required; CI success does not prove a real user can complete every workflow.
