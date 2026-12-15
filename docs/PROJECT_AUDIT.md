@@ -168,3 +168,5 @@ Last reviewed: 2026-12-14
 - Latest deployment [run 49430166844](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430166844) passed: 21/21 Worker tests, deploy, Worker health, Neon database readiness, and live unauthenticated Neon Auth proxy smoke test.
 - Latest mobile bundle validation [run 49430019886](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430019886) passed, including Android JS bundle export.
 - Still outstanding: a real user's email/password sign-up, sign-in, secure session restore, sign-out, and protected order/booking flows on an Android device.
+
+- Expo app configuration now explicitly declares the existing account owner `nilsha`. The existing EAS project UUID is not present in the tracked app config; a fresh cloud build still requires the existing `@nilsha/bloomspace` project link in the build environment. Mobile CI after this config change passed: [run 49430383430](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430383430).
