@@ -150,3 +150,12 @@ Last reviewed: 2026-12-14
 - The Worker now checks every submitted flower ID against the active database catalogue before creating an order. It stores the canonical flower name, scientific name, and image URL from Neon rather than trusting client-supplied product details; unavailable and duplicate flower IDs are rejected.
 - Mobile validation after the duplicate-fetch cleanup: [GitHub Actions run 49428960974](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49428960974) — success.
 - Latest Worker deployment: [GitHub Actions run 49429227453](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429227453) — success, 19/19 tests, deployment, health, and database readiness passed.
+
+
+## Native Neon Auth proxy integration (2026-12-15)
+
+- Added a Cloudflare Worker proxy for Better Auth mobile routes. The Worker forwards `/api/auth/*` to the configured Neon Auth base URL, supplies the trusted HTTPS Worker origin, forwards session cookies, and disables response caching. Existing `/api/auth/session` remains the backend's protected-session verification endpoint; legacy register/login/me routes remain separate.
+- Updated the Expo auth client to use the Worker `/api/auth` path and removed the direct Neon Auth URL from the mobile environment example. The production Worker URL was added to the Neon Auth trusted-domain allowlist.
+- Worker deployment [run 49429668962](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429668962) completed successfully: 21/21 tests, syntax check, deployment, live health, and database readiness passed.
+- Mobile validation [run 49429637224](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429637224) completed successfully: 6/6 unit tests, Expo dependency/configuration checks, and Android JS bundle export passed.
+- **Still requires a real sign-up/sign-in/session/logout test on a device.** The automated proxy tests use mocked upstream responses; they do not prove a live Neon Auth account flow.
