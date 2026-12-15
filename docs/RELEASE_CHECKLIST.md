@@ -26,6 +26,7 @@ This checklist separates automated checks from steps that require a real account
 - [x] Expo dependency compatibility check.
 - [x] Expo public configuration validation.
 - [x] Android JavaScript bundle export.
+- [x] Web application bundle export (same Expo app can be used for the browser-based admin view).
 - [x] Worker unit tests: 21 tests passing.
 - [x] Worker JavaScript syntax check.
 - [x] Cloudflare Worker deployment.
@@ -107,3 +108,5 @@ node --check src/index.js
 
 - Expo account owner `nilsha` is now explicitly set in `mobile/app.json`; the existing project link must be present in the build environment before EAS can create a fresh APK.
 - Latest mobile validation after the Expo owner configuration: [GitHub Actions run 49430383430](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430383430) — success, Android JS bundle export passed.
+
+- Latest mobile validation including both Android and web bundle exports: [GitHub Actions run 49430616658](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430616658) — both exports passed.
