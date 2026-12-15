@@ -16,9 +16,9 @@ This checklist separates automated checks from steps that require a real account
 - [x] Basket, order-request submission, customer order history (loaded from the API when the Orders tab opens), and admin order status management.
 - [x] Floral-service enquiries for bouquets, birthdays, graduations, weddings, wreaths, flower packages, party backdrops, hotel flowers, and other events.
 - [x] Admin flower catalogue and service-booking management with server-side email allowlist authorization.
-- [x] Server-side validation for order and booking requests, CORS restrictions, rate limiting for flower identification, and bounded JSON request bodies.
+- [x] Server-side validation for order and booking requests, including active-catalogue verification and canonical order item details; CORS restrictions, rate limiting for flower identification, and bounded JSON request bodies.
 - [x] GitHub Actions for mobile validation and Cloudflare Worker tests/deployment.
-- [x] Sign-out clears in-memory customer order/booking data, admin data, basket, checkout contact/address, and booking form details.
+- [x] Sign-out clears in-memory customer order/booking data, admin data, basket, checkout contact/address, and booking form details. Orders use a single tab loader to avoid duplicate requests.
 
 ## Automated checks completed
 
@@ -26,7 +26,7 @@ This checklist separates automated checks from steps that require a real account
 - [x] Expo dependency compatibility check.
 - [x] Expo public configuration validation.
 - [x] Android JavaScript bundle export.
-- [x] Worker unit tests: 16 tests passing.
+- [x] Worker unit tests: 19 tests passing.
 - [x] Worker JavaScript syntax check.
 - [x] Cloudflare Worker deployment.
 - [x] Live Worker health endpoint.
@@ -89,3 +89,7 @@ node --check src/index.js
 - Mobile build/validation after order-history and sign-out privacy changes: [GitHub Actions run 49428078199](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49428078199) — success.
 - Worker deployment after admin allowlist test addition: [GitHub Actions run 49428196609](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49428196609) — success, 16/16 tests, live health and database readiness passed.
 - Live Neon row-count snapshot: 8 flowers; 0 orders; 0 order items; 0 service bookings; 0 rate-limit rows. This is a point-in-time snapshot, not a permanent expected count.
+
+
+- Latest mobile validation after order-loader cleanup: [GitHub Actions run 49428960974](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49428960974) — success.
+- Latest Worker deployment after catalogue-integrity checks: [GitHub Actions run 49429227453](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429227453) — success, 19/19 tests, live health and database readiness passed.
