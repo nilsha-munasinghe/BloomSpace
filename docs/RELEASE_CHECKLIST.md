@@ -45,7 +45,9 @@ A successful JavaScript bundle export is not an installable APK. A successful da
 - [ ] Add a valid private PLANTNET_API_KEY to Cloudflare Worker secrets and test identification with a real flower photo.
 - [ ] Build a fresh Android preview APK with EAS and install it on a physical Android phone.
 - [ ] Test camera/gallery permissions, notifications, weather lookup, navigation, theme persistence, and error/offline states on a device.
-- [ ] Review app icon, splash screen, privacy policy, support contact, and store listing assets before distribution.
+- [ ] Complete and publish the privacy notice draft in `docs/PRIVACY_POLICY_DRAFT.md` with the real business name, contact email, and address; review provider/data-handling details before publication.
+- [ ] Complete `docs/TERMS_OF_USE_DRAFT.md` with real business details and add the final cancellation, refund, delivery, and complaint policies.
+- [ ] Review app icon, splash screen, support contact, and store listing assets before distribution.
 
 ## Payment and service limitations
 
@@ -93,3 +95,5 @@ node --check src/index.js
 
 - Latest mobile validation after order-loader cleanup: [GitHub Actions run 49428960974](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49428960974) — success.
 - Latest Worker deployment after catalogue-integrity checks: [GitHub Actions run 49429227453](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49429227453) — success, 19/19 tests, live health and database readiness passed.
+
+- Privacy and terms drafts prepared for review: [`PRIVACY_POLICY_DRAFT.md`](PRIVACY_POLICY_DRAFT.md) and [`TERMS_OF_USE_DRAFT.md`](TERMS_OF_USE_DRAFT.md). They are not final legal documents until the business details and policies are confirmed.
