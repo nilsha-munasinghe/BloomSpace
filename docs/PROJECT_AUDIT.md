@@ -127,3 +127,11 @@ Last reviewed: 2026-12-14
 - The mobile basket now enforces the backend's maximum of 99 units per flower, and the service-booking form validates guest counts from 1 to 10,000 before submission.
 - Mobile validation run [49427466630](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49427466630) completed successfully after these changes. All 6 mobile unit tests passed, Expo dependency compatibility passed, Expo configuration validation passed, and Android JavaScript bundle export passed.
 - The release checklist is maintained in `docs/RELEASE_CHECKLIST.md` and distinguishes automated validation from real-account, provider-key, payment-provider, and physical-device requirements.
+
+
+## Order history and account privacy follow-up (2026-12-15)
+
+- Fixed a customer-flow gap: the Orders tab now loads the signed-in user's saved orders from `GET /api/orders` when opened, rather than showing only orders submitted during the current app session.
+- On sign-out, the app clears in-memory order, booking, admin, basket, checkout-address, contact, and booking-form data so personal details are not left on a shared device for the next account.
+- Mobile validation run [49428078199](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49428078199) completed successfully after the order-history and sign-out changes. All 6 mobile unit tests, Expo compatibility/configuration checks, and Android JavaScript bundle export passed.
+- Worker deployment run [49428196609](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49428196609) completed successfully. All 16 Worker tests passed, syntax validation passed, deployment passed, and live Worker/database readiness smoke tests passed. The added test verifies that the admin email allowlist is case-insensitive.
