@@ -119,3 +119,11 @@ Last reviewed: 2026-12-14
 - Worker deployment run [49427110902](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49427110902) completed successfully. All 15 Worker tests passed, syntax validation passed, Wrangler deployment passed, and live health/database readiness smoke tests passed.
 - Mobile validation run [49426612332](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49426612332) completed successfully. All 5 mobile validation tests passed, Expo dependency compatibility passed, Expo configuration validation passed, and the Android JavaScript bundle exported successfully.
 - These checks confirm source/build and Worker readiness. They do not yet prove a real customer can sign in on a physical device and complete an order or booking, nor that a production APK has been built and installed.
+
+
+## Customer-flow guardrails (2026-12-15)
+
+- The checkout action now opens the sign-in modal when a customer is not authenticated, instead of sending an unauthenticated order request and displaying a backend error.
+- The mobile basket now enforces the backend's maximum of 99 units per flower, and the service-booking form validates guest counts from 1 to 10,000 before submission.
+- Mobile validation run [49427466630](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49427466630) completed successfully after these changes. All 6 mobile unit tests passed, Expo dependency compatibility passed, Expo configuration validation passed, and Android JavaScript bundle export passed.
+- The release checklist is maintained in `docs/RELEASE_CHECKLIST.md` and distinguishes automated validation from real-account, provider-key, payment-provider, and physical-device requirements.
