@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { isValidEmail, isValidPassword, isValidDisplayName, isValidEventDate, isValidPhoneNumber } from './src/lib/validation.mjs';
+import { isValidEmail, isValidPassword, isValidDisplayName, isValidEventDate, isValidPhoneNumber, isValidGuestCount } from './src/lib/validation.mjs';
 import * as ImagePicker from 'expo-image-picker';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -259,21 +259,35 @@ export default function App() {
   const openFlowerDetails = (flower) => { setSelectedFlower(flower); setDetailQuantity(1); };
 
   const addToCart = (flower, quantity = 1) => {
+    const existing = cartItems.find((item) => item.id === flower.id);
+    if (!Number.isInteger(quantity) || quantity < 1 || (existing && existing.quantity + quantity > 99)) {
+      Alert.alert('Basket quantity limit', 'You can add up to 99 of each flower to one order.');
+      return;
+    }
     setCartItems((current) => {
-      const existing = current.find((item) => item.id === flower.id);
-      if (existing) return current.map((item) => item.id === flower.id ? { ...item, quantity: item.quantity + quantity } : item);
+      const currentItem = current.find((item) => item.id === flower.id);
+      if (currentItem) return current.map((item) => item.id === flower.id ? { ...item, quantity: item.quantity + quantity } : item);
       return [...current, { ...flower, quantity }];
     });
     Alert.alert('Added to your basket 🌸', flower.name + ' has been added. Final pricing will be confirmed by BloomSpace.');
   };
 
   const updateCartQuantity = (flowerId, change) => {
+    const currentItem = cartItems.find((item) => item.id === flowerId);
+    if (currentItem && currentItem.quantity + change > 99) {
+      Alert.alert('Basket quantity limit', 'You can add up to 99 of each flower to one order.');
+      return;
+    }
     setCartItems((current) => current
       .map((item) => item.id === flowerId ? { ...item, quantity: item.quantity + change } : item)
       .filter((item) => item.quantity > 0));
   };
 
   const submitOrderRequest = async () => {
+    if (!authUser) {
+      openAuth('login');
+      return;
+    }
     if (!checkoutAddress.trim() || !checkoutPhone.trim()) {
       Alert.alert('A little more information', 'Please enter your delivery address and contact number.');
       return;
@@ -331,8 +345,8 @@ export default function App() {
       return;
     }
     const guestCount = Number(bookingForm.guestCount || 1);
-    if (!Number.isInteger(guestCount) || guestCount < 1) {
-      Alert.alert('Check the guest count', 'Please enter a whole number of at least 1, or leave it blank.');
+    if (!isValidGuestCount(bookingForm.guestCount)) {
+      Alert.alert('Check the guest count', 'Please enter a whole number from 1 to 10,000, or leave it blank.');
       return;
     }
     setBookingSubmitting(true);
