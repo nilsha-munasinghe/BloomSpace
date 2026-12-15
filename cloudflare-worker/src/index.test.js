@@ -63,6 +63,26 @@ test("Neon session endpoint rejects requests without a session cookie", async ()
   assert.deepEqual(await response.json(), { message: "A valid Neon Auth session is required." });
 });
 
+test("customer flower catalogue requires a Neon Auth session", async () => {
+  const response = await call("/api/flowers", {}, {
+    NEON_AUTH_BASE_URL: "https://auth.example.test",
+  });
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { message: "Please sign in to view the flower catalogue." });
+});
+
+test("admin access is denied when no Neon Auth session is supplied", async () => {
+  const response = await call("/api/admin/access", {}, {
+    NEON_AUTH_BASE_URL: "https://auth.example.test",
+    BLOOMSPACE_ADMIN_EMAILS: "admin@example.test",
+  });
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), {
+    isAdmin: false,
+    message: "Please sign in to continue.",
+  });
+});
+
 test("malformed JSON is rejected with a client error", async () => {
   const response = await call("/api/auth/register", {
     method: "POST",
