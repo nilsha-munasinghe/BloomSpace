@@ -29,6 +29,7 @@ test("OPTIONS requests return a preflight response", async () => {
   }, { CORS_ALLOWED_ORIGINS: "https://app.example.test" });
   assert.equal(response.status, 204);
   assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://app.example.test");
+  assert.match(response.headers.get("Access-Control-Allow-Headers") || "", /expo-origin/);
 });
 
 test("disallowed browser origins are rejected", async () => {
