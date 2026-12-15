@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isValidDisplayName, isValidEmail, isValidEventDate, isValidPassword, isValidPhoneNumber } from './validation.mjs';
+import { isValidDisplayName, isValidEmail, isValidEventDate, isValidGuestCount, isValidPassword, isValidPhoneNumber } from './validation.mjs';
 
 test('phone numbers accept 7 to 15 digits, including formatted numbers', () => {
   assert.equal(isValidPhoneNumber('077 123 4567'), true);
@@ -44,4 +44,15 @@ test('display name validation requires at least two non-space characters', () =>
   assert.equal(isValidDisplayName('  N '), false);
   assert.equal(isValidDisplayName('  '), false);
   assert.equal(isValidDisplayName(null), false);
+});
+
+test('guest counts accept blank defaults and whole numbers up to 10000', () => {
+  assert.equal(isValidGuestCount(''), true);
+  assert.equal(isValidGuestCount('1'), true);
+  assert.equal(isValidGuestCount('250'), true);
+  assert.equal(isValidGuestCount('10000'), true);
+  assert.equal(isValidGuestCount('10001'), false);
+  assert.equal(isValidGuestCount('1.5'), false);
+  assert.equal(isValidGuestCount('-1'), false);
+  assert.equal(isValidGuestCount('many'), false);
 });
