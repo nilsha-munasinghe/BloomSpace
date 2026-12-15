@@ -718,36 +718,6 @@ export default function App() {
     return () => { isMounted = false; };
   }, [authUser]);
 
-  // Load the signed-in customer's saved orders whenever the Orders tab is opened.
-  // Clear private customer data after sign-out so it cannot remain visible to another account.
-  useEffect(() => {
-    let isMounted = true;
-    if (!authUser) {
-      setOrders([]);
-      setServiceBookings([]);
-      setAdminOrders([]);
-      setAdminBookings([]);
-      setAdminFlowers([]);
-      setOrdersLoading(false);
-      return () => { isMounted = false; };
-    }
-    if (activeTab !== 'Orders') return () => { isMounted = false; };
-
-    setOrdersLoading(true);
-    authenticatedApiFetch('/api/orders')
-      .then((result) => {
-        if (isMounted && Array.isArray(result.orders)) setOrders(result.orders);
-      })
-      .catch((error) => {
-        if (isMounted) Alert.alert('Your orders could not be loaded', error.message || 'Please try again.');
-      })
-      .finally(() => {
-        if (isMounted) setOrdersLoading(false);
-      });
-
-    return () => { isMounted = false; };
-  }, [authUser, activeTab]);
-
   useEffect(() => {
     let isMounted = true;
     if (!authUser || activeTab !== 'Services') return () => { isMounted = false; };
@@ -884,7 +854,16 @@ export default function App() {
 
   useEffect(() => {
     let isMounted = true;
-    if (!authUser || activeTab !== 'Orders') return () => { isMounted = false; };
+    if (!authUser) {
+      setOrders([]);
+      setServiceBookings([]);
+      setAdminOrders([]);
+      setAdminBookings([]);
+      setAdminFlowers([]);
+      setOrdersLoading(false);
+      return () => { isMounted = false; };
+    }
+    if (activeTab !== 'Orders') return () => { isMounted = false; };
     const loadOrders = async () => {
       setOrdersLoading(true);
       try {
