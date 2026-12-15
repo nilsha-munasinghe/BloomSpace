@@ -449,7 +449,22 @@ export default function App() {
         return;
       }
       setAuthUser(null);
+      setAuthName('');
+      setAuthEmail('');
       setAuthPassword('');
+      setCartItems([]);
+      setCheckoutAddress('');
+      setCheckoutPhone('');
+      setCheckoutNote('');
+      setBookingForm({
+        serviceType: 'Custom bouquet',
+        eventDate: '',
+        venue: '',
+        phone: '',
+        guestCount: '1',
+        colourTheme: '',
+        note: '',
+      });
       setActiveTab('Home');
       setAuthMode('login');
       setAuthVisible(true);
