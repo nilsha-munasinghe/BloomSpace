@@ -13,11 +13,12 @@ This checklist separates automated checks from steps that require a real account
 - [x] Weather lookup and weather-aware care guidance.
 - [x] Local care reminders using Expo Notifications.
 - [x] Camera/gallery flower-photo selection and Pl@ntNet API integration code.
-- [x] Basket, order-request submission, customer order history, and admin order status management.
+- [x] Basket, order-request submission, customer order history (loaded from the API when the Orders tab opens), and admin order status management.
 - [x] Floral-service enquiries for bouquets, birthdays, graduations, weddings, wreaths, flower packages, party backdrops, hotel flowers, and other events.
 - [x] Admin flower catalogue and service-booking management with server-side email allowlist authorization.
 - [x] Server-side validation for order and booking requests, CORS restrictions, rate limiting for flower identification, and bounded JSON request bodies.
 - [x] GitHub Actions for mobile validation and Cloudflare Worker tests/deployment.
+- [x] Sign-out clears in-memory customer order/booking data, admin data, basket, checkout contact/address, and booking form details.
 
 ## Automated checks completed
 
@@ -25,7 +26,7 @@ This checklist separates automated checks from steps that require a real account
 - [x] Expo dependency compatibility check.
 - [x] Expo public configuration validation.
 - [x] Android JavaScript bundle export.
-- [x] Worker unit tests: 15 tests passing.
+- [x] Worker unit tests: 16 tests passing.
 - [x] Worker JavaScript syntax check.
 - [x] Cloudflare Worker deployment.
 - [x] Live Worker health endpoint.
@@ -36,9 +37,9 @@ A successful JavaScript bundle export is not an installable APK. A successful da
 ## Required before public release
 
 - [ ] Sign up a real test account in the mobile app and verify it appears in Neon Auth.
-- [ ] Sign in, close/reopen the app, confirm session restoration, then sign out.
+- [ ] Sign in, close/reopen the app, confirm session restoration, then sign out on a real device (automated source/build checks pass; real account/device flow still needs testing).
 - [ ] Confirm a signed-in customer can load the flower catalogue.
-- [ ] Submit a test order and confirm it appears in the customer's Orders screen and the admin Orders screen.
+- [ ] Submit a test order and confirm it appears in the customer's Orders screen after leaving/reopening the tab and in the admin Orders screen.
 - [ ] Submit a test floral-service booking and confirm customer/admin views and status updates.
 - [ ] Confirm a non-admin account receives no admin access; confirm the intended admin email is in the Cloudflare BLOOMSPACE_ADMIN_EMAILS variable.
 - [ ] Add a valid private PLANTNET_API_KEY to Cloudflare Worker secrets and test identification with a real flower photo.
