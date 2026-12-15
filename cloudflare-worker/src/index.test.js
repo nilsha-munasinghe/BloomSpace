@@ -354,3 +354,38 @@ test("native Neon Auth sign-in POST forwards JSON and preserves the session cook
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("flower identification requires an authenticated Neon session", async () => {
+  const response = await call("/api/identify", { method: "POST" }, {
+    NEON_AUTH_BASE_URL: "https://auth.example.test",
+  });
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), {
+    message: "Please sign in before identifying a flower.",
+  });
+});
+
+test("flower identification reports missing Pl@ntNet configuration clearly", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, "https://auth.example.test/get-session");
+    assert.equal(options.headers.Cookie, "bloomspace.session_token=valid-test-cookie");
+    return new Response(JSON.stringify({
+      user: { id: "customer-1", email: "customer@example.test", name: "Flower Customer" },
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const response = await call("/api/identify", {
+      method: "POST",
+      headers: { Cookie: "bloomspace.session_token=valid-test-cookie" },
+    }, { NEON_AUTH_BASE_URL: "https://auth.example.test" });
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), {
+      message: "Flower identification is not configured yet. Add the Pl@ntNet API key to the backend environment.",
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
