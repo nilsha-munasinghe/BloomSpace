@@ -174,3 +174,9 @@ Last reviewed: 2026-12-14
 ## Browser build validation (2026-12-15)
 
 - Added a web bundle export to mobile CI so the shared Expo app's browser build (including the admin view for allowlisted users) is checked alongside Android. Latest run [49430616658](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430616658) passed Android and web exports, unit tests, Expo dependency compatibility, and Expo configuration validation.
+
+
+## Neon Auth POST sign-in proxy coverage (2026-12-15)
+
+- Added a test for POST `/api/auth/sign-in/email` verifying JSON body forwarding, trusted Worker origin, and session `Set-Cookie` passthrough. The test caught a streaming RequestInit issue; the Worker proxy now sets `duplex: "half"` for body-bearing methods.
+- Latest Worker deployment [run 49430963528](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430963528) succeeded: 22/22 Worker tests, syntax, deploy, health, database readiness, and live Neon Auth proxy smoke test all passed.
