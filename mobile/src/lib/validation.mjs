@@ -20,3 +20,8 @@ export const isValidEmail = (value) => {
 export const isValidPassword = (value) => String(value ?? '').length >= 8;
 
 export const isValidDisplayName = (value) => String(value ?? '').trim().length >= 2;
+
+export const isValidGuestCount = (value) => {
+  const count = Number(value || 1);
+  return Number.isInteger(count) && count >= 1 && count <= 10000;
+};
