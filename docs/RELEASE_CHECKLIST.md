@@ -124,3 +124,13 @@ node --check src/index.js
 - Worker deployment run [29](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49430963528): **success**; 22 Worker tests, syntax validation, deployment, live health check, database readiness, and unauthenticated Neon Auth proxy smoke test passed.
 - Documentation-only audit update: commit `9e7aefb`.
 - These automated checks do not replace real Neon Auth registration/login, authenticated order/booking workflows, Pl@ntNet key configuration, a fresh EAS APK build, or physical-device testing. Those remain release blockers and are intentionally not marked complete.
+
+
+## Flower identification update (2026-12-15)
+
+- [x] Worker tests cover authentication enforcement for `POST /api/identify`.
+- [x] Worker test covers the clear missing-`PLANTNET_API_KEY` configuration response.
+- [x] Worker deployment run [30](https://github.com/nilsha-munasinghe/BloomSpace/actions/runs/49435089967) succeeded, including 22+ Worker tests and live smoke checks.
+- [x] Added instructions for obtaining the Pl@ntNet private key and storing it as a Cloudflare Worker secret.
+- [ ] Add the private `PLANTNET_API_KEY` to Cloudflare and verify a real photo identification request.
+- [ ] Complete a fresh EAS Android APK build and physical-device end-to-end testing.
