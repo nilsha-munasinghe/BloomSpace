@@ -1,4 +1,3 @@
--- BloomSpace flower catalogue managed by admins.
 CREATE TABLE IF NOT EXISTS bloomspace_flowers (
   id VARCHAR(80) PRIMARY KEY,
   name VARCHAR(160) NOT NULL,
