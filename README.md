@@ -143,7 +143,7 @@ npm run build:android:preview
 - Do not commit Expo access tokens or other credentials. If using CI later, store the Expo token as a protected GitHub Actions secret named `EXPO_TOKEN`.
 - A successful JavaScript export in GitHub Actions is not an APK. The APK exists only after the EAS cloud build finishes successfully.
 
-See [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) for the full implementation inventory, automated validation results, and remaining release requirements.
+See [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) for the implementation inventory and release requirements. Use [docs/DEVICE_TEST_GUIDE.md](docs/DEVICE_TEST_GUIDE.md) to run the real Android account, order, booking, admin, and device-feature checks.
 
 ## Known limitations before release
 
