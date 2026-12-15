@@ -4,6 +4,7 @@ BloomSpace is an Expo / React Native application. The Cloudflare Worker is a sep
 
 ## App identifiers
 
+- Expo account owner: `nilsha`
 - Expo slug: `bloomspace`
 - Android application ID: `com.bloomspace.mobile`
 - iOS bundle identifier: `com.bloomspace.mobile`
@@ -19,7 +20,7 @@ These are public app configuration values. Never add database passwords, Hyperdr
 
 ## One-time EAS project linking
 
-The repository includes the EAS `preview` APK and `production` App Bundle profiles. An earlier Android preview build completed successfully under the Expo project `@nilsha/bloomspace` and EAS created the Android signing keystore. The later attempt to install that build on the local emulator failed because Android SDK / ADB was not configured; this was an emulator setup issue, not an EAS build failure. EAS account linking is therefore already established in the original development environment, although a fresh clone may need `eas init` if its local project link is missing.
+The repository includes the EAS `preview` APK and `production` App Bundle profiles. The Expo account owner is set to `nilsha`; the project UUID is not committed in this repository, so retain the existing local EAS project link or link the existing `@nilsha/bloomspace` project before a cloud build. An earlier Android preview build completed successfully under the Expo project `@nilsha/bloomspace` and EAS created the Android signing keystore. The later attempt to install that build on the local emulator failed because Android SDK / ADB was not configured; this was an emulator setup issue, not an EAS build failure. EAS account linking is therefore already established in the original development environment, although a fresh clone may need `eas init` if its local project link is missing.
 
 From the `mobile` directory, after signing in to the Expo account:
 
