@@ -22,3 +22,26 @@ test('event dates accept real calendar dates in YYYY-MM-DD format', () => {
   assert.equal(isValidEventDate(''), false);
   assert.equal(isValidEventDate(null), false);
 });
+
+test('email validation accepts normal addresses and rejects incomplete values', () => {
+  assert.equal(isValidEmail('flower@example.com'), true);
+  assert.equal(isValidEmail('  flower@example.com  '), true);
+  assert.equal(isValidEmail('flower.example.com'), false);
+  assert.equal(isValidEmail('flower@'), false);
+  assert.equal(isValidEmail(''), false);
+  assert.equal(isValidEmail(null), false);
+});
+
+test('password validation requires at least eight characters', () => {
+  assert.equal(isValidPassword('flower123'), true);
+  assert.equal(isValidPassword('1234567'), false);
+  assert.equal(isValidPassword(''), false);
+  assert.equal(isValidPassword(null), false);
+});
+
+test('display name validation requires at least two non-space characters', () => {
+  assert.equal(isValidDisplayName('Nipuni'), true);
+  assert.equal(isValidDisplayName('  N '), false);
+  assert.equal(isValidDisplayName('  '), false);
+  assert.equal(isValidDisplayName(null), false);
+});
