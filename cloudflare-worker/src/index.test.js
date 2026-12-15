@@ -39,6 +39,16 @@ test("disallowed browser origins are rejected", async () => {
   assert.deepEqual(await response.json(), { message: "This origin is not allowed by the BloomSpace API." });
 });
 
+test("disallowed browser preflight requests are rejected", async () => {
+  const response = await call("/api/orders", {
+    method: "OPTIONS",
+    headers: { Origin: "https://untrusted.example.test" },
+  }, { CORS_ALLOWED_ORIGINS: "https://app.example.test" });
+  assert.equal(response.status, 403);
+  assert.deepEqual(await response.json(), { message: "This origin is not allowed by the BloomSpace API." });
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
+});
+
 test("Neon session endpoint reports missing server configuration", async () => {
   const response = await call("/api/auth/session");
   assert.equal(response.status, 503);
